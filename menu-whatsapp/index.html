@@ -20,6 +20,8 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff8f0 0%,#fdf1e2 100%);color:var(--ink);max-width:640px;margin:0 auto;padding:0 14px 96px;line-height:1.55}
+  .hero-art{margin:16px 0 2px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
   header{background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 55%,var(--terra) 100%);color:#fff;padding:28px 18px 24px;border-radius:0 0 22px 22px;text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
   header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);pointer-events:none}
   header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -105,6 +107,22 @@
   <h1 id="bizName">🍽️ Mi Taquería</h1>
   <p>Menú digital • Pide por WhatsApp</p>
 </header>
+
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Campana de servicio de restaurante">
+<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf1e2"/><stop offset="1" stop-color="#fdebd0"/></linearGradient>
+<linearGradient id="mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c65a33"/><stop offset="1" stop-color="#7e2718"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#mg)"/>
+<circle cx="70" cy="30" r="4" fill="#d9a441" opacity=".7"/><circle cx="580" cy="26" r="5" fill="#d9a441" opacity=".5"/><circle cx="600" cy="82" r="3" fill="#b03a26" opacity=".4"/><circle cx="45" cy="86" r="3" fill="#b03a26" opacity=".35"/>
+<path d="M298 36 q6 -10 0 -18 M322 36 q6 -10 0 -18" stroke="#d9a441" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="320" cy="98" rx="120" ry="9" fill="#ffffff" stroke="#e8d5b5" stroke-width="2"/>
+<path d="M245 96 a75 62 0 0 1 150 0 z" fill="url(#mc)"/>
+<rect x="238" y="94" width="164" height="6" rx="3" fill="#5f1d12"/>
+<circle cx="320" cy="30" r="7" fill="#d9a441"/><rect x="317" y="30" width="6" height="8" fill="#d9a441"/>
+<circle cx="120" cy="86" r="16" fill="#b03a26"/><circle cx="120" cy="86" r="9" fill="#d9a441"/>
+<circle cx="520" cy="86" r="16" fill="#c65a33"/><circle cx="520" cy="86" r="9" fill="#fdebd0"/>
+<path d="M150 62 q10 -8 20 0 M470 62 q10 -8 20 0" stroke="#8a7a70" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg></div>
 
 <nav>
   <button id="tab-menu" class="active" onclick="showTab('menu')">Menú</button>
@@ -365,7 +383,7 @@ function sendOrder(){
     customer: name || 'Sin nombre',
     items: state.cart.map(function(c){
       var d = dishById(c.dishId);
-      return { name: d ? d.name : 'Platillo eliminado', qty: c.qty, price: d ? d.price : 0, note: c.note||'' };
+      return { dishId: c.dishId, name: d ? d.name : 'Platillo eliminado', qty: c.qty, price: d ? d.price : 0, note: c.note||'' };
     }),
     total: cartTotal()
   });
@@ -390,9 +408,26 @@ function renderOrders(){
     o.items.forEach(function(it){
       html += '<li>' + it.qty + ' x ' + esc(it.name) + ' — ' + money(it.price * it.qty) + (it.note ? ' <span class="muted">(' + esc(it.note) + ')</span>' : '') + '</li>';
     });
-    html += '</ul><div style="text-align:right"><strong>Total: ' + money(o.total) + '</strong></div></div>';
+    html += '</ul><div style="text-align:right"><strong>Total: ' + money(o.total) + '</strong></div>'
+      + '<div style="margin-top:10px"><button class="btn small" onclick="reorderOrder(\'' + o.id + '\')">🔁 Pedir de nuevo</button></div></div>';
   });
   document.getElementById('ordersList').innerHTML = html;
+}
+
+/* PLUS: Pedir de nuevo en 1 clic — el cliente repite su pedido anterior sin
+   volver a armarlo; el negocio lo recibe como un pedido nuevo. */
+function reorderOrder(id){
+  var o = state.orders.find(function(x){ return x.id === id; });
+  if (!o) return;
+  state.cart = [];
+  o.items.forEach(function(it){
+    var d = it.dishId ? dishById(it.dishId) : state.dishes.find(function(x){ return x.name === it.name; });
+    if (!d) return;
+    state.cart.push({ dishId: d.id, qty: it.qty, note: it.note || '' });
+  });
+  if (!state.cart.length){ alert('Ese pedido ya no tiene platillos disponibles en el menú.'); return; }
+  save(); renderMenu();
+  showTab('cart');
 }
 
 function statusClass(s){ return String(s || 'Recibido').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
