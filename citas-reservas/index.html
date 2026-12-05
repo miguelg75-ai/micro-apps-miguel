@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reservas y Citas — <span id="titleBiz"></span></title>
+<title>Reservas y Citas</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -16,7 +16,7 @@
     --serif:Georgia,"Times New Roman",serif;
   }
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
-  header{background:linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--gold)}
+  header{background:linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--gold);background-image:radial-gradient(ellipse 340px 100px at 88% -10%,rgba(233,199,103,.30),transparent 70%),linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%)}
   header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
   header h1 svg{flex:0 0 auto}
   header p{font-size:13px;color:#d9cd92;margin-top:7px;letter-spacing:.5px}
@@ -24,6 +24,8 @@
   nav button{flex:1;padding:14px 4px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;transition:color .15s,background .15s}
   nav button:hover{color:var(--slate);background:var(--gold-soft)}
   nav button.on{color:var(--gold-d);border-bottom-color:var(--gold)}
+  .hero-art{margin:16px 0 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
   main{padding:18px 16px 48px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
   h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--slate-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -78,8 +80,7 @@
   .rec:last-child{margin-bottom:0}
   .rec b{font-family:var(--serif);font-size:15px;color:var(--slate-d)}
   .rec span{display:block;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.5}
-  /* PLUS distintivo premium: brillo dorado en el encabezado y ornamento en cada título de tarjeta */
-  header{background-image:radial-gradient(ellipse 340px 100px at 88% -10%,rgba(233,199,103,.30),transparent 70%),linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%)}
+  /* PLUS distintivo premium: ornamento en cada título de tarjeta */
   .card h2::before{content:"\2726  ";color:var(--gold);font-size:14px}
   @media print{nav,.btn,header p{display:none!important}body{background:#fff}}
 </style>
@@ -89,6 +90,21 @@
   <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e9c767" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="bizNameHead">Mi Negocio</span></h1>
   <p>Reservas y citas — agenda de 9:00 a 19:00</p>
 </header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Calendario de citas con confirmación">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6e3"/><stop offset="1" stop-color="#f3e8c8"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="4" fill="#c9a227" opacity=".7"/><circle cx="565" cy="30" r="5" fill="#c9a227" opacity=".5"/><circle cx="590" cy="84" r="3" fill="#1f2937" opacity=".3"/>
+<rect x="250" y="20" width="140" height="84" rx="12" fill="#ffffff" stroke="#e7dfcb" stroke-width="2"/>
+<path d="M250 44 a12 12 0 0 1 12 -12 h116 a12 12 0 0 1 12 12 v8 h-140 z" fill="#111827"/>
+<rect x="272" y="14" width="8" height="18" rx="4" fill="#c9a227"/><rect x="360" y="14" width="8" height="18" rx="4" fill="#c9a227"/>
+<circle cx="272" cy="70" r="4" fill="#e9c767"/><circle cx="296" cy="70" r="4" fill="#e9c767"/><circle cx="344" cy="70" r="4" fill="#e9c767"/><circle cx="368" cy="70" r="4" fill="#e9c767"/>
+<circle cx="272" cy="90" r="4" fill="#e9c767"/><circle cx="296" cy="90" r="4" fill="#e9c767"/><circle cx="368" cy="90" r="4" fill="#e9c767"/>
+<circle cx="320" cy="80" r="13" fill="#c9a227"/><path d="M314 80 l4 4 7 -8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="470" cy="66" r="26" fill="#ffffff" stroke="#c9a227" stroke-width="3"/><path d="M470 52 v14 l10 6" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M150 60 l6 2 -6 2 M150 84 l6 2 -6 2" stroke="#c9a227" stroke-width="2" fill="none" stroke-linecap="round"/>
+<rect x="120" y="52" width="10" height="10" rx="2" fill="#1f2937" opacity=".85"/><rect x="120" y="76" width="10" height="10" rx="2" fill="#c9a227"/>
+</svg></div>
 <nav>
   <button id="tabAgenda" class="on" onclick="showTab('agenda')">Agenda</button>
   <button id="tabServicios" onclick="showTab('servicios')">Servicios</button>
@@ -112,6 +128,21 @@
       <h2>Recordatorios de mañana</h2>
       <div id="listaManana"></div>
       <button class="btn wa hidden" id="btnRecordarTodos" onclick="enviarRecordatoriosManana()">📲 Enviar recordatorios a todos</button>
+    </div>
+
+    <div class="card">
+      <h2>Lista de espera</h2>
+      <p class="hint">Si se cancela una cita, avisa al primero en espera por WhatsApp y ocupa ese hueco.</p>
+      <div id="listaEspera"></div>
+      <form id="formEspera" onsubmit="agregarEspera(event)">
+        <label for="eNombre">Nombre del cliente en espera</label>
+        <input id="eNombre" type="text" placeholder="Ej. Pedro Ruiz" autocomplete="off">
+        <label for="eTelefono">Teléfono (WhatsApp)</label>
+        <input id="eTelefono" type="tel" placeholder="Ej. 3312345678" autocomplete="off">
+        <label for="eServicio">Servicio que busca</label>
+        <input id="eServicio" type="text" placeholder="Ej. Corte de cabello" autocomplete="off">
+        <button class="btn" type="submit">Agregar a la lista de espera</button>
+      </form>
     </div>
 
     <div class="card">
@@ -213,13 +244,15 @@ function seed(){
     citas: [
       { id: uid()+"a", fecha: hoyISO(), hora: "10:00", servicioId: null, servicio: "Corte de cabello", duracion: 30, precio: 150, cliente: "Ana López", telefono: "3311122233", nota: "", estado: "confirmada" },
       { id: uid()+"b", fecha: hoyISO(), hora: "11:30", servicioId: null, servicio: "Corte + barba", duracion: 60, precio: 220, cliente: "Carlos Ruiz", telefono: "3344455566", nota: "Primera vez", estado: "pendiente" }
-    ]
+    ],
+    espera: []
   };
 }
 
 var db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ db = null; }
 if (!db || !db.servicios || !db.citas) { db = seed(); save(); }
+if (!db.espera) db.espera = [];
 function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
 
 var slotSel = null; // minutos del horario elegido
@@ -250,7 +283,7 @@ function horarioLibre(fecha, ini, dur){
 }
 
 function renderAgenda(){
-  renderManana(); renderSemana();
+  renderManana(); renderSemana(); renderEspera();
   var fecha = document.getElementById("fecha").value || hoyISO();
   var occ = minutosOcupados(fecha);
   var slotsEl = document.getElementById("slots");
@@ -369,6 +402,42 @@ function verDia(iso){
   renderAgenda();
 }
 
+// --- PLUS: Lista de espera — al cancelarse una cita, avisar al primero en espera ---
+function renderEspera(){
+  var lista = document.getElementById("listaEspera");
+  if (!lista) return;
+  if (!db.espera.length){ lista.innerHTML = '<p class="empty">Sin clientes en espera. Cuando alguien pregunte por un horario lleno, anótalo aquí.</p>'; return; }
+  lista.innerHTML = db.espera.map(function(w, i){
+    return '<div class="rec"><div><b>'+(i+1)+'. '+esc(w.cliente)+'</b>'
+      + '<span>'+esc(w.servicio||"Cualquier servicio")+' · '+esc(w.telefono)+' · desde '+esc(w.fecha)+'</span></div>'
+      + '<div><button class="btn sm wa" onclick="avisarEspera(\''+w.id+'\')">📲 Avisar que hay lugar</button>'
+      + '<button class="btn sm danger" onclick="quitarEspera(\''+w.id+'\')">✕ Quitar</button></div></div>';
+  }).join("");
+}
+function agregarEspera(e){
+  if (e) e.preventDefault();
+  var nombre = document.getElementById("eNombre").value.trim();
+  var tel = document.getElementById("eTelefono").value.trim().replace(/\D/g,"");
+  var servicio = document.getElementById("eServicio").value.trim();
+  if (!nombre){ alert("Escribe el nombre del cliente."); return; }
+  if (tel.length < 10){ alert("Escribe el teléfono del cliente (10 dígitos)."); return; }
+  db.espera.push({ id: uid(), fecha: hoyISO(), cliente: nombre, telefono: tel, servicio: servicio });
+  save(); renderEspera();
+  document.getElementById("eNombre").value=""; document.getElementById("eTelefono").value=""; document.getElementById("eServicio").value="";
+}
+function avisarEspera(id){
+  var w = db.espera.find(function(x){ return x.id===id; });
+  if (!w) return;
+  var tel = w.telefono.replace(/\D/g,"");
+  if (tel.length===10) tel = "52" + tel;
+  var msg = "Hola " + w.cliente + ", ¡buenas noticias! Se liberó un lugar en " + db.negocio.nombre +
+    (w.servicio ? " para " + w.servicio : "") + ". ¿Te lo aparto? Responde este mensaje para confirmar. 😊";
+  window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank");
+}
+function quitarEspera(id){
+  db.espera = db.espera.filter(function(x){ return x.id!==id; });
+  save(); renderEspera();
+}
 function scrollSuave(el){ try { if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"center"}); } catch(e){} }
 function scrollArriba(){ try { window.scrollTo({top:0, behavior:"smooth"}); } catch(e){} }
 function abrirFormReserva(min){
@@ -418,6 +487,9 @@ function cambiarEstado(id, estado){
   if (estado==="cancelada" && !confirm("¿Cancelar la cita de " + c.cliente + " (" + c.hora + ")?")) return;
   c.estado = estado;
   save(); renderAgenda();
+  if (estado==="cancelada" && db.espera.length){
+    alert("Cita cancelada. Hay " + db.espera.length + " cliente(s) en la lista de espera: avísales con el botón 'Avisar que hay lugar'.");
+  }
 }
 
 function enviarConfirmacion(id){
