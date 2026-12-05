@@ -1,1 +1,531 @@
-<!DOCTYPE html><html><head><title>placeholder</title></head><body>placeholder</body></html></body></title></head></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservas y Citas — <span id="titleBiz"></span></title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --slate:#1f2937; --slate-d:#111827; --slate-m:#4b5563;
+    --gold:#c9a227; --gold-l:#e9c767; --gold-d:#8f7114; --gold-soft:#fbf6e3;
+    --pri:var(--slate); --pri-d:var(--slate-d);
+    --bg:#f6f3ec; --card:#fffdf7; --txt:#1c1917; --mut:#78716c; --line:#e7dfcb;
+    --red:#b91c1c; --red-bg:#fef2f2; --amber:#92400e; --green:#166534;
+    --shadow:0 1px 2px rgba(28,25,23,.06),0 10px 28px rgba(28,25,23,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--gold)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#d9cd92;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(28,25,23,.06)}
+  nav button{flex:1;padding:14px 4px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;transition:color .15s,background .15s}
+  nav button:hover{color:var(--slate);background:var(--gold-soft)}
+  nav button.on{color:var(--gold-d);border-bottom-color:var(--gold)}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--slate-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #d6cfbd;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt);transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#d8b53a,#c9a227);color:#1c1917;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(143,113,20,.35);transition:filter .15s,transform .12s,box-shadow .15s}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(1px) scale(.99);box-shadow:0 1px 4px rgba(143,113,20,.3)}
+  .btn.sec{background:#f1ead3;color:var(--slate-d);box-shadow:none}
+  .btn.sec:hover{background:#e9dfc0}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .slot{padding:11px 4px;text-align:center;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-family:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s}
+  .slot.free{background:var(--gold-soft);border-color:#e3cf8a;color:#6b5410;font-weight:600}
+  .slot.free:hover{border-color:var(--gold);box-shadow:0 2px 8px rgba(201,162,39,.28);transform:translateY(-1px)}
+  .slot.busy{background:#f1ede2;color:#a8a29e;text-decoration:line-through;cursor:not-allowed}
+  .slot.sel{background:linear-gradient(180deg,var(--slate),var(--slate-d));color:var(--gold-l);border-color:var(--slate-d);font-weight:800;box-shadow:0 3px 10px rgba(17,24,39,.35)}
+  .appt{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(28,25,23,.06)}
+  .appt .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .appt .time{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--slate-d)}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-pend{background:#fef3c7;color:#92400e}
+  .b-conf{background:#dcfce7;color:#166534}
+  .b-canc{background:#fee2e2;color:#991b1b}
+  .appt .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .svc{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:13px 0}
+  .svc:last-child{border-bottom:0}
+  .svc b{font-family:var(--serif);font-size:16px;color:var(--slate-d)}
+  .svc span{font-size:13px;color:var(--mut)}
+  .empty{color:#6b5d2e;font-size:14px;text-align:center;padding:24px 14px;background:var(--gold-soft);border:1.5px dashed #d9c27a;border-radius:12px;line-height:1.6}
+  .summary{display:flex;gap:10px;margin-bottom:14px}
+  .sum{flex:1;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--slate-d)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .diaSem{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 2px;text-align:center;cursor:pointer;font-family:inherit;transition:border-color .15s,box-shadow .15s,transform .12s}
+  .diaSem:hover{border-color:var(--gold);box-shadow:0 2px 8px rgba(201,162,39,.25);transform:translateY(-1px)}
+  .diaSem.hoy{border-color:var(--gold);background:var(--gold-soft)}
+  .diaSem.sel{outline:2px solid var(--gold);outline-offset:-2px}
+  .diaSem .dn{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .diaSem .df{display:block;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--slate-d);margin:2px 0}
+  .diaSem .dc{display:block;font-size:11px;font-weight:700;color:var(--gold-d)}
+  .diaSem .dc.cero{color:#b8b0a0;font-weight:600}
+  .rec{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
+  .rec:last-child{margin-bottom:0}
+  .rec b{font-family:var(--serif);font-size:15px;color:var(--slate-d)}
+  .rec span{display:block;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.5}
+  /* PLUS distintivo premium: brillo dorado en el encabezado y ornamento en cada título de tarjeta */
+  header{background-image:radial-gradient(ellipse 340px 100px at 88% -10%,rgba(233,199,103,.30),transparent 70%),linear-gradient(135deg,#0b0f16 0%,var(--slate-d) 45%,var(--slate) 75%,#3a2f14 130%)}
+  .card h2::before{content:"\2726  ";color:var(--gold);font-size:14px}
+  @media print{nav,.btn,header p{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e9c767" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="bizNameHead">Mi Negocio</span></h1>
+  <p>Reservas y citas — agenda de 9:00 a 19:00</p>
+</header>
+<nav>
+  <button id="tabAgenda" class="on" onclick="showTab('agenda')">Agenda</button>
+  <button id="tabServicios" onclick="showTab('servicios')">Servicios</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- AGENDA -->
+  <section id="view-agenda">
+    <div class="summary">
+      <div class="sum"><b id="sumTotal">0</b><span>citas del día</span></div>
+      <div class="sum"><b id="sumConf">0</b><span>confirmadas</span></div>
+      <div class="sum"><b id="sumFree">0</b><span>huecos libres</span></div>
+    </div>
+    <div class="card">
+      <h2>Esta semana</h2>
+      <div class="semana" id="semanaGrid"></div>
+      <p class="hint">Toca un día para ver su agenda.</p>
+    </div>
+
+    <div class="card">
+      <h2>Recordatorios de mañana</h2>
+      <div id="listaManana"></div>
+      <button class="btn wa hidden" id="btnRecordarTodos" onclick="enviarRecordatoriosManana()">📲 Enviar recordatorios a todos</button>
+    </div>
+
+    <div class="card">
+      <h2>Agenda del día</h2>
+      <label for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+      <label>Horarios disponibles (cada 30 min)</label>
+      <div class="slots" id="slots"></div>
+      <p class="hint">Toca un horario libre para reservar. Un horario ocupado no se puede reservar dos veces.</p>
+    </div>
+
+    <div class="card hidden" id="formReserva">
+      <h2>Nueva cita — <span id="resumenSlot"></span></h2>
+      <label for="rServicio">Servicio</label>
+      <select id="rServicio"></select>
+      <label for="rNombre">Nombre del cliente</label>
+      <input id="rNombre" type="text" placeholder="Ej. Ana López" autocomplete="off">
+      <label for="rTelefono">Teléfono del cliente (WhatsApp)</label>
+      <input id="rTelefono" type="tel" placeholder="Ej. 3312345678" autocomplete="off">
+      <label for="rNota">Nota (opcional)</label>
+      <input id="rNota" type="text" placeholder="Ej. Primera vez, trae referencia" autocomplete="off">
+      <button class="btn" onclick="guardarCita()">Guardar cita</button>
+      <button class="btn sec" onclick="cerrarFormReserva()">Cancelar</button>
+    </div>
+
+    <div class="card">
+      <h2>Citas del día</h2>
+      <div id="listaCitas"></div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="view-servicios" class="hidden">
+    <div class="card">
+      <h2 id="svcFormTitle">Agregar servicio</h2>
+      <input type="hidden" id="svcId">
+      <label for="svcNombre">Nombre del servicio</label>
+      <input id="svcNombre" type="text" placeholder="Ej. Corte de cabello" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="svcDuracion">Duración (minutos)</label>
+          <input id="svcDuracion" type="number" min="15" step="15" value="30">
+        </div>
+        <div>
+          <label for="svcPrecio">Precio ($ MXN)</label>
+          <input id="svcPrecio" type="number" min="0" step="1" value="150">
+        </div>
+      </div>
+      <button class="btn" onclick="guardarServicio()">Guardar servicio</button>
+      <button class="btn sec hidden" id="svcCancelEdit" onclick="limpiarFormServicio()">Cancelar edición</button>
+    </div>
+    <div class="card">
+      <h2>Mis servicios</h2>
+      <div id="listaServicios"></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Ajustes del negocio</h2>
+      <label for="cfgNombre">Nombre del negocio</label>
+      <input id="cfgNombre" type="text" autocomplete="off">
+      <label for="cfgWa">WhatsApp del negocio (10 dígitos, sin +52)</label>
+      <input id="cfgWa" type="tel" placeholder="Ej. 3312345678" autocomplete="off">
+      <p class="hint">El número se usa para compartir la agenda del día por WhatsApp.</p>
+      <button class="btn" onclick="guardarAjustes()">Guardar ajustes</button>
+    </div>
+    <div class="card">
+      <h2>Compartir</h2>
+      <button class="btn wa" onclick="compartirAgenda()">📲 Compartir agenda del día por WhatsApp</button>
+      <button class="btn sec" onclick="window.print()">🖨️ Imprimir agenda del día</button>
+      <button class="btn danger" onclick="borrarTodo()">Borrar todos los datos</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var KEY = "app_citas_v1";
+var HORA_INI = 9 * 60, HORA_FIN = 19 * 60, PASO = 30;
+
+function hoyISO(){ var d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtMoney(n){ return "$" + Number(n||0).toLocaleString("es-MX"); }
+function minAHora(m){ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+function horaAMin(h){ var p=h.split(":"); return (+p[0])*60 + (+p[1]); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+function seed(){
+  return {
+    negocio: { nombre: "Barbería El Estilo", whatsapp: "3312345678" },
+    servicios: [
+      { id: uid()+"1", nombre: "Corte de cabello", duracion: 30, precio: 150 },
+      { id: uid()+"2", nombre: "Corte + barba", duracion: 60, precio: 220 },
+      { id: uid()+"3", nombre: "Tinte / color", duracion: 90, precio: 350 },
+      { id: uid()+"4", nombre: "Facial exprés", duracion: 30, precio: 180 }
+    ],
+    citas: [
+      { id: uid()+"a", fecha: hoyISO(), hora: "10:00", servicioId: null, servicio: "Corte de cabello", duracion: 30, precio: 150, cliente: "Ana López", telefono: "3311122233", nota: "", estado: "confirmada" },
+      { id: uid()+"b", fecha: hoyISO(), hora: "11:30", servicioId: null, servicio: "Corte + barba", duracion: 60, precio: 220, cliente: "Carlos Ruiz", telefono: "3344455566", nota: "Primera vez", estado: "pendiente" }
+    ]
+  };
+}
+
+var db;
+try { db = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ db = null; }
+if (!db || !db.servicios || !db.citas) { db = seed(); save(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+
+var slotSel = null; // minutos del horario elegido
+
+function showTab(t){
+  ["agenda","servicios","ajustes"].forEach(function(x){
+    document.getElementById("view-"+x).classList.toggle("hidden", x!==t);
+    document.getElementById("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on", x===t);
+  });
+}
+
+function servicioPorId(id){ return db.servicios.find(function(s){ return s.id===id; }); }
+function citasDelDia(fecha){ return db.citas.filter(function(c){ return c.fecha===fecha && c.estado!=="cancelada"; }); }
+
+// Minutos ocupados por las citas activas de un día
+function minutosOcupados(fecha){
+  var set = {};
+  citasDelDia(fecha).forEach(function(c){
+    var ini = horaAMin(c.hora), dur = c.duracion || 30;
+    for (var m=ini; m<ini+dur; m+=PASO) set[m]=true;
+  });
+  return set;
+}
+function horarioLibre(fecha, ini, dur){
+  var occ = minutosOcupados(fecha);
+  for (var m=ini; m<ini+dur; m+=PASO) if (occ[m]) return false;
+  return true;
+}
+
+function renderAgenda(){
+  renderManana(); renderSemana();
+  var fecha = document.getElementById("fecha").value || hoyISO();
+  var occ = minutosOcupados(fecha);
+  var slotsEl = document.getElementById("slots");
+  slotsEl.innerHTML = "";
+  var libres = 0;
+  for (var m=HORA_INI; m<HORA_FIN; m+=PASO){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "slot " + (occ[m] ? "busy" : "free") + (slotSel===m ? " sel" : "");
+    b.textContent = minAHora(m);
+    b.disabled = !!occ[m];
+    if (!occ[m]) libres++;
+    (function(min){
+      b.addEventListener("click", function(){ abrirFormReserva(min); });
+    })(m);
+    slotsEl.appendChild(b);
+  }
+  var citas = db.citas.filter(function(c){ return c.fecha===fecha; });
+  var conf = citas.filter(function(c){ return c.estado==="confirmada"; }).length;
+  document.getElementById("sumTotal").textContent = citas.filter(function(c){ return c.estado!=="cancelada"; }).length;
+  document.getElementById("sumConf").textContent = conf;
+  document.getElementById("sumFree").textContent = libres;
+
+  // Lista de citas del día, ordenada por hora
+  var lista = document.getElementById("listaCitas");
+  var activas = citas.filter(function(c){ return c.estado!=="cancelada"; })
+    .sort(function(a,b){ return a.hora.localeCompare(b.hora); });
+  var canceladas = citas.filter(function(c){ return c.estado==="cancelada"; })
+    .sort(function(a,b){ return a.hora.localeCompare(b.hora); });
+  if (!citas.length){ lista.innerHTML = '<p class="empty">Sin citas este día. Toca un horario libre para agendar.</p>'; return; }
+  var html = "";
+  activas.concat(canceladas).forEach(function(c){
+    var badge = c.estado==="confirmada" ? '<span class="badge b-conf">Confirmada</span>'
+      : c.estado==="cancelada" ? '<span class="badge b-canc">Cancelada</span>'
+      : '<span class="badge b-pend">Pendiente</span>';
+    html += '<div class="appt"><div class="top"><span class="time">'+esc(c.hora)+' — '+esc(c.servicio)+'</span>'+badge+'</div>'
+      + '<div class="meta">'+esc(c.cliente)+' · '+esc(c.telefono)+'<br>'
+      + fmtMoney(c.precio)+' · '+(c.duracion||30)+' min'+(c.nota?' · '+esc(c.nota):'')+'</div>'
+      + '<div>'
+      + (c.estado==="pendiente" ? '<button class="btn sm" onclick="cambiarEstado(\''+c.id+'\',\'confirmada\')">✓ Confirmar</button>' : '')
+      + (c.estado!=="cancelada" ? '<button class="btn sm wa" onclick="enviarConfirmacion(\''+c.id+'\')">📲 WhatsApp</button>' : '')
+      + (c.estado!=="cancelada" ? '<button class="btn sm danger" onclick="cambiarEstado(\''+c.id+'\',\'cancelada\')">✕ Cancelar</button>' : '')
+      + '</div></div>';
+  });
+  lista.innerHTML = html;
+}
+
+// --- PLUS: Recordatorios de mañana + vista de semana ---
+var DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+function sumarDiasISO(iso, n){
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function mananaISO(){ return sumarDiasISO(hoyISO(), 1); }
+function citasManana(){
+  var m = mananaISO();
+  return db.citas.filter(function(c){ return c.fecha===m && c.estado!=="cancelada"; })
+    .sort(function(a,b){ return a.hora.localeCompare(b.hora); });
+}
+function renderManana(){
+  var lista = document.getElementById("listaManana");
+  var btn = document.getElementById("btnRecordarTodos");
+  var citas = citasManana();
+  if (!citas.length){
+    lista.innerHTML = '<p class="empty">Sin citas para mañana. ¡Día libre para ponerte al corriente!</p>';
+    btn.classList.add("hidden");
+    return;
+  }
+  btn.classList.remove("hidden");
+  lista.innerHTML = citas.map(function(c){
+    return '<div class="rec"><div><b>'+esc(c.hora)+' — '+esc(c.cliente)+'</b>'
+      + '<span>'+esc(c.servicio)+' · '+fmtMoney(c.precio)+'</span></div>'
+      + '<button class="btn sm wa" onclick="enviarRecordatorio(\''+c.id+'\')">📲 Recordatorio</button></div>';
+  }).join("");
+}
+function textoRecordatorio(c){
+  return "Hola " + c.cliente + ", te recordamos tu cita en " + db.negocio.nombre + ": " + c.servicio +
+    " mañana " + c.fecha + " a las " + c.hora + " (" + fmtMoney(c.precio) + "). ¡Te esperamos!";
+}
+function enviarRecordatorio(id){
+  var c = db.citas.find(function(x){ return x.id===id; });
+  if (!c) return;
+  var tel = c.telefono.replace(/\D/g,"");
+  if (tel.length===10) tel = "52" + tel;
+  window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(textoRecordatorio(c)), "_blank");
+}
+function enviarRecordatoriosManana(){
+  var citas = citasManana();
+  if (!citas.length) return;
+  citas.forEach(function(c, i){
+    setTimeout(function(){ enviarRecordatorio(c.id); }, i*900);
+  });
+}
+function renderSemana(){
+  var grid = document.getElementById("semanaGrid");
+  var sel = document.getElementById("fecha").value || hoyISO();
+  var html = "";
+  for (var i=0; i<7; i++){
+    var iso = sumarDiasISO(hoyISO(), i);
+    var p = iso.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var n = db.citas.filter(function(c){ return c.fecha===iso && c.estado!=="cancelada"; }).length;
+    html += '<button type="button" class="diaSem'+(i===0?' hoy':'')+(iso===sel?' sel':'')+'" onclick="verDia(\''+iso+'\')">'
+      + '<span class="dn">'+DIAS[d.getDay()]+'</span>'
+      + '<span class="df">'+(+p[2])+'</span>'
+      + '<span class="dc'+(n?'':' cero')+'">'+n+(n===1?' cita':' citas')+'</span></button>';
+  }
+  grid.innerHTML = html;
+}
+function verDia(iso){
+  document.getElementById("fecha").value = iso;
+  slotSel = null;
+  cerrarFormReserva();
+  renderAgenda();
+}
+
+function scrollSuave(el){ try { if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"center"}); } catch(e){} }
+function scrollArriba(){ try { window.scrollTo({top:0, behavior:"smooth"}); } catch(e){} }
+function abrirFormReserva(min){
+  slotSel = min;
+  var fecha = document.getElementById("fecha").value || hoyISO();
+  document.getElementById("resumenSlot").textContent = fecha + " a las " + minAHora(min);
+  var sel = document.getElementById("rServicio");
+  sel.innerHTML = db.servicios.map(function(s){
+    return '<option value="'+s.id+'">'+esc(s.nombre)+' — '+s.duracion+' min · '+fmtMoney(s.precio)+'</option>';
+  }).join("") || '<option value="">Sin servicios — agrega uno primero</option>';
+  document.getElementById("formReserva").classList.remove("hidden");
+  scrollSuave(document.getElementById("formReserva"));
+  renderAgenda();
+}
+function cerrarFormReserva(){
+  slotSel = null;
+  document.getElementById("formReserva").classList.add("hidden");
+  ["rNombre","rTelefono","rNota"].forEach(function(id){ document.getElementById(id).value=""; });
+  renderAgenda();
+}
+
+function guardarCita(){
+  var fecha = document.getElementById("fecha").value || hoyISO();
+  var svc = servicioPorId(document.getElementById("rServicio").value);
+  var nombre = document.getElementById("rNombre").value.trim();
+  var tel = document.getElementById("rTelefono").value.trim().replace(/\D/g,"");
+  var nota = document.getElementById("rNota").value.trim();
+  if (slotSel===null){ alert("Elige un horario libre primero."); return; }
+  if (!svc){ alert("Agrega un servicio primero en la pestaña Servicios."); return; }
+  if (!nombre){ alert("Escribe el nombre del cliente."); return; }
+  if (tel.length < 10){ alert("Escribe el teléfono del cliente (10 dígitos)."); return; }
+  if (!horarioLibre(fecha, slotSel, svc.duracion)){
+    alert("Ese horario ya está ocupado (o el servicio no cabe antes de la siguiente cita). Elige otro.");
+    renderAgenda(); return;
+  }
+  db.citas.push({ id: uid(), fecha: fecha, hora: minAHora(slotSel), servicioId: svc.id,
+    servicio: svc.nombre, duracion: svc.duracion, precio: svc.precio,
+    cliente: nombre, telefono: tel, nota: nota, estado: "pendiente" });
+  save();
+  cerrarFormReserva();
+  alert("Cita guardada: " + nombre + ", " + fecha + " a las " + minAHora(slotSel) + ".");
+}
+
+function cambiarEstado(id, estado){
+  var c = db.citas.find(function(x){ return x.id===id; });
+  if (!c) return;
+  if (estado==="cancelada" && !confirm("¿Cancelar la cita de " + c.cliente + " (" + c.hora + ")?")) return;
+  c.estado = estado;
+  save(); renderAgenda();
+}
+
+function enviarConfirmacion(id){
+  var c = db.citas.find(function(x){ return x.id===id; });
+  if (!c) return;
+  var tel = c.telefono.replace(/\D/g,"");
+  if (tel.length===10) tel = "52" + tel;
+  var msg = "Hola " + c.cliente + ", tu cita en " + db.negocio.nombre + " está " +
+    (c.estado==="confirmada" ? "confirmada" : "agendada") + ": " + c.servicio + " el " + c.fecha +
+    " a las " + c.hora + " (" + fmtMoney(c.precio) + "). ¡Te esperamos!";
+  window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function compartirAgenda(){
+  var fecha = document.getElementById("fecha").value || hoyISO();
+  var citas = db.citas.filter(function(c){ return c.fecha===fecha && c.estado!=="cancelada"; })
+    .sort(function(a,b){ return a.hora.localeCompare(b.hora); });
+  var texto = "Agenda " + db.negocio.nombre + " — " + fecha + "\n";
+  if (!citas.length) texto += "Sin citas este día.";
+  citas.forEach(function(c){
+    texto += "• " + c.hora + " " + c.cliente + " — " + c.servicio + " (" + fmtMoney(c.precio) + ") " +
+      (c.estado==="confirmada" ? "✓" : "pendiente") + "\n";
+  });
+  var tel = (db.negocio.whatsapp||"").replace(/\D/g,"");
+  if (tel.length===10) tel = "52" + tel;
+  window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(texto), "_blank");
+}
+
+// --- Servicios ---
+function renderServicios(){
+  var lista = document.getElementById("listaServicios");
+  if (!db.servicios.length){ lista.innerHTML = '<p class="empty">Sin servicios. Agrega el primero arriba.</p>'; return; }
+  lista.innerHTML = db.servicios.map(function(s){
+    return '<div class="svc"><div><b>'+esc(s.nombre)+'</b><br><span>'+s.duracion+' min · '+fmtMoney(s.precio)+'</span></div>'
+      + '<div><button class="btn sm sec" onclick="editarServicio(\''+s.id+'\')">Editar</button>'
+      + '<button class="btn sm danger" onclick="eliminarServicio(\''+s.id+'\')">Eliminar</button></div></div>';
+  }).join("");
+}
+function guardarServicio(){
+  var id = document.getElementById("svcId").value;
+  var nombre = document.getElementById("svcNombre").value.trim();
+  var dur = parseInt(document.getElementById("svcDuracion").value, 10);
+  var precio = parseFloat(document.getElementById("svcPrecio").value);
+  if (!nombre){ alert("Escribe el nombre del servicio."); return; }
+  if (!dur || dur < 15){ alert("La duración debe ser de al menos 15 minutos."); return; }
+  if (isNaN(precio) || precio < 0){ alert("Escribe un precio válido."); return; }
+  if (id){
+    var s = servicioPorId(id);
+    if (s){ s.nombre=nombre; s.duracion=dur; s.precio=precio; }
+  } else {
+    db.servicios.push({ id: uid(), nombre: nombre, duracion: dur, precio: precio });
+  }
+  save(); limpiarFormServicio(); renderServicios();
+}
+function editarServicio(id){
+  var s = servicioPorId(id); if (!s) return;
+  document.getElementById("svcId").value = s.id;
+  document.getElementById("svcNombre").value = s.nombre;
+  document.getElementById("svcDuracion").value = s.duracion;
+  document.getElementById("svcPrecio").value = s.precio;
+  document.getElementById("svcFormTitle").textContent = "Editar servicio";
+  document.getElementById("svcCancelEdit").classList.remove("hidden");
+  scrollArriba();
+}
+function limpiarFormServicio(){
+  document.getElementById("svcId").value = "";
+  document.getElementById("svcNombre").value = "";
+  document.getElementById("svcDuracion").value = 30;
+  document.getElementById("svcPrecio").value = 150;
+  document.getElementById("svcFormTitle").textContent = "Agregar servicio";
+  document.getElementById("svcCancelEdit").classList.add("hidden");
+}
+function eliminarServicio(id){
+  var s = servicioPorId(id); if (!s) return;
+  if (!confirm("¿Eliminar el servicio \"" + s.nombre + "\"? Las citas ya agendadas no se borran.")) return;
+  db.servicios = db.servicios.filter(function(x){ return x.id!==id; });
+  save(); renderServicios();
+}
+
+// --- Ajustes ---
+function renderAjustes(){
+  document.getElementById("bizNameHead").textContent = db.negocio.nombre || "Mi Negocio";
+  document.getElementById("cfgNombre").value = db.negocio.nombre || "";
+  document.getElementById("cfgWa").value = db.negocio.whatsapp || "";
+}
+function guardarAjustes(){
+  var nombre = document.getElementById("cfgNombre").value.trim();
+  var wa = document.getElementById("cfgWa").value.trim().replace(/\D/g,"");
+  if (!nombre){ alert("Escribe el nombre del negocio."); return; }
+  if (wa && wa.length!==10){ alert("El WhatsApp debe tener 10 dígitos."); return; }
+  db.negocio.nombre = nombre; db.negocio.whatsapp = wa;
+  save(); renderAjustes();
+  alert("Ajustes guardados.");
+}
+function borrarTodo(){
+  if (!confirm("¿Borrar TODOS los datos (servicios, citas y ajustes) y volver a los ejemplos?")) return;
+  localStorage.removeItem(KEY);
+  db = seed(); save();
+  renderTodo();
+  alert("Datos restablecidos con los ejemplos.");
+}
+
+function renderTodo(){ renderAjustes(); renderAgenda(); renderServicios(); }
+
+// Init
+document.getElementById("fecha").value = hoyISO();
+document.getElementById("fecha").addEventListener("change", function(){ slotSel=null; cerrarFormReserva(); renderAgenda(); });
+renderTodo();
+</script>
+</body>
+</html>
