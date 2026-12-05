@@ -20,6 +20,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:
 header{background:linear-gradient(135deg,var(--marino-900) 0%,var(--marino-800) 60%,var(--esmeralda-oscuro) 100%);color:#f0f7ff;padding:30px 16px 26px;text-align:center;border-bottom:4px solid var(--esmeralda);box-shadow:0 4px 18px rgba(11,34,55,.3)}
 header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;font-weight:700;letter-spacing:.02em}
 header p{font-size:.92rem;opacity:.92;margin-top:6px}
+.hero-art{margin:18px 0 2px;border-radius:16px;overflow:hidden;box-shadow:var(--sombra)}
+.hero-art svg{display:block;width:100%;height:auto}
 main{max-width:580px;margin:0 auto;padding:20px 16px 0}
 .card{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:22px;margin-bottom:18px;box-shadow:var(--sombra)}
 h2{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;margin-bottom:14px;color:var(--marino-800);display:flex;align-items:center;gap:9px}
@@ -54,16 +56,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 small{color:var(--muted)}
 /* Estados vacíos */
 #lista-recibos>p,#clientes-frecuentes>p{border:1.5px dashed #b9ccd8;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--papel-2)}
-/* ——— PLUS: corte mensual ——— */
-.corte-mes{font-size:.85rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--esmeralda-oscuro)}
-.corte-total{font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;font-weight:700;color:var(--marino-800);margin:4px 0 2px}
-.corte-sub{font-size:.9rem;color:var(--muted);margin-bottom:12px}
-.corte-fila{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #cbd8e0;font-size:.95rem}
-.corte-fila b{color:var(--marino-800)}
-.corte-fila span{font-weight:700;color:var(--esmeralda-oscuro);white-space:nowrap}
-#corte-mensual>p{border:1.5px dashed #b9ccd8;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--papel-2)}
-#corte-mensual>p.corte-mes,#corte-mensual>p.corte-total,#corte-mensual>p.corte-sub{border:0;padding:0;background:none;text-align:left}
-@media print{header{background:#fff;color:#000;box-shadow:none}button,form,.card:last-of-type{display:none}body.solo-corte header,body.solo-corte .card{display:none}body.solo-corte #card-corte{display:block;border:1px solid #999;box-shadow:none}}
+/* ——— PLUS: recibos recurrentes ——— */
+.rec-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--borde);border-radius:12px;padding:12px 13px;margin-bottom:8px;background:var(--papel-2)}
+.rec-item b{font-size:.95rem;color:var(--marino-800)}
+.rec-item .rec-meta{font-size:.82rem;color:var(--muted);margin-top:2px}
+#lista-recurrentes>p{border:1.5px dashed #b9ccd8;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--papel-2)}
+@media print{header{background:#fff;color:#000;box-shadow:none}button,form,.card:last-of-type{display:none}}
 </style>
 </head>
 <body>
@@ -72,6 +70,18 @@ small{color:var(--muted)}
   <p>Recibos y Notas de Venta — cobra con comprobante, sin pleitos</p>
 </header>
 <main>
+  <div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Recibo con sello de pagado">
+<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fbfc"/><stop offset="1" stop-color="#e6f4ee"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#rg)"/>
+<circle cx="80" cy="30" r="4" fill="#0e9f6e" opacity=".7"/><circle cx="566" cy="28" r="5" fill="#0e9f6e" opacity=".5"/><circle cx="592" cy="84" r="3" fill="#123a5c" opacity=".4"/>
+<path d="M270 14 h100 v96 l-10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 z" fill="#ffffff" stroke="#dbe7ee" stroke-width="2"/>
+<rect x="284" y="30" width="72" height="7" rx="3.5" fill="#123a5c"/><rect x="284" y="46" width="72" height="5" rx="2.5" fill="#b9ccd8"/><rect x="284" y="58" width="52" height="5" rx="2.5" fill="#b9ccd8"/><rect x="284" y="70" width="72" height="5" rx="2.5" fill="#b9ccd8"/>
+<text x="320" y="98" text-anchor="middle" font-size="15" font-weight="800" fill="#0b7a5a" font-family="Georgia, serif">$850.00</text>
+<circle cx="440" cy="62" r="24" fill="#0e9f6e"/><circle cx="440" cy="62" r="19" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M430 62 l7 7 13 -15" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="130" y="48" width="60" height="40" rx="6" fill="#ffffff" stroke="#dbe7ee" stroke-width="2"/><text x="160" y="72" text-anchor="middle" font-size="17" font-weight="800" fill="#123a5c" font-family="Georgia, serif">N°</text>
+<path d="M505 52 h30 M505 66 h30 M505 80 h18" stroke="#0e9f6e" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg></div>
   <div id="mensaje" role="status"></div>
 
   <section class="card">
@@ -104,15 +114,10 @@ small{color:var(--muted)}
     <div id="lista-recibos"></div>
   </section>
 
-  </section>
-
-  <section class="card" id="card-corte">
-    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-3"/></svg> Corte mensual</h2>
-    <div id="corte-mensual"></div>
-    <div class="acciones">
-      <button class="btn-wa" id="btn-corte-wa" type="button">Compartir por WhatsApp</button>
-      <button class="btn-imprimir" id="btn-corte-imprimir" type="button">Imprimir corte</button>
-    </div>
+  <section class="card" id="card-recurrentes">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg> Recibos recurrentes</h2>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:12px">Tus clientes de cada mes: repite su último recibo en 1 clic, con folio nuevo y fecha de hoy. Ideal para rentas, mantenimientos y servicios mensuales.</p>
+    <div id="lista-recurrentes"></div>
   </section>
 
   <section class="card">
@@ -192,38 +197,34 @@ function totalMes(){
   });
   return total;
 }
-var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-function desgloseMes(){
-  var ahora=new Date(),mes=ahora.getMonth(),anio=ahora.getFullYear(),mapa={};
+/* PLUS: recibos recurrentes — repite el último recibo de cada cliente en 1 clic */
+function ultimoReciboPorCliente(){
+  var mapa={};
   estado.recibos.forEach(function(r){
-    var p=(r.fecha||'').split('-');
-    if(p.length===3&&parseInt(p[1],10)-1===mes&&parseInt(p[0],10)===anio){
-      var k=r.cliente.trim().toLowerCase();
-      if(!mapa[k]){mapa[k]={nombre:r.cliente.trim(),veces:0,total:0};}
-      mapa[k].veces+=1;mapa[k].total+=Number(r.monto)||0;
-    }
+    var k=r.cliente.trim().toLowerCase();
+    if(!mapa[k]||r.fecha>=mapa[k].fecha){mapa[k]=r;}
   });
-  return Object.keys(mapa).map(function(k){return mapa[k];}).sort(function(a,b){return b.total-a.total;});
+  return Object.keys(mapa).map(function(k){return mapa[k];}).sort(function(a,b){return b.fecha.localeCompare(a.fecha);});
 }
-function renderCorte(){
-  var c=document.getElementById('corte-mensual');
-  var ahora=new Date();
-  var desglose=desgloseMes();
-  var total=totalMes();
-  var n=0;desglose.forEach(function(x){n+=x.veces;});
-  var html='<p class="corte-mes">Corte de '+MESES[ahora.getMonth()]+' '+ahora.getFullYear()+'</p>'+
-    '<p class="corte-total">'+formatoMXN(total)+'</p>'+
-    '<p class="corte-sub">'+n+' recibo'+(n===1?'':'s')+' • '+desglose.length+' cliente'+(desglose.length===1?'':'s')+'</p>';
-  if(!desglose.length){
-    html+='<p>Sin recibos este mes todavía.</p>';
-  }else{
-    desglose.forEach(function(x){
-      html+='<div class="corte-fila"><b></b><span>'+formatoMXN(x.total)+' ('+x.veces+')</span></div>';
+function renderRecurrentes(){
+  var c=document.getElementById('lista-recurrentes');
+  var ultimos=ultimoReciboPorCliente();
+  if(!ultimos.length){c.innerHTML='<p>Aún no hay recibos para repetir.</p>';return;}
+  c.innerHTML='';
+  ultimos.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='rec-item';
+    div.innerHTML='<div><b></b><div class="rec-meta"></div></div><button type="button" class="btn-wa">🔁 Repetir recibo</button>';
+    div.querySelector('b').textContent=r.cliente;
+    div.querySelector('.rec-meta').textContent=r.concepto+' • '+formatoMXN(r.monto)+' • último: '+fechaBonita(r.fecha)+' ('+r.folio+')';
+    div.querySelector('button').addEventListener('click',function(){
+      var folio=siguienteFolio();
+      estado.recibos.push({folio:folio,cliente:r.cliente,concepto:r.concepto,monto:r.monto,fecha:hoyISO(0)});
+      guardar();render();
+      mostrarMensaje('Recibo '+folio+' creado para '+r.cliente+' por '+formatoMXN(r.monto)+' (igual que '+r.folio+').');
     });
-  }
-  c.innerHTML=html;
-  var filas=c.querySelectorAll('.corte-fila b');
-  desglose.forEach(function(x,i){if(filas[i]){filas[i].textContent=x.nombre;}});
+    c.appendChild(div);
+  });
 }
 function render(){
   document.getElementById('titulo-negocio').textContent='🧾 '+estado.negocio;
@@ -234,7 +235,7 @@ function render(){
   document.getElementById('total-recibos').textContent=estado.recibos.length;
   var frecuentes=clientesFrecuentes();
   document.getElementById('total-clientes').textContent=frecuentes.length;
-  renderCorte();
+  renderRecurrentes();
   // Datalist de sugerencias
   var dl=document.getElementById('lista-frecuentes');
   dl.innerHTML='';
@@ -299,21 +300,6 @@ document.getElementById('form-ajustes').addEventListener('submit',function(e){
   estado.whatsapp=document.getElementById('aj-whatsapp').value.replace(/\D/g,'');
   guardar();render();mostrarMensaje('Ajustes guardados.');
 });
-document.getElementById('btn-corte-wa').addEventListener('click',function(){
-  var ahora=new Date();
-  var desglose=desgloseMes();
-  var totalRecibos=0;desglose.forEach(function(x){totalRecibos+=x.veces;});
-  var lineas=['Corte mensual — '+MESES[ahora.getMonth()]+' '+ahora.getFullYear()+' ('+estado.negocio+')',
-    'Total cobrado: '+formatoMXN(totalMes()),
-    'Recibos: '+totalRecibos];
-  desglose.forEach(function(x){lineas.push('• '+x.nombre+': '+formatoMXN(x.total)+' ('+x.veces+' recibo'+(x.veces>1?'s':'')+')');});
-  window.open('https://wa.me/?text='+encodeURIComponent(lineas.join('\n')),'_blank');
-});
-document.getElementById('btn-corte-imprimir').addEventListener('click',function(){
-  document.body.classList.add('solo-corte');
-  window.print();
-});
-window.addEventListener('afterprint',function(){document.body.classList.remove('solo-corte');});
 document.getElementById('rec-fecha').value=hoyISO(0);
 guardar();
 render();
