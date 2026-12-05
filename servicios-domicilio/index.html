@@ -18,6 +18,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 36px;max-width:660px;margin:0 auto;line-height:1.55}
 ::selection{background:var(--orange-soft);color:var(--navy)}
+.hero-art{margin:0 0 16px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.hero-art svg{display:block;width:100%;height:auto}
 .brand-mark{display:block;margin:2px auto 12px;width:56px;height:56px;filter:drop-shadow(0 4px 10px rgba(10,37,64,.25))}
 h1{font-family:Georgia,"Times New Roman",serif;font-size:1.6rem;line-height:1.2;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,var(--blue) 100%);border-radius:var(--r-lg);padding:24px 22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;letter-spacing:.01em}
 h1::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--orange),var(--gold))}
@@ -76,6 +78,19 @@ a.btn-maps:hover{background:var(--navy-2)}
 <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0a2540"/><circle cx="32" cy="32" r="30" fill="none" stroke="#f97316" stroke-width="2.5"/><path d="M42.5 21.5a8.5 8.5 0 0 0-11.3 10.2L21 41.9a3.4 3.4 0 0 0 4.8 4.8l10.2-10.2A8.5 8.5 0 0 0 42.5 21.5z" fill="#f97316"/><circle cx="40" cy="24" r="2.2" fill="#0a2540"/></svg>
 <h1 id="tituloNegocio">🛠️ Agenda de Servicios</h1>
 <p class="sub">Agenda, asigna y confirma tus servicios a domicilio.</p>
+
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Camioneta de servicios con pin de ubicación">
+<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#edf1f6"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+<linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a6b"/><stop offset="1" stop-color="#0a2540"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#sg)"/>
+<path d="M320 12 c-14 0 -24 10 -24 23 c0 17 24 33 24 33 s24 -16 24 -33 c0 -13 -10 -23 -24 -23 z" fill="#f97316"/><circle cx="320" cy="35" r="8" fill="#ffffff"/>
+<path d="M180 78 h170 l28 -26 a8 8 0 0 1 5 -2 h48 a10 10 0 0 1 10 10 v18 h-261 z" fill="url(#sv)"/>
+<rect x="392" y="58" width="34" height="20" rx="3" fill="#dbeafe"/><rect x="196" y="58" width="60" height="20" rx="3" fill="#f97316" opacity=".9"/>
+<circle cx="232" cy="82" r="13" fill="#0a2540"/><circle cx="232" cy="82" r="6" fill="#e2e8f0"/><circle cx="396" cy="82" r="13" fill="#0a2540"/><circle cx="396" cy="82" r="6" fill="#e2e8f0"/>
+<path d="M96 66 h28 M88 82 h28" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+<circle cx="520" cy="40" r="4" fill="#f97316" opacity=".7"/><circle cx="545" cy="76" r="3" fill="#1d5fae" opacity=".5"/><circle cx="110" cy="36" r="4" fill="#1d5fae" opacity=".5"/>
+</svg></div>
 
 <div class="tabs">
   <button class="active" data-tab="agenda">📅 Agenda</button>
