@@ -21,6 +21,8 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f5f3fd 0%,#ede9fe 100%);color:var(--ink);max-width:640px;margin:0 auto;padding:0 14px 96px;line-height:1.55}
+  .hero-art{margin:16px 0 2px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
   header{background:linear-gradient(135deg,var(--indigo-deep) 0%,var(--indigo) 55%,var(--violet) 100%);color:#fff;padding:28px 18px 24px;border-radius:0 0 22px 22px;text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
   header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,#a78bfa,transparent)}
   header h1{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
@@ -72,6 +74,9 @@
   .cart-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
   .cart-item .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .total-box{background:linear-gradient(135deg,var(--violet-soft),#ddd6fe);border:1px solid #c7c2f0;border-left:5px solid var(--violet);border-radius:14px;padding:16px 18px;font-size:1.35rem;font-weight:800;letter-spacing:-.01em;text-align:right;margin:12px 0;color:var(--indigo-deep);box-shadow:var(--shadow)}
+  .cupon-box{background:var(--card);border:1.5px dashed #c7c2f0;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+  .cupon-box label{margin-top:0}
+  .cupon-box input{margin-top:0}
   label{display:block;font-size:.85rem;font-weight:700;margin:12px 0 5px;color:var(--indigo-deep)}
   input[type=text],input[type=tel],input[type=number],select{width:100%;padding:12px;border:1.5px solid #d9d6ee;border-radius:12px;font-size:1rem;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
   input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.15);outline:none}
@@ -95,6 +100,21 @@
   <p>Catálogo • Pide por WhatsApp</p>
 </header>
 
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Bolsa de compras con etiqueta de oferta">
+<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f3fd"/><stop offset="1" stop-color="#ddd6fe"/></linearGradient>
+<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#312e81"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg)"/>
+<path d="M70 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#a78bfa"/><path d="M560 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#7c3aed" opacity=".8"/><path d="M585 78 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#a78bfa"/>
+<path d="M295 52 v-10 a25 25 0 0 1 50 0 v10" stroke="#312e81" stroke-width="5" fill="none"/>
+<path d="M270 52 h100 v50 a8 8 0 0 1 -8 8 h-84 a8 8 0 0 1 -8 -8 z" fill="url(#cb)"/>
+<rect x="312" y="70" width="16" height="5" rx="2.5" fill="#ffffff" opacity=".85"/>
+<g transform="rotate(16 432 66)"><rect x="410" y="50" width="46" height="28" rx="7" fill="#ffffff" stroke="#c7c2f0" stroke-width="2"/><text x="433" y="69" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed" font-family="system-ui, sans-serif">-20%</text></g>
+<rect x="120" y="72" width="34" height="30" rx="5" fill="#ede9fe" stroke="#c7c2f0" stroke-width="2"/><rect x="134" y="72" width="6" height="30" fill="#c7c2f0"/>
+<rect x="486" y="76" width="30" height="26" rx="5" fill="#ede9fe" stroke="#c7c2f0" stroke-width="2"/><rect x="498" y="76" width="6" height="26" fill="#c7c2f0"/>
+<circle cx="205" cy="40" r="4" fill="#7c3aed" opacity=".5"/><circle cx="450" cy="34" r="4" fill="#312e81" opacity=".4"/>
+</svg></div>
+
 <nav>
   <button id="tab-shop" class="active" onclick="showTab('shop')">Catálogo</button>
   <button id="tab-cart" onclick="showTab('cart')">🛒 Carrito <span class="badge" id="cartCount">0</span></button>
@@ -116,6 +136,11 @@
 <section id="sec-cart">
   <h2>🛒 Tu carrito</h2>
   <div id="cartList"></div>
+  <div class="cupon-box" id="cuponBox">
+    <label for="cuponCodigo">🎟️ ¿Tienes un cupón de descuento?</label>
+    <div style="display:flex;gap:8px"><input type="text" id="cuponCodigo" placeholder="Ej. AMIGO10" style="flex:1"><button class="btn small" id="btnAplicarCupon" onclick="aplicarCupon()">Aplicar</button></div>
+    <p class="muted" id="cuponMsg"></p>
+  </div>
   <div class="total-box" id="cartTotal"></div>
   <label for="custName">Tu nombre (para el pedido)</label>
   <input type="text" id="custName" placeholder="Ej. María López">
@@ -168,6 +193,11 @@
     <label for="setPhone">WhatsApp del negocio (10 dígitos, sin espacios)</label>
     <input type="tel" id="setPhone" pattern="[0-9]{10}" placeholder="Ej. 3312345678" required>
     <p class="muted">Los pedidos de tus clientes llegan a este número por WhatsApp.</p>
+    <label for="setCuponCodigo">🎟️ Cupón de descuento (código para tus clientes)</label>
+    <input type="text" id="setCuponCodigo" placeholder="Ej. AMIGO10">
+    <label for="setCuponDesc">Descuento del cupón (%)</label>
+    <input type="number" id="setCuponDesc" min="1" max="90" step="1" placeholder="Ej. 10">
+    <p class="muted">Tus clientes escriben este código en el carrito y se les descuenta el porcentaje en su pedido.</p>
     <button class="btn block" type="submit">Guardar ajustes</button>
   </form>
   <p id="settingsMsg" class="ok"></p>
@@ -184,7 +214,8 @@ function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,
 
 function seed(){
   return {
-    business: { name: 'Mi Tienda', whatsapp: '3312345678' },
+    business: { name: 'Mi Tienda', whatsapp: '3312345678', cuponCodigo: 'AMIGO10', cuponDesc: 10 },
+    cupon: null,
     categories: [
       { id:'c1', name:'Ropa' },
       { id:'c2', name:'Abarrotes' },
@@ -212,6 +243,8 @@ function load(){
     else { state = seed(); save(); }
   } catch(e) { state = seed(); }
   if (!state.business) state.business = seed().business;
+  if (!state.business.cuponCodigo){ state.business.cuponCodigo = 'AMIGO10'; state.business.cuponDesc = 10; }
+  if (!('cupon' in state)) state.cupon = null;
   if (!state.cart) state.cart = [];
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -321,6 +354,33 @@ function cartTotal(){
   }, 0);
 }
 
+/* PLUS: cupón de descuento — el negocio crea su cupón en Ajustes y el
+   cliente lo aplica en el carrito; el descuento se refleja en el total
+   y en el pedido que llega por WhatsApp. */
+function cuponValido(){
+  return !!(state.cupon && state.business.cuponCodigo &&
+    String(state.cupon).toUpperCase() === String(state.business.cuponCodigo).toUpperCase());
+}
+function descuentoMonto(){
+  if (!cuponValido()) return 0;
+  return Math.round(cartTotal() * (Number(state.business.cuponDesc) || 0)) / 100;
+}
+function totalFinal(){
+  return Math.round((cartTotal() - descuentoMonto()) * 100) / 100;
+}
+function aplicarCupon(){
+  var code = (document.getElementById('cuponCodigo').value || '').trim();
+  var msg = document.getElementById('cuponMsg');
+  if (code && state.business.cuponCodigo && code.toUpperCase() === String(state.business.cuponCodigo).toUpperCase()){
+    state.cupon = code.toUpperCase();
+    msg.textContent = '✅ Cupón aplicado: −' + (Number(state.business.cuponDesc) || 0) + '% en tu pedido.';
+  } else {
+    state.cupon = null;
+    msg.textContent = '❌ Ese cupón no existe. Revisa el código e inténtalo de nuevo.';
+  }
+  save(); renderCart();
+}
+
 function renderCart(){
   var list = document.getElementById('cartList');
   if (!state.cart.length){
@@ -338,7 +398,18 @@ function renderCart(){
       + '<div style="text-align:right;margin-top:6px"><strong>' + money(p.price * c.qty) + '</strong> &nbsp;<button class="btn ghost small" onclick="removeFromCart(\'' + p.id + '\')">Quitar</button></div></div>';
   });
   list.innerHTML = html;
-  document.getElementById('cartTotal').textContent = 'Total: ' + money(cartTotal());
+  var desc = descuentoMonto();
+  var totalHtml = '';
+  if (desc > 0){
+    totalHtml = '<span style="font-size:1rem;font-weight:600">Subtotal: ' + money(cartTotal()) + '</span><br>'
+      + '<span style="font-size:1rem;font-weight:600;color:#15803d">Descuento ' + esc(state.cupon) + ' (−' + (Number(state.business.cuponDesc) || 0) + '%): −' + money(desc) + '</span><br>';
+  }
+  document.getElementById('cartTotal').innerHTML = totalHtml + 'Total: ' + money(totalFinal());
+  var cuponInput = document.getElementById('cuponCodigo');
+  if (cuponInput && document.activeElement !== cuponInput) cuponInput.value = state.cupon || '';
+  var cuponMsg = document.getElementById('cuponMsg');
+  if (cuponMsg && desc > 0) cuponMsg.textContent = '✅ Cupón ' + state.cupon + ' aplicado: −' + (Number(state.business.cuponDesc) || 0) + '%.';
+  if (cuponMsg && !desc) cuponMsg.textContent = '';
   updateCartBadge();
 }
 
@@ -351,7 +422,10 @@ function sendOrder(){
     if (!p) return;
     lines.push('• ' + c.qty + ' x ' + p.name + ' — ' + money(p.price * c.qty));
   });
-  lines.push('', 'Total: ' + money(cartTotal()));
+  lines.push('', 'Subtotal: ' + money(cartTotal()));
+  var desc = descuentoMonto();
+  if (desc > 0) lines.push('Descuento ' + state.cupon + ' (−' + (Number(state.business.cuponDesc) || 0) + '%): −' + money(desc));
+  lines.push('Total: ' + money(totalFinal()));
   if (name) lines.push('Cliente: ' + name);
   var url = 'https://wa.me/52' + state.business.whatsapp + '?text=' + encodeURIComponent(lines.join('\n'));
   // Descontar el stock vendido
@@ -360,6 +434,7 @@ function sendOrder(){
     if (p) p.stock = Math.max(0, p.stock - c.qty);
   });
   state.cart = [];
+  state.cupon = null;
   document.getElementById('custName').value = '';
   save(); renderCart(); renderShop();
   window.open(url, '_blank');
@@ -477,12 +552,19 @@ function deleteCategory(id){
 function renderSettings(){
   document.getElementById('setName').value = state.business.name;
   document.getElementById('setPhone').value = state.business.whatsapp;
+  document.getElementById('setCuponCodigo').value = state.business.cuponCodigo || '';
+  document.getElementById('setCuponDesc').value = state.business.cuponDesc || '';
   document.getElementById('settingsMsg').textContent = '';
 }
 function saveSettings(e){
   e.preventDefault();
   state.business.name = document.getElementById('setName').value.trim();
   state.business.whatsapp = document.getElementById('setPhone').value.replace(/\D/g,'');
+  var codigo = document.getElementById('setCuponCodigo').value.trim().toUpperCase();
+  var desc = parseInt(document.getElementById('setCuponDesc').value, 10);
+  state.business.cuponCodigo = codigo || '';
+  state.business.cuponDesc = (!isNaN(desc) && desc > 0 && desc <= 90) ? desc : 0;
+  if (!state.business.cuponCodigo) state.cupon = null;
   save();
   document.getElementById('bizName').textContent = '🛍️ ' + state.business.name;
   document.getElementById('settingsMsg').textContent = '✅ Ajustes guardados.';
