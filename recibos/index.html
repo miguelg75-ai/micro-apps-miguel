@@ -1,1 +1,323 @@
-<!DOCTYPE html><html><head><title>placeholder</title></head><body>placeholder</body></html></body></title></head></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recibos y Notas de Venta</title>
+<style>
+/* ——— Paleta financiera premium: azul marino + esmeralda ——— */
+:root{
+  --marino-900:#0b2237; --marino-800:#123a5c; --marino-700:#1b4f72; --marino:#14532d;
+  --esmeralda:#0e9f6e; --esmeralda-oscuro:#0b7a5a; --esmeralda-suave:#e6f4ee; --esmeralda-borde:#bfe3d2;
+  --fondo:#edf3f6; --papel:#ffffff; --papel-2:#f8fbfc;
+  --texto:#1d2b36; --muted:#64748b; --borde:#dbe7ee;
+  --rojo:#b3261e; --rojo-suave:#fdf0ef; --rojo-borde:#f0c4c0;
+  --sombra:0 2px 6px rgba(11,34,55,.05),0 12px 28px rgba(11,34,55,.08);
+  --radio:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#dfe9ef 0%,var(--fondo) 240px);color:var(--texto);line-height:1.55;padding-bottom:48px}
+header{background:linear-gradient(135deg,var(--marino-900) 0%,var(--marino-800) 60%,var(--esmeralda-oscuro) 100%);color:#f0f7ff;padding:30px 16px 26px;text-align:center;border-bottom:4px solid var(--esmeralda);box-shadow:0 4px 18px rgba(11,34,55,.3)}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;font-weight:700;letter-spacing:.02em}
+header p{font-size:.92rem;opacity:.92;margin-top:6px}
+main{max-width:580px;margin:0 auto;padding:20px 16px 0}
+.card{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:22px;margin-bottom:18px;box-shadow:var(--sombra)}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;margin-bottom:14px;color:var(--marino-800);display:flex;align-items:center;gap:9px}
+h2 svg{flex:none;color:var(--esmeralda)}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 5px;color:var(--marino-800)}
+input{width:100%;padding:11px 12px;border:1px solid #c4d3dc;border-radius:10px;font-size:1rem;background:#fbfdff;color:var(--texto);transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--esmeralda);box-shadow:0 0 0 3px rgba(14,159,110,.18)}
+button{padding:11px 14px;border:0;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .15s,filter .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,34,55,.18);filter:brightness(1.05)}
+button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+button:focus-visible{outline:3px solid rgba(14,159,110,.5);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-principal{background:linear-gradient(135deg,var(--marino-700),var(--marino-900));color:#fff;width:100%;margin-top:14px;letter-spacing:.02em;box-shadow:0 3px 10px rgba(11,34,55,.3)}
+.btn-wa{background:linear-gradient(135deg,#2bbf62,#1da851);color:#fff;flex:1}
+.btn-imprimir{background:linear-gradient(135deg,#5b7285,#3c5468);color:#fff;flex:1}
+.btn-borrar{background:var(--rojo-suave);color:var(--rojo);border:1px solid var(--rojo-borde);flex:1}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acciones button{min-width:100px}
+/* Recibo como documento elegante: filo esmeralda, folio con sello, línea perforada */
+.recibo{position:relative;border:1px solid var(--borde);border-top:3px solid var(--esmeralda);border-radius:14px;padding:18px;margin-bottom:12px;background:linear-gradient(180deg,#fff,var(--papel-2));box-shadow:0 2px 8px rgba(11,34,55,.06)}
+.recibo::before{content:"COMPROBANTE";position:absolute;top:14px;right:16px;font-size:.62rem;font-weight:700;letter-spacing:.18em;color:var(--esmeralda-oscuro);background:var(--esmeralda-suave);border:1px solid var(--esmeralda-borde);border-radius:999px;padding:3px 9px}
+.recibo h3{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;color:var(--marino-800);padding-right:110px}
+.recibo .monto{font-family:Georgia,"Times New Roman",serif;font-size:1.55rem;font-weight:700;color:var(--esmeralda-oscuro);margin-top:6px}
+.recibo .meta{font-size:.88rem;color:var(--muted);border-bottom:1.5px dashed #cbd8e0;padding-bottom:12px}
+#mensaje{background:var(--esmeralda-suave);color:var(--esmeralda-oscuro);border-left:4px solid var(--esmeralda);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:none;box-shadow:var(--sombra);font-weight:500}
+#mensaje.error{background:var(--rojo-suave);color:var(--rojo);border-left-color:var(--rojo)}
+.resumen{display:flex;gap:12px;text-align:center}
+.resumen div{flex:1;background:linear-gradient(180deg,#fff,#f2f7f9);border:1px solid var(--borde);border-top:3px solid var(--esmeralda);border-radius:14px;padding:14px 8px}
+.resumen b{font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;display:block;color:var(--marino-800)}
+.resumen span{font-size:.8rem;color:var(--muted)}
+.chip{display:inline-block;background:var(--esmeralda-suave);border:1px solid var(--esmeralda-borde);color:#0b5f45;border-radius:999px;padding:6px 12px;margin:3px;font-size:.85rem;font-weight:600}
+small{color:var(--muted)}
+/* Estados vacíos */
+#lista-recibos>p,#clientes-frecuentes>p{border:1.5px dashed #b9ccd8;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--papel-2)}
+/* ——— PLUS: corte mensual ——— */
+.corte-mes{font-size:.85rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--esmeralda-oscuro)}
+.corte-total{font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;font-weight:700;color:var(--marino-800);margin:4px 0 2px}
+.corte-sub{font-size:.9rem;color:var(--muted);margin-bottom:12px}
+.corte-fila{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #cbd8e0;font-size:.95rem}
+.corte-fila b{color:var(--marino-800)}
+.corte-fila span{font-weight:700;color:var(--esmeralda-oscuro);white-space:nowrap}
+#corte-mensual>p{border:1.5px dashed #b9ccd8;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--papel-2)}
+#corte-mensual>p.corte-mes,#corte-mensual>p.corte-total,#corte-mensual>p.corte-sub{border:0;padding:0;background:none;text-align:left}
+@media print{header{background:#fff;color:#000;box-shadow:none}button,form,.card:last-of-type{display:none}body.solo-corte header,body.solo-corte .card{display:none}body.solo-corte #card-corte{display:block;border:1px solid #999;box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo-negocio">🧾 Mi Negocio</h1>
+  <p>Recibos y Notas de Venta — cobra con comprobante, sin pleitos</p>
+</header>
+<main>
+  <div id="mensaje" role="status"></div>
+
+  <section class="card">
+    <div class="resumen">
+      <div><b id="total-mes">$0</b><span>cobrado este mes</span></div>
+      <div><b id="total-recibos">0</b><span>recibos</span></div>
+      <div><b id="total-clientes">0</b><span>clientes frecuentes</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Crear recibo</h2>
+    <form id="form-recibo">
+      <label for="rec-cliente">Cliente</label>
+      <input id="rec-cliente" type="text" list="lista-frecuentes" required maxlength="80" placeholder="Ej. María López" autocomplete="off">
+      <datalist id="lista-frecuentes"></datalist>
+      <label for="rec-concepto">Concepto</label>
+      <input id="rec-concepto" type="text" required maxlength="120" placeholder="Ej. Reparación de lavadora">
+      <label for="rec-monto">Monto (MXN)</label>
+      <input id="rec-monto" type="number" min="1" step="0.01" required placeholder="Ej. 850">
+      <label for="rec-fecha">Fecha</label>
+      <input id="rec-fecha" type="date" required>
+      <button class="btn-principal" type="submit">Crear recibo</button>
+    </form>
+    <small>El folio se asigna solo, en orden: REC-0001, REC-0002… Al escribir el nombre te sugiere clientes anteriores.</small>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg> Historial de recibos</h2>
+    <div id="lista-recibos"></div>
+  </section>
+
+  </section>
+
+  <section class="card" id="card-corte">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-3"/></svg> Corte mensual</h2>
+    <div id="corte-mensual"></div>
+    <div class="acciones">
+      <button class="btn-wa" id="btn-corte-wa" type="button">Compartir por WhatsApp</button>
+      <button class="btn-imprimir" id="btn-corte-imprimir" type="button">Imprimir corte</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg> Clientes frecuentes</h2>
+    <div id="clientes-frecuentes"></div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg> Ajustes del negocio</h2>
+    <form id="form-ajustes">
+      <label for="aj-negocio">Nombre del negocio</label>
+      <input id="aj-negocio" type="text" maxlength="80">
+      <label for="aj-whatsapp">WhatsApp del negocio (10 dígitos)</label>
+      <input id="aj-whatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="Ej. 3312345678">
+      <button class="btn-principal" type="submit" id="btn-guardar-ajustes">Guardar ajustes</button>
+    </form>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var CLAVE='app_recibos_v1';
+function hoyISO(offsetDias){
+  var d=new Date();d.setDate(d.getDate()+(offsetDias||0));
+  var m=('0'+(d.getMonth()+1)).slice(-2),dia=('0'+d.getDate()).slice(-2);
+  return d.getFullYear()+'-'+m+'-'+dia;
+}
+function cargar(){
+  try{var raw=localStorage.getItem(CLAVE);if(raw){return JSON.parse(raw);}}catch(e){}
+  return null;
+}
+function semilla(){
+  return {
+    negocio:'Mi Negocio',
+    whatsapp:'3312345678',
+    recibos:[
+      {folio:'REC-0001',cliente:'María López',concepto:'Reparación de lavadora',monto:850,fecha:hoyISO(-3)},
+      {folio:'REC-0002',cliente:'Carlos Pérez',concepto:'Instalación de boiler',monto:1200,fecha:hoyISO(-1)},
+      {folio:'REC-0003',cliente:'María López',concepto:'Mantenimiento preventivo',monto:450,fecha:hoyISO(0)}
+    ]
+  };
+}
+var estado=cargar()||semilla();
+function guardar(){localStorage.setItem(CLAVE,JSON.stringify(estado));}
+function mostrarMensaje(texto,esError){
+  var m=document.getElementById('mensaje');
+  m.textContent=texto;m.className=esError?'error':'';m.style.display='block';
+  setTimeout(function(){m.style.display='none';},4000);
+}
+function formatoMXN(n){return '$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fechaBonita(iso){
+  var p=iso.split('-');if(p.length!==3){return iso;}
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function siguienteFolio(){
+  var max=0;
+  estado.recibos.forEach(function(r){
+    var n=parseInt((r.folio||'').replace(/\D/g,''),10);
+    if(!isNaN(n)&&n>max){max=n;}
+  });
+  return 'REC-'+('000'+(max+1)).slice(-4);
+}
+function clientesFrecuentes(){
+  var mapa={};
+  estado.recibos.forEach(function(r){
+    var k=r.cliente.trim().toLowerCase();
+    if(!mapa[k]){mapa[k]={nombre:r.cliente.trim(),veces:0,total:0};}
+    mapa[k].veces+=1;mapa[k].total+=Number(r.monto)||0;
+  });
+  return Object.keys(mapa).map(function(k){return mapa[k];}).sort(function(a,b){return b.veces-a.veces;});
+}
+function totalMes(){
+  var ahora=new Date(),mes=ahora.getMonth(),anio=ahora.getFullYear(),total=0;
+  estado.recibos.forEach(function(r){
+    var p=(r.fecha||'').split('-');
+    if(p.length===3&&parseInt(p[1],10)-1===mes&&parseInt(p[0],10)===anio){total+=Number(r.monto)||0;}
+  });
+  return total;
+}
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function desgloseMes(){
+  var ahora=new Date(),mes=ahora.getMonth(),anio=ahora.getFullYear(),mapa={};
+  estado.recibos.forEach(function(r){
+    var p=(r.fecha||'').split('-');
+    if(p.length===3&&parseInt(p[1],10)-1===mes&&parseInt(p[0],10)===anio){
+      var k=r.cliente.trim().toLowerCase();
+      if(!mapa[k]){mapa[k]={nombre:r.cliente.trim(),veces:0,total:0};}
+      mapa[k].veces+=1;mapa[k].total+=Number(r.monto)||0;
+    }
+  });
+  return Object.keys(mapa).map(function(k){return mapa[k];}).sort(function(a,b){return b.total-a.total;});
+}
+function renderCorte(){
+  var c=document.getElementById('corte-mensual');
+  var ahora=new Date();
+  var desglose=desgloseMes();
+  var total=totalMes();
+  var n=0;desglose.forEach(function(x){n+=x.veces;});
+  var html='<p class="corte-mes">Corte de '+MESES[ahora.getMonth()]+' '+ahora.getFullYear()+'</p>'+
+    '<p class="corte-total">'+formatoMXN(total)+'</p>'+
+    '<p class="corte-sub">'+n+' recibo'+(n===1?'':'s')+' • '+desglose.length+' cliente'+(desglose.length===1?'':'s')+'</p>';
+  if(!desglose.length){
+    html+='<p>Sin recibos este mes todavía.</p>';
+  }else{
+    desglose.forEach(function(x){
+      html+='<div class="corte-fila"><b></b><span>'+formatoMXN(x.total)+' ('+x.veces+')</span></div>';
+    });
+  }
+  c.innerHTML=html;
+  var filas=c.querySelectorAll('.corte-fila b');
+  desglose.forEach(function(x,i){if(filas[i]){filas[i].textContent=x.nombre;}});
+}
+function render(){
+  document.getElementById('titulo-negocio').textContent='🧾 '+estado.negocio;
+  document.title='Recibos — '+estado.negocio;
+  document.getElementById('aj-negocio').value=estado.negocio;
+  document.getElementById('aj-whatsapp').value=estado.whatsapp;
+  document.getElementById('total-mes').textContent=formatoMXN(totalMes());
+  document.getElementById('total-recibos').textContent=estado.recibos.length;
+  var frecuentes=clientesFrecuentes();
+  document.getElementById('total-clientes').textContent=frecuentes.length;
+  renderCorte();
+  // Datalist de sugerencias
+  var dl=document.getElementById('lista-frecuentes');
+  dl.innerHTML='';
+  frecuentes.forEach(function(c){
+    var o=document.createElement('option');o.value=c.nombre;dl.appendChild(o);
+  });
+  // Lista de frecuentes
+  var cf=document.getElementById('clientes-frecuentes');
+  cf.innerHTML='';
+  if(!frecuentes.length){cf.innerHTML='<p>Aún no hay clientes frecuentes.</p>';}
+  frecuentes.forEach(function(c){
+    var s=document.createElement('span');s.className='chip';
+    s.textContent=c.nombre+' ('+c.veces+' recibo'+(c.veces>1?'s':'')+' • '+formatoMXN(c.total)+')';
+    cf.appendChild(s);
+  });
+  // Historial (más reciente primero)
+  var lista=document.getElementById('lista-recibos');
+  lista.innerHTML='';
+  if(!estado.recibos.length){lista.innerHTML='<p>No hay recibos todavía. Crea el primero arriba.</p>';return;}
+  var orden=estado.recibos.slice().sort(function(a,b){return b.folio.localeCompare(a.folio);});
+  orden.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='recibo';div.setAttribute('data-folio',r.folio);
+    div.innerHTML='<h3></h3><p class="monto"></p><p class="meta"></p>'+
+      '<div class="acciones">'+
+      '<button type="button" class="btn-wa">WhatsApp</button>'+
+      '<button type="button" class="btn-imprimir">🖨️ Imprimir</button>'+
+      '<button type="button" class="btn-borrar">Borrar</button></div>';
+    div.querySelector('h3').textContent=r.folio+' — '+r.cliente;
+    div.querySelector('.monto').textContent=formatoMXN(r.monto);
+    div.querySelector('.meta').textContent=r.concepto+' • '+fechaBonita(r.fecha);
+    div.querySelector('.btn-wa').addEventListener('click',function(){
+      var texto='Hola '+r.cliente+', te comparto tu recibo '+r.folio+' de '+estado.negocio+': '+r.concepto+' por '+formatoMXN(r.monto)+' ('+fechaBonita(r.fecha)+'). ¡Gracias por tu pago!';
+      var base=estado.whatsapp?'https://wa.me/52'+estado.whatsapp.replace(/\D/g,''):'https://wa.me/';
+      window.open(base+'?text='+encodeURIComponent(texto),'_blank');
+    });
+    div.querySelector('.btn-imprimir').addEventListener('click',function(){window.print();});
+    div.querySelector('.btn-borrar').addEventListener('click',function(){
+      estado.recibos=estado.recibos.filter(function(x){return x.folio!==r.folio;});
+      guardar();render();mostrarMensaje('Recibo '+r.folio+' borrado.');
+    });
+    lista.appendChild(div);
+  });
+}
+document.getElementById('form-recibo').addEventListener('submit',function(e){
+  e.preventDefault();
+  var cliente=document.getElementById('rec-cliente').value.trim();
+  var concepto=document.getElementById('rec-concepto').value.trim();
+  var monto=parseFloat(document.getElementById('rec-monto').value);
+  var fecha=document.getElementById('rec-fecha').value;
+  if(!cliente||!concepto||isNaN(monto)||monto<=0||!fecha){mostrarMensaje('Completa cliente, concepto, monto y fecha.',true);return;}
+  var folio=siguienteFolio();
+  estado.recibos.push({folio:folio,cliente:cliente,concepto:concepto,monto:monto,fecha:fecha});
+  guardar();render();
+  mostrarMensaje('Recibo '+folio+' creado por '+formatoMXN(monto)+'.');
+  this.reset();
+  document.getElementById('rec-fecha').value=hoyISO(0);
+});
+document.getElementById('form-ajustes').addEventListener('submit',function(e){
+  e.preventDefault();
+  estado.negocio=document.getElementById('aj-negocio').value.trim()||'Mi Negocio';
+  estado.whatsapp=document.getElementById('aj-whatsapp').value.replace(/\D/g,'');
+  guardar();render();mostrarMensaje('Ajustes guardados.');
+});
+document.getElementById('btn-corte-wa').addEventListener('click',function(){
+  var ahora=new Date();
+  var desglose=desgloseMes();
+  var totalRecibos=0;desglose.forEach(function(x){totalRecibos+=x.veces;});
+  var lineas=['Corte mensual — '+MESES[ahora.getMonth()]+' '+ahora.getFullYear()+' ('+estado.negocio+')',
+    'Total cobrado: '+formatoMXN(totalMes()),
+    'Recibos: '+totalRecibos];
+  desglose.forEach(function(x){lineas.push('• '+x.nombre+': '+formatoMXN(x.total)+' ('+x.veces+' recibo'+(x.veces>1?'s':'')+')');});
+  window.open('https://wa.me/?text='+encodeURIComponent(lineas.join('\n')),'_blank');
+});
+document.getElementById('btn-corte-imprimir').addEventListener('click',function(){
+  document.body.classList.add('solo-corte');
+  window.print();
+});
+window.addEventListener('afterprint',function(){document.body.classList.remove('solo-corte');});
+document.getElementById('rec-fecha').value=hoyISO(0);
+guardar();
+render();
+})();
+</script>
+</body>
+</html>
