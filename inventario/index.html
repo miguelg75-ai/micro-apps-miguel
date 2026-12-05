@@ -23,6 +23,8 @@
   nav button{flex:1;padding:14px 4px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;transition:color .15s,background .15s}
   nav button:hover{color:var(--teal-d);background:var(--teal-soft)}
   nav button.on{color:var(--teal);border-bottom-color:var(--amber)}
+  .hero-art{margin:16px 0 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
   main{padding:18px 16px 48px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
   h2{font-size:17px;font-weight:800;letter-spacing:.2px;color:var(--teal-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -91,6 +93,19 @@
   <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> <span id="bizNameHead">Mi Tienda</span></h1>
   <p>Control de inventario — costo, precio, stock y alertas</p>
 </header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Cajas de inventario apiladas">
+<defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f4f1"/><stop offset="1" stop-color="#d3ebe6"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#ig)"/>
+<circle cx="80" cy="30" r="4" fill="#d97706" opacity=".7"/><circle cx="566" cy="28" r="5" fill="#0f766e" opacity=".5"/><circle cx="592" cy="82" r="3" fill="#d97706" opacity=".5"/>
+<rect x="250" y="70" width="96" height="36" rx="4" fill="#0f766e"/><rect x="292" y="70" width="12" height="36" fill="#0b4f4a"/>
+<rect x="262" y="40" width="96" height="30" rx="4" fill="#0d9488"/><rect x="304" y="40" width="12" height="30" fill="#0f766e"/>
+<rect x="276" y="12" width="68" height="28" rx="4" fill="#fbbf24"/><rect x="306" y="12" width="10" height="28" fill="#d97706"/>
+<circle cx="368" cy="88" r="14" fill="#d97706"/><path d="M362 88 l4 4 8 -9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="470" y="34" width="72" height="66" rx="8" fill="#ffffff" stroke="#d5e5e1" stroke-width="2"/><rect x="470" y="34" width="72" height="16" rx="8" fill="#0f766e"/>
+<path d="M482 62 l5 5 9 -10 M482 80 l5 5 9 -10" stroke="#0f766e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="60" width="46" height="34" rx="4" fill="#ffffff" stroke="#d5e5e1" stroke-width="2"/><path d="M128 77 h30 M143 60 v34" stroke="#0d9488" stroke-width="2.5"/>
+</svg></div>
 <nav>
   <button id="tabInventario" class="on" onclick="showTab('inventario')">Inventario</button>
   <button id="tabMovimientos" onclick="showTab('movimientos')">Movimientos</button>
