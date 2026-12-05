@@ -18,6 +18,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 36px;max-width:660px;margin:0 auto;line-height:1.55}
 ::selection{background:var(--mint);color:var(--deep)}
+.hero-art{margin:0 0 16px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.hero-art svg{display:block;width:100%;height:auto}
 .brand-mark{display:block;margin:2px auto 12px;width:56px;height:56px;filter:drop-shadow(0 4px 10px rgba(6,78,59,.25))}
 h1{font-family:Georgia,"Times New Roman",serif;font-size:1.6rem;line-height:1.2;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--deep) 0%,var(--deep-2) 55%,var(--emerald) 100%);border-radius:var(--r-lg);padding:24px 22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;letter-spacing:.01em}
 h1::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#fbbf24)}
@@ -112,6 +114,20 @@ form button[type="submit"]{width:100%}
 <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#064e3b"/><circle cx="32" cy="32" r="30" fill="none" stroke="#d97706" stroke-width="2.5"/><rect x="17" y="26" width="30" height="20" rx="4" fill="#059669"/><rect x="17" y="26" width="30" height="7" rx="3.5" fill="#d97706"/><circle cx="32" cy="39.5" r="4.5" fill="#fef3c7"/><text x="32" y="42.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#064e3b">$</text></svg>
 <h1 id="tituloNegocio">💰 Caja Diaria</h1>
 <p class="sub">Registra tus ingresos y gastos y cierra tu caja cada día.</p>
+
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Caja registradora con monedas">
+<defs><linearGradient id="jag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f2ea"/><stop offset="1" stop-color="#d1fae5"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#jag)"/>
+<rect x="240" y="34" width="120" height="52" rx="10" fill="#065f46"/><rect x="252" y="46" width="96" height="22" rx="5" fill="#fef3c7"/><text x="300" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#064e3b" font-family="Georgia, serif">$850</text>
+<rect x="252" y="86" width="96" height="14" rx="4" fill="#059669"/><rect x="292" y="90" width="16" height="6" rx="3" fill="#d97706"/>
+<circle cx="300" cy="24" r="5" fill="#d97706"/>
+<ellipse cx="410" cy="100" rx="40" ry="7" fill="#e7e0d3"/>
+<ellipse cx="410" cy="88" rx="26" ry="7" fill="#d97706"/><ellipse cx="410" cy="84" rx="26" ry="7" fill="#fbbf24"/><text x="410" y="87" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">$</text>
+<ellipse cx="410" cy="72" rx="26" ry="7" fill="#b45309"/><ellipse cx="410" cy="68" rx="26" ry="7" fill="#f59e0b"/><text x="410" y="71" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">$</text>
+<path d="M150 44 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#d97706"/><path d="M500 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#059669"/>
+<circle cx="120" cy="88" r="3" fill="#047857" opacity=".5"/><circle cx="540" cy="88" r="4" fill="#d97706" opacity=".6"/>
+</svg></div>
 
 <div class="tabs">
   <button class="active" data-tab="caja">📒 Caja</button>
