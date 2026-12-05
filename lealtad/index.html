@@ -21,6 +21,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:
 header{background:linear-gradient(135deg,var(--cafe-900) 0%,var(--cafe) 58%,#a06a2c 100%);color:#fff8ec;padding:30px 16px 26px;text-align:center;border-bottom:4px solid var(--dorado);box-shadow:0 4px 18px rgba(47,28,14,.28)}
 header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;font-weight:700;letter-spacing:.02em}
 header p{font-size:.92rem;opacity:.92;margin-top:6px}
+.hero-art{margin:18px 0 2px;border-radius:18px;overflow:hidden;box-shadow:var(--sombra)}
+.hero-art svg{display:block;width:100%;height:auto}
 main{max-width:580px;margin:0 auto;padding:20px 16px 0}
 .card{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:22px;margin-bottom:18px;box-shadow:var(--sombra)}
 h2{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;margin-bottom:14px;color:var(--cafe-800);display:flex;align-items:center;gap:9px}
@@ -63,20 +65,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 small{color:var(--muted)}
 /* Estado vacío */
 #lista-clientes>p{border:1.5px dashed #d9c3a0;border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);background:var(--crema-2)}
-/* ——— PLUS: insignia VIP y tarjeta digital premium ——— */
+/* ——— PLUS: insignia VIP y regalo de cumpleaños ——— */
 .badge-vip{display:inline-block;background:linear-gradient(135deg,#f0cd6a,#c9a227 55%,#9c7a12);color:#3a2a00;font-size:.68rem;font-weight:800;letter-spacing:.14em;border-radius:999px;padding:4px 10px;margin-top:6px;box-shadow:0 2px 8px rgba(184,134,11,.45)}
-.btn-tarjeta{background:#fff;border:1.5px solid var(--dorado);color:var(--cafe-800)}
-.td-card{background:linear-gradient(135deg,#2f1c0e 0%,#6b4423 55%,#8a6508 100%);color:#fff8ec;border:1px solid #d4a017;border-radius:20px;padding:22px;box-shadow:0 14px 34px rgba(47,28,14,.35);position:relative;overflow:hidden}
-.td-card::after{content:"";position:absolute;top:-45px;right:-45px;width:130px;height:130px;border:1.5px solid rgba(212,160,23,.5);border-radius:50%}
-.td-negocio{font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#e3bd55}
-.td-nombre{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;margin:8px 0 2px}
-.td-estado{font-size:.85rem;opacity:.9}
-.td-timbres{margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:5px}
-.timbre{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:.8rem;font-weight:700}
-.timbre.lleno{background:radial-gradient(circle at 35% 30%,#f6dd8a,#c9a227 60%,#8a6508);color:#3a2a00;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.timbre.vacio{border:1.5px dashed rgba(255,248,236,.65);color:rgba(255,248,236,.75)}
-.td-progreso{font-size:.9rem;font-weight:600}
-.td-vip{margin-top:12px}
+.badge-cumple{display:inline-block;background:linear-gradient(135deg,#f9a8d4,#db2777);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.1em;border-radius:999px;padding:4px 10px;margin-top:6px;margin-left:6px;box-shadow:0 2px 8px rgba(219,39,119,.4)}
+.btn-regalo{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;flex:1}
 .hist-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--borde);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--crema-2)}
 .hist-item b{font-size:.95rem;color:var(--cafe-800)}
 .hist-item .hist-fecha{font-size:.82rem;color:var(--muted);white-space:nowrap}
@@ -91,6 +83,20 @@ small{color:var(--muted)}
   <p>Tarjeta de Lealtad Digital — cada visita suma, cada premio se canjea aquí</p>
 </header>
 <main>
+  <div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Taza de café con estrellas de lealtad">
+<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6ec"/><stop offset="1" stop-color="#f6e8c8"/></linearGradient>
+<linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4423"/><stop offset="1" stop-color="#4a2c14"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#lg)"/>
+<path d="M298 34 q6 -10 0 -18 M322 34 q6 -10 0 -18" stroke="#b8860b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+<path d="M278 52 h84 l-8 44 a10 10 0 0 1 -10 8 h-48 a10 10 0 0 1 -10 -8 z" fill="url(#lc)"/>
+<path d="M362 58 q22 2 18 18 q-4 14 -22 12" stroke="#6b4423" stroke-width="6" fill="none" stroke-linecap="round"/>
+<rect x="276" y="62" width="88" height="10" rx="5" fill="#d4a017"/>
+<ellipse cx="320" cy="106" rx="66" ry="7" fill="#ead9c2"/>
+<path d="M150 44 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#d4a017"/><path d="M478 36 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#b8860b"/><path d="M500 78 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#d4a017" opacity=".8"/>
+<ellipse cx="150" cy="92" rx="14" ry="9" fill="#6b4423" transform="rotate(-24 150 92)"/><ellipse cx="500" cy="92" rx="14" ry="9" fill="#6b4423" transform="rotate(20 500 92)" opacity=".85"/>
+<path d="M90 60 q8 -6 16 0 M540 60 q8 -6 16 0" stroke="#b8860b" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg></div>
   <div id="mensaje" role="status"></div>
 
   <section class="card">
@@ -108,9 +114,11 @@ small{color:var(--muted)}
       <input id="cli-nombre" type="text" required maxlength="80" placeholder="Ej. María López">
       <label for="cli-telefono">Teléfono (WhatsApp, 10 dígitos)</label>
       <input id="cli-telefono" type="tel" inputmode="tel" required maxlength="20" placeholder="Ej. 3312345678">
+      <label for="cli-cumple">Cumpleaños (opcional — para su regalo de cumpleaños)</label>
+      <input id="cli-cumple" type="date">
       <button class="btn-principal" type="submit">Guardar cliente</button>
     </form>
-    <small>El teléfono se usa solo para enviarle su tarjeta por WhatsApp.</small>
+    <small>El teléfono se usa solo para enviarle avisos por WhatsApp. En su mes de cumpleaños, regálale un sello extra.</small>
   </section>
 
   <section class="card">
@@ -118,15 +126,6 @@ small{color:var(--muted)}
     <div id="lista-clientes"></div>
     <div class="acciones">
       <button class="btn-imprimir" id="btn-imprimir" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/></svg>Imprimir lista</button>
-    </div>
-  </section>
-
-  <section class="card" id="card-tarjeta" style="display:none">
-    <h2><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg> Tarjeta digital</h2>
-    <div id="tarjeta-digital"></div>
-    <div class="acciones">
-      <button class="btn-wa" id="btn-tarjeta-wa" type="button">Compartir por WhatsApp</button>
-      <button class="btn-editar" id="btn-tarjeta-cerrar" type="button">Cerrar</button>
     </div>
   </section>
 
@@ -164,16 +163,19 @@ function semilla(){
     whatsapp:'3312345678',
     meta:10,
     clientes:[
-      {id:uid(),nombre:'María López',telefono:'3311112233',sellos:7,canjes:0},
-      {id:uid(),nombre:'Carlos Pérez',telefono:'3322223344',sellos:10,canjes:1},
-      {id:uid(),nombre:'Ana Torres',telefono:'3333334455',sellos:3,canjes:0}
+      {id:uid(),nombre:'María López',telefono:'3311112233',cumple:'1988-12-14',sellos:7,canjes:0,regaloCumpleAnio:0},
+      {id:uid(),nombre:'Carlos Pérez',telefono:'3322223344',cumple:'1990-03-08',sellos:10,canjes:1,regaloCumpleAnio:0},
+      {id:uid(),nombre:'Ana Torres',telefono:'3333334455',cumple:'1995-07-22',sellos:3,canjes:0,regaloCumpleAnio:0}
     ],
     historial:[]
   };
 }
 var estado=cargar()||semilla();
 if(!Array.isArray(estado.historial)){estado.historial=[];}
-var tarjetaClienteId=null;
+estado.clientes.forEach(function(c){
+  if(!('cumple' in c)){c.cumple='';}
+  if(typeof c.regaloCumpleAnio!=='number'){c.regaloCumpleAnio=0;}
+});
 function guardar(){localStorage.setItem(CLAVE,JSON.stringify(estado));}
 function mostrarMensaje(texto,esError){
   var m=document.getElementById('mensaje');
@@ -194,6 +196,14 @@ function fechaHoyISO(){
 function fechaBonita(iso){
   var p=(iso||'').split('-');if(p.length!==3){return iso;}
   return p[2]+'/'+p[1]+'/'+p[0];
+}
+/* PLUS: regalo de cumpleaños — si el cumpleaños del cliente cae en este mes,
+   la app lo marca y permite regalarle 1 sello extra, una sola vez al año. */
+function cumpleEsteMes(c){
+  if(!c.cumple){return false;}
+  var p=c.cumple.split('-');
+  if(p.length!==3){return false;}
+  return parseInt(p[1],10)===(new Date().getMonth()+1);
 }
 function render(){
   document.getElementById('titulo-negocio').textContent='☕ '+estado.negocio;
@@ -219,22 +229,24 @@ function render(){
     div.className='cliente';div.setAttribute('data-id',c.id);
     var puede=c.sellos>=estado.meta;
     var vip=c.canjes>=3;
+    var cumpleMes=cumpleEsteMes(c);
     div.innerHTML=
       '<h3></h3><p class="tel"></p>'+
       '<span class="badge-vip" style="display:'+(vip?'inline-block':'none')+'">★ CLIENTE VIP</span>'+
+      '<span class="badge-cumple" style="display:'+(cumpleMes?'inline-block':'none')+'">🎂 Cumple este mes</span>'+
       '<div class="barra"><div style="width:'+pct+'%"></div></div>'+
       '<p class="progreso"></p>'+
       '<p class="premio" style="display:'+(puede?'block':'none')+'">🎉 ¡Premio listo para canjear!</p>'+
       '<div class="acciones">'+
       '<button type="button" class="btn-sello">+1 sello</button>'+
       '<button type="button" class="btn-canjear"'+(puede?'':' disabled')+'>🎁 Canjear premio</button>'+
-      '<button type="button" class="btn-tarjeta">Ver tarjeta</button>'+
+      '<button type="button" class="btn-regalo" style="display:'+(cumpleMes?'inline-block':'none')+'">🎂 Regalar sello de cumpleaños</button>'+
       '<button type="button" class="btn-wa">WhatsApp</button>'+
       '<button type="button" class="btn-editar">Editar</button>'+
       '<button type="button" class="btn-borrar">Borrar</button>'+
       '</div>';
     div.querySelector('h3').textContent=c.nombre;
-    div.querySelector('.tel').textContent='Tel. '+c.telefono+' • Canjes: '+c.canjes;
+    div.querySelector('.tel').textContent='Tel. '+c.telefono+' • Canjes: '+c.canjes+(c.cumple?' • 🎂 '+fechaBonita(c.cumple):'');
     div.querySelector('.progreso').textContent=c.sellos+' de '+estado.meta+' sellos ('+pct+'%)';
     div.querySelector('.btn-sello').addEventListener('click',function(){
       c.sellos+=1;guardar();render();
@@ -247,7 +259,12 @@ function render(){
       guardar();render();
       mostrarMensaje('🎁 Premio canjeado para '+c.nombre+'. Le quedan '+c.sellos+' sellos.'+(c.canjes===3?' ¡Ahora es Cliente VIP! ★':''));
     });
-    div.querySelector('.btn-tarjeta').addEventListener('click',function(){mostrarTarjeta(c);});
+    div.querySelector('.btn-regalo').addEventListener('click',function(){
+      var anio=new Date().getFullYear();
+      if(c.regaloCumpleAnio===anio){mostrarMensaje(c.nombre+' ya recibió su regalo de cumpleaños este año.',true);return;}
+      c.regaloCumpleAnio=anio;c.sellos+=1;guardar();render();
+      mostrarMensaje('🎂 ¡Sello de cumpleaños para '+c.nombre+'! Lleva '+c.sellos+' de '+estado.meta+'.');
+    });
     div.querySelector('.btn-wa').addEventListener('click',function(){
       var texto='Hola '+c.nombre+', esta es tu tarjeta de lealtad de '+estado.negocio+': llevas '+c.sellos+' de '+estado.meta+' sellos.'+(c.sellos>=estado.meta?' ¡Ya tienes un premio listo! 🎉':' Te faltan '+(estado.meta-c.sellos)+' para tu premio.');
       window.open('https://wa.me/'+telefonoWa(c.telefono)+'?text='+encodeURIComponent(texto),'_blank');
@@ -255,6 +272,7 @@ function render(){
     div.querySelector('.btn-editar').addEventListener('click',function(){
       document.getElementById('cli-nombre').value=c.nombre;
       document.getElementById('cli-telefono').value=c.telefono;
+      document.getElementById('cli-cumple').value=c.cumple||'';
       document.getElementById('cli-nombre').focus();
       // Guardar con el mismo nombre+teléfono actualiza en lugar de duplicar:
       // se marca el id en edición y al enviar se actualiza ese cliente.
@@ -267,29 +285,6 @@ function render(){
     });
     lista.appendChild(div);
   });
-}
-function mostrarTarjeta(c){
-  tarjetaClienteId=c.id;
-  var vip=c.canjes>=3;
-  var timbres='';
-  for(var i=0;i<estado.meta;i++){
-    timbres+='<span class="timbre '+(i<c.sellos?'lleno':'vacio')+'">'+(i<c.sellos?'★':'·')+'</span>';
-  }
-  var pct=Math.min(100,Math.round(c.sellos/estado.meta*100));
-  document.getElementById('tarjeta-digital').innerHTML=
-    '<div class="td-card">'+
-    '<p class="td-negocio"></p>'+
-    '<p class="td-nombre"></p>'+
-    '<p class="td-estado">Tarjeta de lealtad digital</p>'+
-    '<div class="td-timbres">'+timbres+'</div>'+
-    '<p class="td-progreso">'+c.sellos+' de '+estado.meta+' sellos ('+pct+'%) • Canjes: '+c.canjes+'</p>'+
-    (vip?'<p class="td-vip"><span class="badge-vip">★ CLIENTE VIP</span></p>':'')+
-    '</div>';
-  document.querySelector('#tarjeta-digital .td-negocio').textContent=estado.negocio;
-  document.querySelector('#tarjeta-digital .td-nombre').textContent=c.nombre;
-  document.getElementById('card-tarjeta').style.display='block';
-  var tarjeta=document.getElementById('card-tarjeta');
-  if(tarjeta.scrollIntoView){tarjeta.scrollIntoView({behavior:'smooth',block:'nearest'});}
 }
 function renderHistorial(){
   var h=document.getElementById('historial-canjes');
@@ -311,16 +306,17 @@ document.getElementById('form-cliente').addEventListener('submit',function(e){
   e.preventDefault();
   var nombre=document.getElementById('cli-nombre').value.trim();
   var telefono=limpiarTelefono(document.getElementById('cli-telefono').value);
+  var cumple=document.getElementById('cli-cumple').value||'';
   if(!nombre||telefono.length<10){mostrarMensaje('Escribe nombre y un teléfono de 10 dígitos.',true);return;}
   var editId=this.getAttribute('data-editando');
   if(editId){
     var cli=estado.clientes.find(function(x){return x.id===editId;});
-    if(cli){cli.nombre=nombre;cli.telefono=telefono;mostrarMensaje('Cliente actualizado.');}
+    if(cli){cli.nombre=nombre;cli.telefono=telefono;cli.cumple=cumple;mostrarMensaje('Cliente actualizado.');}
     this.removeAttribute('data-editando');
   }else{
     var dup=estado.clientes.find(function(x){return limpiarTelefono(x.telefono)===telefono;});
     if(dup){mostrarMensaje('Ese teléfono ya está registrado ('+dup.nombre+').',true);return;}
-    estado.clientes.unshift({id:uid(),nombre:nombre,telefono:telefono,sellos:0,canjes:0});
+    estado.clientes.unshift({id:uid(),nombre:nombre,telefono:telefono,cumple:cumple,sellos:0,canjes:0,regaloCumpleAnio:0});
     mostrarMensaje('Cliente '+nombre+' registrado con 0 sellos.');
   }
   guardar();render();this.reset();
@@ -335,16 +331,6 @@ document.getElementById('form-ajustes').addEventListener('submit',function(e){
   guardar();render();mostrarMensaje('Ajustes guardados.');
 });
 document.getElementById('btn-imprimir').addEventListener('click',function(){window.print();});
-document.getElementById('btn-tarjeta-wa').addEventListener('click',function(){
-  var c=estado.clientes.find(function(x){return x.id===tarjetaClienteId;});
-  if(!c){return;}
-  var vip=c.canjes>=3;
-  var texto='☕ Tarjeta de lealtad de '+estado.negocio+' — '+c.nombre+': llevas '+c.sellos+' de '+estado.meta+' sellos.'+(vip?' ¡Eres Cliente VIP! ★':'')+(c.sellos>=estado.meta?' ¡Ya tienes un premio listo! 🎉':' Te faltan '+(estado.meta-c.sellos)+' para tu premio.');
-  window.open('https://wa.me/'+telefonoWa(c.telefono)+'?text='+encodeURIComponent(texto),'_blank');
-});
-document.getElementById('btn-tarjeta-cerrar').addEventListener('click',function(){
-  document.getElementById('card-tarjeta').style.display='none';
-});
 guardar();
 render();
 })();
