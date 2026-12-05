@@ -1,1 +1,487 @@
-<!DOCTYPE html><html><head><title>placeholder</title></head><body>placeholder</body></html></body></title></head></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Servicios a Domicilio</title>
+<style>
+:root{
+  --navy:#0a2540; --navy-2:#123a6b; --blue:#1d5fae; --sky:#dbeafe;
+  --orange:#f97316; --orange-2:#ea580c; --orange-soft:#ffedd5; --gold:#fbbf24;
+  --ink:#17293d; --muted:#5b6b7d; --line:#e2e8f0; --bg:#edf1f6;
+  --card:#ffffff; --green:#15803d; --green-bg:#dcfce7;
+  --red:#b91c1c; --red-bg:#fee2e2; --amber-bg:#fef3c7; --amber-ink:#92400e;
+  --shadow:0 1px 2px rgba(10,37,64,.06),0 10px 28px rgba(10,37,64,.09);
+  --shadow-sm:0 1px 3px rgba(10,37,64,.10);
+  --r-lg:18px; --r-md:12px; --r-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 36px;max-width:660px;margin:0 auto;line-height:1.55}
+::selection{background:var(--orange-soft);color:var(--navy)}
+.brand-mark{display:block;margin:2px auto 12px;width:56px;height:56px;filter:drop-shadow(0 4px 10px rgba(10,37,64,.25))}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.6rem;line-height:1.2;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,var(--blue) 100%);border-radius:var(--r-lg);padding:24px 22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;letter-spacing:.01em}
+h1::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--orange),var(--gold))}
+.sub{color:var(--muted);font-size:.92rem;margin:14px 6px 20px;text-align:center}
+.card{background:var(--card);border:1px solid rgba(10,37,64,.06);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.18rem;font-weight:700;margin-bottom:12px;color:var(--navy);display:flex;align-items:center;gap:10px}
+h2::before{content:"";flex:none;width:5px;height:1.15em;background:linear-gradient(var(--orange),var(--gold));border-radius:3px}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 5px;color:var(--navy)}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1rem;font-family:inherit;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,95,174,.18);background:#fff}
+textarea{resize:vertical}
+button{padding:12px 16px;border:none;border-radius:10px;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff;margin-top:10px;box-shadow:0 4px 14px rgba(249,115,22,.35);transition:transform .12s,box-shadow .15s,filter .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(249,115,22,.4);filter:brightness(1.03)}
+button:active{transform:translateY(0) scale(.98);box-shadow:0 2px 8px rgba(249,115,22,.3)}
+button:focus-visible{outline:3px solid rgba(29,95,174,.45);outline-offset:2px}
+button.sec{background:#eef2f7;color:var(--navy);border:1px solid var(--line);box-shadow:none}
+button.sec:hover{background:#e2e8f0;box-shadow:var(--shadow-sm)}
+button.danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca;box-shadow:none}
+button.danger:hover{background:#fee2e2}
+button.small{padding:7px 12px;font-size:.85rem;margin:6px 6px 0 0;box-shadow:none}
+button.wa{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 4px 12px rgba(34,197,94,.35)}
+button.wa:hover{box-shadow:0 8px 18px rgba(34,197,94,.45)}
+form button[type="submit"]{width:100%}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:#fff;border:1px solid rgba(10,37,64,.06);border-radius:999px;padding:5px;box-shadow:var(--shadow-sm)}
+.tabs button{flex:1;background:transparent;color:var(--muted);margin:0;white-space:nowrap;box-shadow:none;padding:10px 6px;border-radius:999px}
+.tabs button:hover{color:var(--navy);transform:none;box-shadow:none}
+.tabs button.active{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.35)}
+.tab{display:none}
+.tab.active{display:block}
+.item{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:14px 16px;margin-top:10px;background:#fff;transition:transform .12s,box-shadow .15s}
+.item:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.item .t{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.04rem;color:var(--navy)}
+.item .d{font-size:.9rem;color:var(--muted);margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.05em;margin-top:8px;border:1px solid transparent}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pendiente{background:var(--amber-bg);color:var(--amber-ink);border-color:#fde68a}
+.en-camino{background:var(--sky);color:#1e40af;border-color:#bfdbfe}
+.terminado{background:var(--green-bg);color:var(--green);border-color:#bbf7d0}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.empty{color:var(--muted);font-size:.92rem;text-align:center;padding:22px 14px;border:1.5px dashed #cbd5e1;border-radius:var(--r-md);background:#f8fafc;margin-top:10px}
+/* PLUS: Ruta del día */
+.ruta-resumen{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.ruta-resumen .pill{flex:1;min-width:110px;background:var(--orange-soft);border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;text-align:center}
+.ruta-resumen .pill .v{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.15rem;color:var(--navy)}
+.ruta-resumen .pill .l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.item.ruta{border-left-color:var(--orange)}
+.ruta-hora{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.05rem;color:var(--orange-2)}
+a.btn-maps{display:inline-block;padding:7px 12px;font-size:.85rem;font-weight:700;margin:6px 6px 0 0;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;box-shadow:none}
+a.btn-maps:hover{background:var(--navy-2)}
+@media (max-width:420px){h1{font-size:1.35rem;padding:20px 16px 16px}.card{padding:16px}.row{flex-direction:column;gap:0}}
+@media print{body{padding:0;background:#fff}.tabs,.no-print{display:none!important}h1{box-shadow:none}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0a2540"/><circle cx="32" cy="32" r="30" fill="none" stroke="#f97316" stroke-width="2.5"/><path d="M42.5 21.5a8.5 8.5 0 0 0-11.3 10.2L21 41.9a3.4 3.4 0 0 0 4.8 4.8l10.2-10.2A8.5 8.5 0 0 0 42.5 21.5z" fill="#f97316"/><circle cx="40" cy="24" r="2.2" fill="#0a2540"/></svg>
+<h1 id="tituloNegocio">🛠️ Agenda de Servicios</h1>
+<p class="sub">Agenda, asigna y confirma tus servicios a domicilio.</p>
+
+<div class="tabs">
+  <button class="active" data-tab="agenda">📅 Agenda</button>
+  <button data-tab="ruta">🗺️ Ruta del día</button>
+  <button data-tab="servicios">🧰 Servicios</button>
+  <button data-tab="empleados">👷 Empleados</button>
+  <button data-tab="ajustes">⚙️ Ajustes</button>
+</div>
+
+<!-- AGENDA -->
+<section class="tab active" id="tab-agenda">
+  <div class="card">
+    <h2>Agendar servicio</h2>
+    <form id="formCita">
+      <label>Servicio</label><select id="cServicio" required></select>
+      <label>Cliente</label><input id="cCliente" required placeholder="Nombre del cliente">
+      <label>Teléfono (WhatsApp)</label><input id="cTelefono" required inputmode="tel" placeholder="Ej. 3312345678">
+      <label>Dirección</label><textarea id="cDireccion" rows="2" required placeholder="Calle, número, colonia"></textarea>
+      <div class="row">
+        <div><label>Fecha</label><input id="cFecha" type="date" required></div>
+        <div><label>Hora</label><input id="cHora" type="time" required></div>
+      </div>
+      <label>Técnico / empleado</label><select id="cEmpleado" required></select>
+      <button type="submit">Agendar servicio</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Servicios agendados</h2>
+    <label>Filtrar por fecha</label>
+    <input type="date" id="filtroFecha">
+    <button class="sec small" onclick="limpiarFiltro()">Ver todos</button>
+    <div id="listaCitas"></div>
+  </div>
+</section>
+
+<!-- RUTA DEL DÍA (PLUS) -->
+<section class="tab" id="tab-ruta">
+  <div class="card">
+    <h2>Ruta del día</h2>
+    <p style="font-size:.9rem;color:#5a6b7a">Tus servicios del día en orden de visita, con dirección, técnico y estado.</p>
+    <label>Fecha de la ruta</label>
+    <input type="date" id="rutaFecha">
+    <div class="ruta-resumen" id="rutaResumen"></div>
+    <div id="listaRuta"></div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="tab" id="tab-servicios">
+  <div class="card">
+    <h2>Servicios y precios base</h2>
+    <form id="formServicio">
+      <input type="hidden" id="sId">
+      <label>Nombre del servicio</label><input id="sNombre" required placeholder="Ej. Limpieza profunda">
+      <label>Precio base (MXN)</label><input id="sPrecio" type="number" min="0" step="0.01" required placeholder="Ej. 450">
+      <button type="submit" id="btnServicio">Agregar servicio</button>
+      <button type="button" class="sec" onclick="cancelarEdicionServicio()">Cancelar</button>
+    </form>
+    <div id="listaServicios"></div>
+  </div>
+</section>
+
+<!-- EMPLEADOS -->
+<section class="tab" id="tab-empleados">
+  <div class="card">
+    <h2>Empleados / técnicos</h2>
+    <form id="formEmpleado">
+      <input type="hidden" id="eId">
+      <label>Nombre</label><input id="eNombre" required placeholder="Ej. Juan Pérez">
+      <label>Teléfono</label><input id="eTelefono" inputmode="tel" placeholder="Ej. 3312345678">
+      <button type="submit" id="btnEmpleado">Agregar empleado</button>
+      <button type="button" class="sec" onclick="cancelarEdicionEmpleado()">Cancelar</button>
+    </form>
+    <div id="listaEmpleados"></div>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section class="tab" id="tab-ajustes">
+  <div class="card">
+    <h2>Ajustes del negocio</h2>
+    <label>Nombre del negocio</label><input id="aNombre" placeholder="Ej. Limpieza Express">
+    <label>WhatsApp del negocio (10 dígitos)</label><input id="aWhats" inputmode="tel" placeholder="Ej. 3312345678">
+    <button onclick="guardarAjustes()">Guardar ajustes</button>
+  </div>
+  <div class="card">
+    <h2>Datos</h2>
+    <p style="font-size:.9rem;color:#5a6b7a">Los datos se guardan solo en este dispositivo.</p>
+    <button class="danger" onclick="borrarTodo()">Borrar todos los datos</button>
+  </div>
+</section>
+
+<script>
+'use strict';
+var KEY = 'app_servicios_v1';
+var ESTADOS = ['pendiente', 'en camino', 'terminado'];
+var SIGUIENTE = { 'pendiente': 'en camino', 'en camino': 'terminado', 'terminado': 'pendiente' };
+
+function hoyISO() { return new Date().toISOString().slice(0, 10); }
+function uid() { return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fechaBonita(f) {
+  if (!f) return '';
+  var p = f.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function limpiarTel(t) { return String(t || '').replace(/\D/g, ''); }
+
+function datosEjemplo() {
+  return {
+    negocio: 'Servicios Express a Domicilio',
+    whatsapp: '3312345678',
+    servicios: [
+      { id: uid(), nombre: 'Limpieza profunda de casa', precio: 650 },
+      { id: uid(), nombre: 'Plomería: reparación de fuga', precio: 450 },
+      { id: uid(), nombre: 'Jardinería: poda y limpieza', precio: 500 },
+      { id: uid(), nombre: 'Revisión eléctrica', precio: 400 }
+    ],
+    empleados: [
+      { id: uid(), nombre: 'Juan Pérez', telefono: '3311112222' },
+      { id: uid(), nombre: 'María López', telefono: '3333334444' }
+    ],
+    citas: [
+      { id: uid(), servicioId: null, cliente: 'Ana Torres', telefono: '3355556666', direccion: 'Calle Roble 123, Col. Centro', fecha: hoyISO(), hora: '10:00', empleadoId: null, estado: 'pendiente' },
+      { id: uid(), servicioId: null, cliente: 'Carlos Ruiz', telefono: '3377778888', direccion: 'Av. Las Rosas 45, Col. Jardines', fecha: hoyISO(), hora: '16:00', empleadoId: null, estado: 'en camino' }
+    ]
+  };
+}
+
+var db;
+try {
+  var raw = localStorage.getItem(KEY);
+  db = raw ? JSON.parse(raw) : null;
+} catch (e) { db = null; }
+if (!db || !Array.isArray(db.servicios)) {
+  db = datosEjemplo();
+  db.citas[0].servicioId = db.servicios[0].id;
+  db.citas[0].empleadoId = db.empleados[0].id;
+  db.citas[1].servicioId = db.servicios[1].id;
+  db.citas[1].empleadoId = db.empleados[1].id;
+  guardar();
+}
+function guardar() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+function servicioPorId(id) { return db.servicios.find(function (s) { return s.id === id; }); }
+function empleadoPorId(id) { return db.empleados.find(function (e) { return e.id === id; }); }
+
+function renderTodo() {
+  document.getElementById('tituloNegocio').textContent = '🛠️ ' + (db.negocio || 'Agenda de Servicios');
+  document.getElementById('aNombre').value = db.negocio || '';
+  document.getElementById('aWhats').value = db.whatsapp || '';
+  renderSelects();
+  renderServicios();
+  renderEmpleados();
+  renderCitas();
+}
+
+function renderSelects() {
+  var s = document.getElementById('cServicio');
+  s.innerHTML = db.servicios.map(function (sv) {
+    return '<option value="' + sv.id + '">' + escapeHtml(sv.nombre) + ' — ' + dinero(sv.precio) + '</option>';
+  }).join('') || '<option value="">Sin servicios, agrega uno primero</option>';
+  var e = document.getElementById('cEmpleado');
+  e.innerHTML = db.empleados.map(function (em) {
+    return '<option value="' + em.id + '">' + escapeHtml(em.nombre) + '</option>';
+  }).join('') || '<option value="">Sin empleados, agrega uno primero</option>';
+}
+
+function renderServicios() {
+  var el = document.getElementById('listaServicios');
+  if (!db.servicios.length) { el.innerHTML = '<p class="empty">No hay servicios todavía.</p>'; return; }
+  el.innerHTML = db.servicios.map(function (s) {
+    return '<div class="item"><div class="t">' + escapeHtml(s.nombre) + '</div>' +
+      '<div class="d">Precio base: ' + dinero(s.precio) + '</div>' +
+      '<button class="sec small" onclick="editarServicio(\'' + s.id + '\')">Editar</button>' +
+      '<button class="danger small" onclick="eliminarServicio(\'' + s.id + '\')">Eliminar</button></div>';
+  }).join('');
+}
+
+function renderEmpleados() {
+  var el = document.getElementById('listaEmpleados');
+  if (!db.empleados.length) { el.innerHTML = '<p class="empty">No hay empleados todavía.</p>'; return; }
+  el.innerHTML = db.empleados.map(function (e) {
+    return '<div class="item"><div class="t">' + escapeHtml(e.nombre) + '</div>' +
+      '<div class="d">' + (e.telefono ? 'Tel: ' + escapeHtml(e.telefono) : 'Sin teléfono') + '</div>' +
+      '<button class="sec small" onclick="editarEmpleado(\'' + e.id + '\')">Editar</button>' +
+      '<button class="danger small" onclick="eliminarEmpleado(\'' + e.id + '\')">Eliminar</button></div>';
+  }).join('');
+}
+
+function renderCitas() {
+  var el = document.getElementById('listaCitas');
+  var filtro = document.getElementById('filtroFecha').value;
+  var citas = db.citas.slice().sort(function (a, b) {
+    return (a.fecha + ' ' + a.hora).localeCompare(b.fecha + ' ' + b.hora);
+  });
+  if (filtro) citas = citas.filter(function (c) { return c.fecha === filtro; });
+  if (!citas.length) { el.innerHTML = '<p class="empty">No hay servicios ' + (filtro ? 'ese día' : 'agendados') + '.</p>'; return; }
+  el.innerHTML = citas.map(function (c) {
+    var sv = servicioPorId(c.servicioId);
+    var em = empleadoPorId(c.empleadoId);
+    var sig = SIGUIENTE[c.estado];
+    return '<div class="item"><div class="t">' + escapeHtml(sv ? sv.nombre : 'Servicio') + ' — ' + dinero(sv ? sv.precio : 0) + '</div>' +
+      '<div class="d">👤 ' + escapeHtml(c.cliente) + ' · 📞 ' + escapeHtml(c.telefono) + '</div>' +
+      '<div class="d">📍 ' + escapeHtml(c.direccion) + '</div>' +
+      '<div class="d">📅 ' + fechaBonita(c.fecha) + ' · 🕐 ' + escapeHtml(c.hora) + '</div>' +
+      '<div class="d">👷 Técnico: ' + escapeHtml(em ? em.nombre : 'Sin asignar') + '</div>' +
+      '<span class="badge ' + c.estado.replace(' ', '-') + '">' + c.estado.toUpperCase() + '</span><br>' +
+      '<button class="small" onclick="cambiarEstado(\'' + c.id + '\')">Marcar: ' + sig + '</button>' +
+      '<button class="wa small" onclick="confirmarWhats(\'' + c.id + '\')">Confirmar por WhatsApp</button>' +
+      '<button class="danger small" onclick="eliminarCita(\'' + c.id + '\')">Eliminar</button></div>';
+  }).join('');
+  renderRuta();
+}
+
+function mapsUrl(direccion) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(direccion || '');
+}
+
+// --- PLUS: Ruta del día ---
+function renderRuta() {
+  var el = document.getElementById('listaRuta');
+  var res = document.getElementById('rutaResumen');
+  if (!el || !res) return;
+  var f = document.getElementById('rutaFecha').value || hoyISO();
+  var citas = db.citas.filter(function (c) { return c.fecha === f; }).sort(function (a, b) {
+    return a.hora.localeCompare(b.hora);
+  });
+  var term = citas.filter(function (c) { return c.estado === 'terminado'; }).length;
+  var total = citas.reduce(function (a, c) {
+    var sv = servicioPorId(c.servicioId);
+    return a + (sv ? Number(sv.precio) || 0 : 0);
+  }, 0);
+  res.innerHTML = '<div class="pill"><div class="v">' + citas.length + '</div><div class="l">Paradas</div></div>' +
+    '<div class="pill"><div class="v">' + term + ' / ' + citas.length + '</div><div class="l">Terminadas</div></div>' +
+    '<div class="pill"><div class="v">' + dinero(total) + '</div><div class="l">Valor del día</div></div>';
+  if (!citas.length) { el.innerHTML = '<p class="empty">No hay servicios programados para el ' + fechaBonita(f) + '.</p>'; return; }
+  el.innerHTML = citas.map(function (c, i) {
+    var sv = servicioPorId(c.servicioId);
+    var em = empleadoPorId(c.empleadoId);
+    var sig = SIGUIENTE[c.estado];
+    return '<div class="item ruta"><div class="ruta-hora">🕐 ' + escapeHtml(c.hora) + ' · Parada ' + (i + 1) + ' de ' + citas.length + '</div>' +
+      '<div class="t">' + escapeHtml(sv ? sv.nombre : 'Servicio') + ' — ' + dinero(sv ? sv.precio : 0) + '</div>' +
+      '<div class="d">👤 ' + escapeHtml(c.cliente) + ' · 📞 ' + escapeHtml(c.telefono) + '</div>' +
+      '<div class="d">📍 ' + escapeHtml(c.direccion) + '</div>' +
+      '<div class="d">👷 Técnico: ' + escapeHtml(em ? em.nombre : 'Sin asignar') + '</div>' +
+      '<span class="badge ' + c.estado.replace(' ', '-') + '">' + c.estado.toUpperCase() + '</span><br>' +
+      '<a class="btn-maps" href="' + mapsUrl(c.direccion) + '" target="_blank" rel="noopener">🗺️ Abrir en Maps</a>' +
+      '<button class="small" onclick="cambiarEstado(\'' + c.id + '\')">Marcar: ' + sig + '</button>' +
+      '<button class="wa small" onclick="confirmarWhats(\'' + c.id + '\')">Confirmar por WhatsApp</button></div>';
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function limpiarFiltro() { document.getElementById('filtroFecha').value = ''; renderCitas(); }
+
+// --- Servicios CRUD ---
+document.getElementById('formServicio').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var id = document.getElementById('sId').value;
+  var nombre = document.getElementById('sNombre').value.trim();
+  var precio = parseFloat(document.getElementById('sPrecio').value);
+  if (!nombre || isNaN(precio) || precio < 0) { alert('Revisa el nombre y el precio.'); return; }
+  if (id) {
+    var s = servicioPorId(id);
+    if (s) { s.nombre = nombre; s.precio = precio; }
+  } else {
+    db.servicios.push({ id: uid(), nombre: nombre, precio: precio });
+  }
+  guardar(); cancelarEdicionServicio(); renderTodo();
+});
+function editarServicio(id) {
+  var s = servicioPorId(id); if (!s) return;
+  document.getElementById('sId').value = s.id;
+  document.getElementById('sNombre').value = s.nombre;
+  document.getElementById('sPrecio').value = s.precio;
+  document.getElementById('btnServicio').textContent = 'Guardar cambios';
+  document.getElementById('sNombre').focus();
+}
+function cancelarEdicionServicio() {
+  document.getElementById('formServicio').reset();
+  document.getElementById('btnServicio').textContent = 'Agregar servicio';
+}
+function eliminarServicio(id) {
+  if (!confirm('¿Eliminar este servicio? Las citas que lo usen quedarán sin nombre de servicio.')) return;
+  db.servicios = db.servicios.filter(function (s) { return s.id !== id; });
+  guardar(); renderTodo();
+}
+
+// --- Empleados CRUD ---
+document.getElementById('formEmpleado').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var id = document.getElementById('eId').value;
+  var nombre = document.getElementById('eNombre').value.trim();
+  var telefono = document.getElementById('eTelefono').value.trim();
+  if (!nombre) { alert('Escribe el nombre del empleado.'); return; }
+  if (id) {
+    var e = empleadoPorId(id);
+    if (e) { e.nombre = nombre; e.telefono = telefono; }
+  } else {
+    db.empleados.push({ id: uid(), nombre: nombre, telefono: telefono });
+  }
+  guardar(); cancelarEdicionEmpleado(); renderTodo();
+});
+function editarEmpleado(id) {
+  var e = empleadoPorId(id); if (!e) return;
+  document.getElementById('eId').value = e.id;
+  document.getElementById('eNombre').value = e.nombre;
+  document.getElementById('eTelefono').value = e.telefono || '';
+  document.getElementById('btnEmpleado').textContent = 'Guardar cambios';
+  document.getElementById('eNombre').focus();
+}
+function cancelarEdicionEmpleado() {
+  document.getElementById('formEmpleado').reset();
+  document.getElementById('btnEmpleado').textContent = 'Agregar empleado';
+}
+function eliminarEmpleado(id) {
+  if (!confirm('¿Eliminar este empleado?')) return;
+  db.empleados = db.empleados.filter(function (e) { return e.id !== id; });
+  db.citas.forEach(function (c) { if (c.empleadoId === id) c.empleadoId = null; });
+  guardar(); renderTodo();
+}
+
+// --- Citas ---
+document.getElementById('formCita').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (!db.servicios.length || !db.empleados.length) {
+    alert('Primero agrega al menos un servicio y un empleado.');
+    return;
+  }
+  db.citas.push({
+    id: uid(),
+    servicioId: document.getElementById('cServicio').value,
+    cliente: document.getElementById('cCliente').value.trim(),
+    telefono: document.getElementById('cTelefono').value.trim(),
+    direccion: document.getElementById('cDireccion').value.trim(),
+    fecha: document.getElementById('cFecha').value,
+    hora: document.getElementById('cHora').value,
+    empleadoId: document.getElementById('cEmpleado').value,
+    estado: 'pendiente'
+  });
+  guardar();
+  document.getElementById('formCita').reset();
+  document.getElementById('cFecha').value = hoyISO();
+  renderCitas();
+});
+function cambiarEstado(id) {
+  var c = db.citas.find(function (x) { return x.id === id; });
+  if (!c) return;
+  c.estado = SIGUIENTE[c.estado] || 'pendiente';
+  guardar(); renderCitas();
+}
+function eliminarCita(id) {
+  if (!confirm('¿Eliminar esta cita?')) return;
+  db.citas = db.citas.filter(function (c) { return c.id !== id; });
+  guardar(); renderCitas();
+}
+function confirmarWhats(id) {
+  var c = db.citas.find(function (x) { return x.id === id; });
+  if (!c) return;
+  var sv = servicioPorId(c.servicioId);
+  var em = empleadoPorId(c.empleadoId);
+  var tel = limpiarTel(c.telefono);
+  if (tel.length < 10) { alert('El teléfono del cliente no es válido.'); return; }
+  var msg = 'Hola ' + c.cliente + ', te confirmamos tu servicio de ' + (db.negocio || '') + ':\n' +
+    '🔧 Servicio: ' + (sv ? sv.nombre : '') + '\n' +
+    '📅 Fecha: ' + fechaBonita(c.fecha) + ' a las ' + c.hora + '\n' +
+    '📍 Dirección: ' + c.direccion + '\n' +
+    '👷 Técnico: ' + (em ? em.nombre : 'Por asignar') + '\n' +
+    '💰 Precio: ' + dinero(sv ? sv.precio : 0) + '\n' +
+    '¡Gracias por tu confianza!';
+  window.open('https://wa.me/52' + tel + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// --- Ajustes ---
+function guardarAjustes() {
+  db.negocio = document.getElementById('aNombre').value.trim() || 'Agenda de Servicios';
+  db.whatsapp = limpiarTel(document.getElementById('aWhats').value);
+  guardar(); renderTodo();
+  alert('Ajustes guardados.');
+}
+function borrarTodo() {
+  if (!confirm('¿Borrar TODOS los datos de la app?')) return;
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+
+// --- Tabs ---
+document.querySelectorAll('.tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+    document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+  });
+});
+document.getElementById('filtroFecha').addEventListener('change', renderCitas);
+document.getElementById('rutaFecha').addEventListener('change', renderRuta);
+document.getElementById('cFecha').value = hoyISO();
+document.getElementById('rutaFecha').value = hoyISO();
+renderTodo();
+</script>
+</body>
+</html>
