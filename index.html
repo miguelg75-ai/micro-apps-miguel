@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 micro-apps para tu negocio — pago único, sin mensualidad</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #faf7f2; color: #1f2937; line-height: 1.55;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f2e23 0%, #14532d 55%, #b8923b 130%);
+    color: #fff; padding: 56px 20px 48px; text-align: center;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 6vw, 46px); line-height: 1.15; max-width: 820px; margin: 0 auto 14px;
+  }
+  .hero h1 em { color: #f3d98b; font-style: normal; }
+  .hero p { max-width: 680px; margin: 0 auto 8px; font-size: 17px; opacity: .93; }
+  .hero .badges { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .badge {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
+    color: #fff; border-radius: 999px; padding: 7px 16px; font-size: 14px; font-weight: 600;
+  }
+  .prices {
+    max-width: 980px; margin: -26px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .price-card {
+    background: #fff; border-radius: 16px; padding: 20px; text-align: center;
+    box-shadow: 0 8px 24px rgba(15,46,35,.12); border-top: 5px solid #b8923b;
+  }
+  .price-card.pop { border-top-color: #14532d; transform: translateY(-4px); }
+  .price-card .tier { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #6b7280; font-weight: 700; }
+  .price-card .amount { font-family: Georgia, serif; font-size: 34px; color: #0f2e23; margin: 4px 0 2px; }
+  .price-card .desc { font-size: 13.5px; color: #4b5563; }
+  .price-card .tag {
+    display: inline-block; margin-top: 8px; background: #14532d; color: #fff;
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 16px 20px; }
+  .section-title {
+    font-family: Georgia, serif; font-size: 26px; color: #0f2e23; text-align: center; margin-bottom: 6px;
+  }
+  .section-sub { text-align: center; color: #6b7280; margin-bottom: 26px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,.08); display: flex; flex-direction: column;
+    border: 1px solid #f0e9dc;
+  }
+  .card .band { height: 8px; }
+  .card .body { padding: 20px 20px 18px; display: flex; flex-direction: column; flex: 1; }
+  .card .icon { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+  .card h3 { font-family: Georgia, serif; font-size: 20px; color: #111827; margin-bottom: 2px; }
+  .card .for { font-size: 13px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .card .what { font-size: 14.5px; color: #374151; margin-bottom: 12px; }
+  .plus {
+    background: #fef9e7; border: 1px dashed #d4a017; border-radius: 10px;
+    padding: 10px 12px; font-size: 13.5px; color: #713f12; margin-bottom: 14px;
+  }
+  .plus b { color: #92400e; }
+  .card .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card .price { font-weight: 800; color: #0f2e23; font-size: 15px; }
+  .card .price small { display: block; font-weight: 500; color: #6b7280; font-size: 12px; }
+  .btn {
+    display: inline-block; background: #14532d; color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  .btn:hover { background: #0f2e23; }
+  .how { max-width: 980px; margin: 34px auto 0; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 6px 20px rgba(0,0,0,.06); border: 1px solid #f0e9dc; }
+  .how h2 { font-family: Georgia, serif; font-size: 22px; color: #0f2e23; margin-bottom: 10px; }
+  .how ol { padding-left: 20px; color: #374151; font-size: 15px; }
+  .how li { margin-bottom: 6px; }
+  footer { text-align: center; color: #6b7280; font-size: 13.5px; padding: 30px 16px 44px; }
+  footer a { color: #14532d; font-weight: 700; }
+  @media (max-width: 640px) {
+    .prices { grid-template-columns: 1fr; }
+    .price-card.pop { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>10 micro-apps para tu negocio. <em>Pago único, sin mensualidad.</em></h1>
+  <p>Cada app se abre en el celular, guarda los datos en tu propio equipo y manda pedidos, citas y avisos por WhatsApp. Sin comisión por pedido, sin internet obligatorio.</p>
+  <div class="badges">
+    <span class="badge">✓ Prueba 30 días por $990 MXN</span>
+    <span class="badge">✓ Datos de ejemplo incluidos</span>
+    <span class="badge">✓ Funciona offline</span>
+    <span class="badge">✓ Sin cuentas ni contraseñas</span>
+  </div>
+</header>
+
+<section class="prices" aria-label="Precios">
+  <div class="price-card">
+    <div class="tier">Trial</div>
+    <div class="amount">$50 USD</div>
+    <div class="desc">Prueba la app con tu negocio y tus datos.</div>
+  </div>
+  <div class="price-card pop">
+    <div class="tier">Standard</div>
+    <div class="amount">$150 USD</div>
+    <div class="desc">La app completa, lista para usar todos los días.</div>
+    <span class="tag">La más pedida</span>
+  </div>
+  <div class="price-card">
+    <div class="tier">Premium</div>
+    <div class="amount">$350 USD</div>
+    <div class="desc">Personalizada: tu nombre, colores, logo y WhatsApp.</div>
+  </div>
+</section>
+
+<main>
+  <h2 class="section-title">Elige tu app y pruébala ahora</h2>
+  <p class="section-sub">Toca “Probar demo” y úsala con datos de ejemplo. Si te gusta, la compramos y la dejamos con tu negocio.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#ea580c,#f59e0b)"></div>
+      <div class="body">
+        <div class="icon">🍽️</div>
+        <h3>Menú Digital + Pedidos por WhatsApp</h3>
+        <div class="for">Restaurantes · Taquerías · Cafeterías</div>
+        <p class="what">Menú por categorías, carrito con notas y pedido armado que llega al WhatsApp del negocio.</p>
+        <div class="plus"><b>Plus:</b> Vista de Cocina — comandas con estado Recibido → Preparando → Listo, imprimibles.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="menu-whatsapp/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div>
+      <div class="body">
+        <div class="icon">🛍️</div>
+        <h3>Catálogo con Carrito por WhatsApp</h3>
+        <div class="for">Tiendas de ropa · Abarrotes · Papelerías</div>
+        <p class="what">Catálogo con stock, buscador por categoría, carrito y pedido por WhatsApp (descuenta stock).</p>
+        <div class="plus"><b>Plus:</b> Ofertas con precio anterior tachado + compartir TODO el catálogo por WhatsApp.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="catalogo-whatsapp/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#0e7490,#38bdf8)"></div>
+      <div class="body">
+        <div class="icon">📅</div>
+        <h3>Reservas y Citas</h3>
+        <div class="for">Barberías · Salones · Clínicas · Talleres</div>
+        <p class="what">Servicios con duración y precio, agenda por día y confirmación de la cita por WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Recordatorios de mañana (uno por uno o todos) + vista de semana.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="citas-reservas/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#92400e,#d97706)"></div>
+      <div class="body">
+        <div class="icon">📦</div>
+        <h3>Control de Inventario</h3>
+        <div class="for">Tienditas · Ferreterías · Papelerías</div>
+        <p class="what">Altas, entradas y salidas de stock, alerta de stock bajo y valor total del inventario.</p>
+        <div class="plus"><b>Plus:</b> Lista de compras automática al proveedor, con costo estimado, por WhatsApp.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="inventario/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#be185d,#f472b6)"></div>
+      <div class="body">
+        <div class="icon">☕</div>
+        <h3>Tarjeta de Lealtad Digital</h3>
+        <div class="for">Cafeterías · Panaderías · Estéticas</div>
+        <p class="what">Clientes con sellos, premio al completar la tarjeta y canje. Sin tarjetas de papel que se pierden.</p>
+        <div class="plus"><b>Plus:</b> Cliente VIP al 3er canje + tarjeta digital premium compartible + historial de premios.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="lealtad/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#1d4ed8,#60a5fa)"></div>
+      <div class="body">
+        <div class="icon">🧾</div>
+        <h3>Recibos y Notas de Venta</h3>
+        <div class="for">Freelancers · Oficios · Pequeños negocios</div>
+        <p class="what">Recibos con folio automático, imprimibles o por WhatsApp, con total del mes cobrado.</p>
+        <div class="plus"><b>Plus:</b> Corte mensual con desglose por cliente, imprimible y por WhatsApp.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="recibos/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#b91c1c,#f87171)"></div>
+      <div class="body">
+        <div class="icon">💳</div>
+        <h3>Recordatorios de Cobranza</h3>
+        <div class="for">Negocios que venden a crédito o fiado</div>
+        <p class="what">Deudas, abonos parciales, vencidos y por vencer, con recordatorio listo para enviar por WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Promesa de pago con fecha y aviso cuando se vence sin pagar.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="cobranza/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#065f46,#34d399)"></div>
+      <div class="body">
+        <div class="icon">🧮</div>
+        <h3>Calculadora de Crédito y MSI</h3>
+        <div class="for">Mueblerías · Electrónica · Lotes</div>
+        <p class="what">Mensualidad, total, intereses y tabla de pagos mes a mes; compara 2-3 plazos y comparte por WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Calculadora inversa — “¿cuánto puedo comprar?” según lo que puedes pagar al mes.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="credito-msi/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#4d7c0f,#a3e635)"></div>
+      <div class="body">
+        <div class="icon">🚐</div>
+        <h3>Agenda de Servicios a Domicilio</h3>
+        <div class="for">Limpieza · Plomería · Jardinería · Técnicos</div>
+        <p class="what">Agendar con dirección, asignar técnico y estado pendiente → en camino → terminado, con confirmación por WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Ruta del día ordenada por hora, con botón Abrir en Maps por parada.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="servicios-domicilio/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#b45309,#fbbf24)"></div>
+      <div class="body">
+        <div class="icon">💰</div>
+        <h3>Caja Diaria: Ingresos y Gastos</h3>
+        <div class="for">Cualquier negocio con efectivo</div>
+        <p class="what">Ingresos y gastos por día y categoría, balance y corte de caja imprimible. Al fin sabes si ganaste o perdiste.</p>
+        <div class="plus"><b>Plus:</b> Meta diaria con barra de progreso + comparativa con el día anterior.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · pago único</small></span><a class="btn" href="caja-diaria/index.html">Probar demo →</a></div>
+      </div>
+    </article>
+  </div>
+
+  <section class="how">
+    <h2>¿Cómo se compra?</h2>
+    <ol>
+      <li><b>Prueba la demo</b> de la app que te guste, con datos de ejemplo, directo en tu celular.</li>
+      <li><b>Pide tu prueba de 30 días por $990 MXN</b> y úsala con tu negocio real.</li>
+      <li><b>Elige tu plan:</b> Trial $50, Standard $150 o Premium $350 USD — pago único, sin mensualidad y sin comisión.</li>
+      <li>En Premium la dejamos <b>con tu nombre, tus colores, tu logo y tu WhatsApp</b>.</li>
+    </ol>
+    <p style="margin-top:14px; font-size:14.5px; color:#4b5563;">La competencia cobra de $200 a $2,800 MXN <b>al mes</b>. Aquí pagas una vez y la app es tuya.</p>
+  </section>
+</main>
+
+<footer>
+  10 micro-apps por <b>Miguel Ángel González</b> — analista programador con 30 años de experiencia en proyectos independientes.<br>
+  Contacto: <a href="mailto:miguelg75@hotmail.com">miguelg75@hotmail.com</a> · WhatsApp: <a href="https://wa.me/523333150748">33 3315 0748</a>
+</footer>
+</body>
+</html>
