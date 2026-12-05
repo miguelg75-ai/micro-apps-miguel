@@ -1,1 +1,500 @@
-<!DOCTYPE html><html><head><title>placeholder</title></head><body>placeholder</body></html></body></title></head></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo con Carrito por WhatsApp</title>
+<style>
+  /* ===== Catálogo — identidad premium retail moderno =====
+     Paleta: índigo profundo + violeta + fondo lavanda suave.
+     Tipografía: system-ui extra-bold con tracking ajustado para títulos,
+     precios y totales; system-ui regular para cuerpo.
+     Solo pilas del sistema, sin URLs externas. */
+  :root{
+    --indigo:#312e81; --indigo-deep:#1e1b4b; --violet:#7c3aed; --violet-soft:#ede9fe;
+    --lav:#f5f3fd; --card:#ffffff; --ink:#1e1b3a; --muted:#6f6e8c;
+    --line:#e4e1f5; --green:#15803d; --green-bg:#dcfce7; --amber:#b45309; --amber-bg:#fef3c7;
+    --red:#b91c1c; --red-bg:#fee2e2;
+    --shadow:0 6px 20px rgba(49,46,129,.10);
+    --shadow-lg:0 14px 32px rgba(49,46,129,.18);
+    --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f5f3fd 0%,#ede9fe 100%);color:var(--ink);max-width:640px;margin:0 auto;padding:0 14px 96px;line-height:1.55}
+  header{background:linear-gradient(135deg,var(--indigo-deep) 0%,var(--indigo) 55%,var(--violet) 100%);color:#fff;padding:28px 18px 24px;border-radius:0 0 22px 22px;text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,#a78bfa,transparent)}
+  header h1{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  header p{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.92;margin-top:8px}
+  nav{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+  nav button{flex:1;min-width:96px;padding:11px 8px;border:1px solid var(--line);background:var(--card);color:var(--indigo);border-radius:999px;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 2px 6px rgba(49,46,129,.06);transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease,border-color .18s ease}
+  nav button:hover{border-color:var(--violet);transform:translateY(-1px);box-shadow:var(--shadow)}
+  nav button:active{transform:scale(.97)}
+  nav button.active{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+  .badge{background:var(--violet-soft);color:var(--indigo);border-radius:999px;padding:1px 8px;margin-left:4px;font-size:.8rem;font-weight:800}
+  nav button.active .badge{background:rgba(255,255,255,.25);color:#fff}
+  section{display:none}
+  section.active{display:block}
+  h2{font-size:1.35rem;font-weight:800;letter-spacing:-.01em;margin:20px 0 10px;color:var(--indigo-deep)}
+  h3{font-size:1.02rem;font-weight:800;letter-spacing:-.01em;margin:22px 0 10px;background:linear-gradient(90deg,var(--violet-soft),#f5f3ff);padding:10px 14px;border-radius:10px;border-left:4px solid var(--violet);color:var(--indigo-deep)}
+  .tools{display:flex;gap:8px;margin-bottom:12px}
+  .tools input,.tools select{flex:1}
+  .tools input{border-radius:999px;padding:12px 16px;box-shadow:var(--shadow)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--indigo),var(--violet),#a78bfa)}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .card .emoji{font-size:2.1rem;width:66px;height:66px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--violet-soft),#ddd6fe);border-radius:50%;line-height:1;transition:transform .18s ease}
+  .card:hover .emoji{transform:scale(1.08)}
+  .card .name{font-weight:800;font-size:.97rem;margin-top:12px;letter-spacing:-.01em;line-height:1.35}
+  .card .price{font-weight:800;color:var(--indigo);font-size:1.28rem;letter-spacing:-.02em;margin:6px 0}
+  .stock{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:800}
+  .stock.ok{background:var(--green-bg);color:var(--green)}
+  .stock.low{background:var(--amber-bg);color:var(--amber)}
+  .stock.out{background:var(--red-bg);color:var(--red)}
+  .btn{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 12px rgba(124,58,237,.30);transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+  .btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 7px 18px rgba(124,58,237,.34)}
+  .btn:active{transform:scale(.97);box-shadow:none}
+  .btn.small{padding:8px 12px;font-size:.84rem}
+  .btn.ghost{background:#fff;color:var(--indigo);border:1.5px solid var(--indigo);box-shadow:none}
+  .btn.ghost:hover{background:#f5f3ff;filter:none}
+  .btn.green{background:linear-gradient(135deg,#22c55e,#128c4a);box-shadow:0 4px 12px rgba(18,140,74,.30)}
+  .btn.gray{background:#8b8aa0;box-shadow:none}
+  .btn.gray:hover{background:#7a7990;filter:none}
+  .btn.block{width:100%;padding:14px;font-size:1.02rem;margin-top:12px;border-radius:12px}
+  .btn:disabled{background:#c9c8dc;cursor:not-allowed;box-shadow:none;transform:none}
+  .btn:focus-visible,nav button:focus-visible,.qty button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(124,58,237,.45);outline-offset:2px}
+  .qty{display:flex;align-items:center;gap:8px;justify-content:center}
+  .qty button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--indigo);background:#fff;color:var(--indigo);font-weight:700;font-size:1.1rem;cursor:pointer;transition:background .15s ease,color .15s ease,transform .15s ease}
+  .qty button:hover{background:var(--indigo);color:#fff}
+  .qty button:active{transform:scale(.94)}
+  .qty button:disabled{background:#eceaf7;color:#a5a3c0;border-color:#d9d6ee;cursor:not-allowed}
+  .qty span{font-weight:800;min-width:22px;text-align:center;font-size:1.05rem}
+  .cart-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .cart-item .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .total-box{background:linear-gradient(135deg,var(--violet-soft),#ddd6fe);border:1px solid #c7c2f0;border-left:5px solid var(--violet);border-radius:14px;padding:16px 18px;font-size:1.35rem;font-weight:800;letter-spacing:-.01em;text-align:right;margin:12px 0;color:var(--indigo-deep);box-shadow:var(--shadow)}
+  label{display:block;font-size:.85rem;font-weight:700;margin:12px 0 5px;color:var(--indigo-deep)}
+  input[type=text],input[type=tel],input[type=number],select{width:100%;padding:12px;border:1.5px solid #d9d6ee;border-radius:12px;font-size:1rem;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+  input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.15);outline:none}
+  form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .admin-row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;gap:8px;box-shadow:0 2px 6px rgba(49,46,129,.05);transition:border-color .15s ease,box-shadow .15s ease}
+  .admin-row:hover{border-color:#c7c2f0;box-shadow:var(--shadow)}
+  .admin-row .t{flex:1;min-width:0}
+  .muted{color:var(--muted);font-size:.85rem}
+  .empty{text-align:center;color:#8a89a8;padding:36px 18px;background:var(--card);border:1.5px dashed #c7c2ee;border-radius:var(--r);font-size:.95rem;line-height:1.65}
+  .ok{color:var(--green);font-weight:700}
+  .warn{background:var(--red-bg);color:var(--red);border:1px solid #fecaca;border-radius:10px;padding:8px 10px;font-size:.88rem;font-weight:700;margin:8px 0}
+  .offer-badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.76rem;font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;box-shadow:0 3px 8px rgba(220,38,38,.35);margin-top:8px}
+  .old-price{text-decoration:line-through;color:var(--muted);font-size:.95rem;font-weight:600;margin-right:6px}
+  @media print{nav,.btn,header p{display:none!important}body{padding:0}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1 id="bizName">🛍️ Mi Tienda</h1>
+  <p>Catálogo • Pide por WhatsApp</p>
+</header>
+
+<nav>
+  <button id="tab-shop" class="active" onclick="showTab('shop')">Catálogo</button>
+  <button id="tab-cart" onclick="showTab('cart')">🛒 Carrito <span class="badge" id="cartCount">0</span></button>
+  <button id="tab-admin" onclick="showTab('admin')">⚙️ Productos</button>
+  <button id="tab-settings" onclick="showTab('settings')">🏪 Ajustes</button>
+</nav>
+
+<!-- CATÁLOGO -->
+<section id="sec-shop" class="active">
+  <div class="tools">
+    <input type="text" id="search" placeholder="🔍 Buscar producto…" oninput="renderShop()">
+    <select id="filterCat" onchange="renderShop()"></select>
+  </div>
+  <div id="shopGrid" class="grid"></div>
+  <button class="btn green block" onclick="shareCatalog()">📲 Compartir todo el catálogo por WhatsApp</button>
+</section>
+
+<!-- CARRITO -->
+<section id="sec-cart">
+  <h2>🛒 Tu carrito</h2>
+  <div id="cartList"></div>
+  <div class="total-box" id="cartTotal"></div>
+  <label for="custName">Tu nombre (para el pedido)</label>
+  <input type="text" id="custName" placeholder="Ej. María López">
+  <button class="btn green block" onclick="sendOrder()">📲 Enviar pedido por WhatsApp</button>
+  <button class="btn ghost block" onclick="window.print()">🖨️ Imprimir pedido</button>
+  <button class="btn gray block" onclick="clearCart()">Vaciar carrito</button>
+</section>
+
+<!-- ADMINISTRAR PRODUCTOS -->
+<section id="sec-admin">
+  <h2>⚙️ Productos</h2>
+
+  <form id="prodForm" onsubmit="saveProduct(event)">
+    <h3 id="prodFormTitle">➕ Agregar producto</h3>
+    <input type="hidden" id="prodId">
+    <label for="prodEmoji">Emoji</label>
+    <input type="text" id="prodEmoji" value="📦" maxlength="4">
+    <label for="prodCat">Categoría</label>
+    <select id="prodCat"></select>
+    <label for="prodName">Nombre del producto</label>
+    <input type="text" id="prodName" placeholder="Ej. Playera blanca talla M" required>
+    <label for="prodPrice">Precio (MXN)</label>
+    <input type="number" id="prodPrice" min="0" step="0.5" placeholder="199" required>
+    <label for="prodOldPrice">Precio anterior (oferta — opcional, 0 si no hay oferta)</label>
+    <input type="number" id="prodOldPrice" min="0" step="0.5" placeholder="0">
+    <label for="prodStock">Stock (piezas disponibles)</label>
+    <input type="number" id="prodStock" min="0" step="1" placeholder="10" required>
+    <button class="btn block" type="submit">Guardar producto</button>
+    <button class="btn ghost block" type="button" id="cancelEditProd" style="display:none" onclick="resetProdForm()">Cancelar edición</button>
+  </form>
+
+  <form onsubmit="addCategory(event)">
+    <h3>📂 Categorías</h3>
+    <label for="newCat">Nueva categoría</label>
+    <input type="text" id="newCat" placeholder="Ej. Ropa" required>
+    <button class="btn block" type="submit">Agregar categoría</button>
+  </form>
+  <div id="catList"></div>
+
+  <h3>Lista de productos</h3>
+  <div id="prodList"></div>
+</section>
+
+<!-- AJUSTES -->
+<section id="sec-settings">
+  <h2>🏪 Ajustes del negocio</h2>
+  <form onsubmit="saveSettings(event)">
+    <label for="setName">Nombre del negocio</label>
+    <input type="text" id="setName" required>
+    <label for="setPhone">WhatsApp del negocio (10 dígitos, sin espacios)</label>
+    <input type="tel" id="setPhone" pattern="[0-9]{10}" placeholder="Ej. 3312345678" required>
+    <p class="muted">Los pedidos de tus clientes llegan a este número por WhatsApp.</p>
+    <button class="btn block" type="submit">Guardar ajustes</button>
+  </form>
+  <p id="settingsMsg" class="ok"></p>
+  <button class="btn gray block" onclick="resetDemo()">🔄 Restablecer datos de ejemplo</button>
+</section>
+
+<script>
+var KEY = 'app_catalogo_v1';
+var state = null;
+
+function money(n){ return '$' + Number(n).toLocaleString('es-MX',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function uid(){ return 'id' + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function seed(){
+  return {
+    business: { name: 'Mi Tienda', whatsapp: '3312345678' },
+    categories: [
+      { id:'c1', name:'Ropa' },
+      { id:'c2', name:'Abarrotes' },
+      { id:'c3', name:'Papelería' }
+    ],
+    products: [
+      { id:'p1', catId:'c1', emoji:'👕', name:'Playera blanca', price:149, stock:12 },
+      { id:'p2', catId:'c1', emoji:'👖', name:'Pantalón de mezclilla', price:349, oldPrice:449, stock:5 },
+      { id:'p3', catId:'c1', emoji:'🧢', name:'Gorra negra', price:129, stock:0 },
+      { id:'p4', catId:'c2', emoji:'☕', name:'Café molido 500 g', price:95, stock:20 },
+      { id:'p5', catId:'c2', emoji:'🍯', name:'Miel de abeja 1 L', price:180, oldPrice:220, stock:3 },
+      { id:'p6', catId:'c2', emoji:'🫙', name:'Aceite vegetal 1 L', price:58, stock:15 },
+      { id:'p7', catId:'c3', emoji:'📓', name:'Cuaderno profesional', price:65, oldPrice:85, stock:25 },
+      { id:'p8', catId:'c3', emoji:'🖊️', name:'Paquete de 10 plumas', price:45, stock:0 },
+      { id:'p9', catId:'c3', emoji:'✏️', name:'Lápices HB (12 pzas)', price:38, stock:8 }
+    ],
+    cart: []
+  };
+}
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { state = JSON.parse(raw); }
+    else { state = seed(); save(); }
+  } catch(e) { state = seed(); }
+  if (!state.business) state.business = seed().business;
+  if (!state.cart) state.cart = [];
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function showTab(tab){
+  ['shop','cart','admin','settings'].forEach(function(t){
+    document.getElementById('sec-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='shop') renderShop();
+  if (tab==='cart') renderCart();
+  if (tab==='admin') renderAdmin();
+  if (tab==='settings') renderSettings();
+}
+
+function prodById(id){ return state.products.find(function(p){ return p.id===id; }); }
+function cartQty(prodId){
+  var item = state.cart.find(function(c){ return c.prodId===prodId; });
+  return item ? item.qty : 0;
+}
+function stockLabel(p){
+  if (p.stock <= 0) return '<span class="stock out">⛔ Agotado</span>';
+  if (p.stock <= 3) return '<span class="stock low">⚠️ ¡Quedan ' + p.stock + '!</span>';
+  return '<span class="stock ok">✅ En stock: ' + p.stock + '</span>';
+}
+
+function renderShop(){
+  document.getElementById('bizName').textContent = '🛍️ ' + state.business.name;
+  var sel = document.getElementById('filterCat');
+  var current = sel.value || 'all';
+  sel.innerHTML = '<option value="all">Todas las categorías</option>' + state.categories.map(function(c){
+    return '<option value="' + c.id + '"' + (current===c.id?' selected':'') + '>' + esc(c.name) + '</option>';
+  }).join('');
+  var q = (document.getElementById('search').value || '').trim().toLowerCase();
+  var cat = sel.value;
+  var list = state.products.filter(function(p){
+    var okCat = cat==='all' || p.catId===cat;
+    var okQ = !q || p.name.toLowerCase().indexOf(q) !== -1;
+    return okCat && okQ;
+  });
+  var grid = document.getElementById('shopGrid');
+  if (!list.length){
+    grid.innerHTML = '<p class="empty" style="grid-column:1/-1">No encontramos productos con esa búsqueda. 😕</p>';
+    updateCartBadge();
+    return;
+  }
+  var html = '';
+  list.forEach(function(p){
+    var inCart = cartQty(p.id);
+    var remaining = p.stock - inCart;
+    html += '<div class="card"><div class="emoji">' + esc(p.emoji) + '</div>'
+      + '<div class="name">' + esc(p.name) + '</div>'
+      + (p.oldPrice > p.price ? '<div><span class="offer-badge">🔥 OFERTA</span></div>' : '')
+      + '<div class="price">' + (p.oldPrice > p.price ? '<span class="old-price">' + money(p.oldPrice) + '</span>' : '') + money(p.price) + '</div>'
+      + '<div>' + stockLabel(p) + '</div>'
+      + (p.stock <= 0
+          ? '<div class="warn">Producto agotado</div><button class="btn small" disabled>Agotado</button>'
+          : (inCart === 0
+              ? '<div style="margin-top:8px"><button class="btn small" onclick="addToCart(\'' + p.id + '\')">🛒 Agregar</button></div>'
+              : '<div class="qty" style="margin-top:8px"><button onclick="changeQty(\'' + p.id + '\',-1)">−</button><span>' + inCart + '</span><button onclick="changeQty(\'' + p.id + '\',1)"' + (remaining<=0?' disabled':'') + '>+</button></div>'
+                + (remaining<=0 ? '<div class="warn">Ya llevas todo el stock</div>' : '')))
+      + '</div>';
+  });
+  grid.innerHTML = html;
+  updateCartBadge();
+}
+
+function addToCart(prodId){
+  var p = prodById(prodId);
+  if (!p) return;
+  if (p.stock <= 0){ alert('⛔ "' + p.name + '" está agotado.'); return; }
+  var item = state.cart.find(function(c){ return c.prodId===prodId; });
+  if (item){
+    if (item.qty >= p.stock){ alert('Ya llevas todo el stock disponible (' + p.stock + ').'); return; }
+    item.qty++;
+  } else {
+    state.cart.push({ prodId: prodId, qty: 1 });
+  }
+  save(); renderShop(); renderCart();
+}
+function changeQty(prodId, delta){
+  var p = prodById(prodId);
+  var item = state.cart.find(function(c){ return c.prodId===prodId; });
+  if (!item) return;
+  if (delta > 0 && p && item.qty >= p.stock){ alert('No hay más stock de "' + p.name + '" (' + p.stock + ' disponibles).'); return; }
+  item.qty += delta;
+  if (item.qty <= 0) state.cart = state.cart.filter(function(c){ return c.prodId!==prodId; });
+  save(); renderShop(); renderCart();
+}
+function removeFromCart(prodId){
+  state.cart = state.cart.filter(function(c){ return c.prodId!==prodId; });
+  save(); renderCart(); renderShop();
+}
+function clearCart(){
+  if (!state.cart.length) return;
+  if (!confirm('¿Vaciar el carrito?')) return;
+  state.cart = []; save(); renderCart(); renderShop();
+}
+function updateCartBadge(){
+  var n = state.cart.reduce(function(s,c){ return s + c.qty; }, 0);
+  document.getElementById('cartCount').textContent = n;
+}
+function cartTotal(){
+  return state.cart.reduce(function(s,c){
+    var p = prodById(c.prodId);
+    return s + (p ? p.price * c.qty : 0);
+  }, 0);
+}
+
+function renderCart(){
+  var list = document.getElementById('cartList');
+  if (!state.cart.length){
+    list.innerHTML = '<p class="empty">Tu carrito está vacío.<br>Explora el catálogo. 🛍️</p>';
+    document.getElementById('cartTotal').textContent = '';
+    updateCartBadge();
+    return;
+  }
+  var html = '';
+  state.cart.forEach(function(c){
+    var p = prodById(c.prodId);
+    if (!p) return;
+    html += '<div class="cart-item"><div class="row"><div><strong>' + esc(p.emoji) + ' ' + esc(p.name) + '</strong><br><span class="muted">' + money(p.price) + ' c/u</span></div>'
+      + '<div class="qty"><button onclick="changeQty(\'' + p.id + '\',-1)">−</button><span>' + c.qty + '</span><button onclick="changeQty(\'' + p.id + '\',1)">+</button></div></div>'
+      + '<div style="text-align:right;margin-top:6px"><strong>' + money(p.price * c.qty) + '</strong> &nbsp;<button class="btn ghost small" onclick="removeFromCart(\'' + p.id + '\')">Quitar</button></div></div>';
+  });
+  list.innerHTML = html;
+  document.getElementById('cartTotal').textContent = 'Total: ' + money(cartTotal());
+  updateCartBadge();
+}
+
+function sendOrder(){
+  if (!state.cart.length){ alert('Tu carrito está vacío.'); return; }
+  var name = document.getElementById('custName').value.trim();
+  var lines = ['¡Hola ' + state.business.name + '! 👋', 'Quiero hacer un pedido:', ''];
+  state.cart.forEach(function(c){
+    var p = prodById(c.prodId);
+    if (!p) return;
+    lines.push('• ' + c.qty + ' x ' + p.name + ' — ' + money(p.price * c.qty));
+  });
+  lines.push('', 'Total: ' + money(cartTotal()));
+  if (name) lines.push('Cliente: ' + name);
+  var url = 'https://wa.me/52' + state.business.whatsapp + '?text=' + encodeURIComponent(lines.join('\n'));
+  // Descontar el stock vendido
+  state.cart.forEach(function(c){
+    var p = prodById(c.prodId);
+    if (p) p.stock = Math.max(0, p.stock - c.qty);
+  });
+  state.cart = [];
+  document.getElementById('custName').value = '';
+  save(); renderCart(); renderShop();
+  window.open(url, '_blank');
+  alert('✅ Pedido enviado por WhatsApp. ¡Gracias por tu compra!');
+}
+
+function buildCatalogMessage(){
+  var lines = ['¡Hola ' + state.business.name + '! 🛍️', 'Te comparto nuestro catálogo:', ''];
+  state.products.forEach(function(p){
+    var line = '• ' + p.emoji + ' ' + p.name + ' — ' + money(p.price);
+    if (p.oldPrice > p.price) line += ' (antes ' + money(p.oldPrice) + ') ¡OFERTA! 🔥';
+    if (p.stock <= 0) line += ' (agotado)';
+    lines.push(line);
+  });
+  lines.push('', 'Pide por WhatsApp. ¡Gracias por tu compra! 😊');
+  return lines.join('\n');
+}
+function shareCatalog(){
+  if (!state.products.length){ alert('Aún no hay productos en el catálogo.'); return; }
+  var url = 'https://wa.me/52' + state.business.whatsapp + '?text=' + encodeURIComponent(buildCatalogMessage());
+  window.open(url, '_blank');
+}
+
+function renderAdmin(){
+  var sel = document.getElementById('prodCat');
+  sel.innerHTML = state.categories.map(function(c){
+    return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
+  }).join('');
+  var html = '';
+  state.categories.forEach(function(c){
+    var n = state.products.filter(function(p){ return p.catId===c.id; }).length;
+    html += '<div class="admin-row"><div class="t"><strong>' + esc(c.name) + '</strong> <span class="muted">(' + n + ' productos)</span></div>'
+      + '<button class="btn gray small" onclick="deleteCategory(\'' + c.id + '\')">Eliminar</button></div>';
+  });
+  document.getElementById('catList').innerHTML = html;
+  var html2 = '';
+  if (!state.products.length) html2 = '<p class="empty">No hay productos.</p>';
+  state.products.forEach(function(p){
+    var cat = state.categories.find(function(c){ return c.id===p.catId; });
+    html2 += '<div class="admin-row"><div class="t">' + esc(p.emoji) + ' <strong>' + esc(p.name) + '</strong> — ' + money(p.price) + (p.oldPrice > p.price ? ' <span class="offer-badge">🔥 OFERTA</span>' : '') + '<br><span class="muted">' + esc(cat ? cat.name : '') + ' • Stock: ' + p.stock + (p.stock<=0 ? ' ⛔ AGOTADO' : '') + '</span></div>'
+      + '<button class="btn ghost small" onclick="editProduct(\'' + p.id + '\')">Editar</button>'
+      + '<button class="btn gray small" onclick="deleteProduct(\'' + p.id + '\')">Eliminar</button></div>';
+  });
+  document.getElementById('prodList').innerHTML = html2;
+}
+
+function saveProduct(e){
+  e.preventDefault();
+  var id = document.getElementById('prodId').value;
+  var data = {
+    catId: document.getElementById('prodCat').value,
+    emoji: document.getElementById('prodEmoji').value.trim() || '📦',
+    name: document.getElementById('prodName').value.trim(),
+    price: parseFloat(document.getElementById('prodPrice').value) || 0,
+    oldPrice: parseFloat(document.getElementById('prodOldPrice').value) || 0,
+    stock: parseInt(document.getElementById('prodStock').value, 10) || 0
+  };
+  if (data.stock < 0) data.stock = 0;
+  if (data.oldPrice < 0) data.oldPrice = 0;
+  if (id){
+    var p = prodById(id);
+    if (p) Object.assign(p, data);
+  } else {
+    data.id = uid();
+    state.products.push(data);
+  }
+  save(); resetProdForm(); renderAdmin(); renderShop();
+}
+function editProduct(id){
+  var p = prodById(id);
+  if (!p) return;
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodEmoji').value = p.emoji;
+  document.getElementById('prodCat').value = p.catId;
+  document.getElementById('prodName').value = p.name;
+  document.getElementById('prodPrice').value = p.price;
+  document.getElementById('prodOldPrice').value = p.oldPrice || 0;
+  document.getElementById('prodStock').value = p.stock;
+  document.getElementById('prodFormTitle').textContent = '✏️ Editar producto';
+  document.getElementById('cancelEditProd').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function resetProdForm(){
+  document.getElementById('prodForm').reset();
+  document.getElementById('prodId').value = '';
+  document.getElementById('prodEmoji').value = '📦';
+  document.getElementById('prodFormTitle').textContent = '➕ Agregar producto';
+  document.getElementById('cancelEditProd').style.display = 'none';
+}
+function deleteProduct(id){
+  var p = prodById(id);
+  if (!p) return;
+  if (!confirm('¿Eliminar "' + p.name + '" del catálogo?')) return;
+  state.products = state.products.filter(function(x){ return x.id!==id; });
+  state.cart = state.cart.filter(function(c){ return c.prodId!==id; });
+  save(); renderAdmin(); renderShop();
+}
+function addCategory(e){
+  e.preventDefault();
+  var name = document.getElementById('newCat').value.trim();
+  if (!name) return;
+  state.categories.push({ id: uid(), name: name });
+  document.getElementById('newCat').value = '';
+  save(); renderAdmin(); renderShop();
+}
+function deleteCategory(id){
+  var n = state.products.filter(function(p){ return p.catId===id; }).length;
+  if (n > 0){ alert('No se puede eliminar: la categoría tiene ' + n + ' producto(s). Muévelos o elimínalos primero.'); return; }
+  if (state.categories.length <= 1){ alert('Debe quedar al menos una categoría.'); return; }
+  if (!confirm('¿Eliminar esta categoría?')) return;
+  state.categories = state.categories.filter(function(c){ return c.id!==id; });
+  save(); renderAdmin(); renderShop();
+}
+
+function renderSettings(){
+  document.getElementById('setName').value = state.business.name;
+  document.getElementById('setPhone').value = state.business.whatsapp;
+  document.getElementById('settingsMsg').textContent = '';
+}
+function saveSettings(e){
+  e.preventDefault();
+  state.business.name = document.getElementById('setName').value.trim();
+  state.business.whatsapp = document.getElementById('setPhone').value.replace(/\D/g,'');
+  save();
+  document.getElementById('bizName').textContent = '🛍️ ' + state.business.name;
+  document.getElementById('settingsMsg').textContent = '✅ Ajustes guardados.';
+}
+function resetDemo(){
+  if (!confirm('¿Restablecer los datos de ejemplo? Se borran tus cambios.')) return;
+  localStorage.removeItem(KEY);
+  load(); renderShop(); renderSettings();
+}
+
+load();
+renderShop();
+</script>
+</body>
+</html>
