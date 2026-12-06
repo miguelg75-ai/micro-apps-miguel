@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructora — Presupuestos, obras y avance por etapa</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --amber:#b45309; --amber-d:#7c2d12; --amber-dd:#451a03; --orange:#ea580c;
+    --sand:#fef3c7; --sand-soft:#fffbeb;
+    --bg:#faf7f1; --card:#fffdf7; --txt:#1c1917; --mut:#78716c; --line:#e7e0cd;
+    --steel:#334155; --steel-bg:#f1f5f9;
+    --red:#b91c1c; --red-bg:#fef2f2; --green:#166534; --green-bg:#dcfce7;
+    --shadow:0 1px 2px rgba(28,25,23,.06),0 10px 28px rgba(28,25,23,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#451a03 0%,var(--amber-d) 45%,var(--amber) 85%,#d97706 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--orange)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#fde68a;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(28,25,23,.06)}
+  nav button{flex:1;padding:13px 2px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+  nav button:hover{color:var(--amber-d);background:var(--sand-soft)}
+  nav button.on{color:var(--amber);border-bottom-color:var(--amber)}
+  .hero-art{margin:16px 16px 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2::before{content:"\1F3D7  ";font-size:14px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--amber-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #d6cfbd;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(180,83,9,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(180,83,9,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:#fdf0d5;color:var(--amber-d);box-shadow:none}
+  .btn.sec:hover{background:#fde9c0}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .btn.amber{background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .summary{display:flex;gap:10px;margin-bottom:14px}
+  .sum{flex:1;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--amber);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--amber-d)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .obra,.pres,.mat,.cliente,.etapa,.foto-item{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(28,25,23,.06)}
+  .etapa{border-left-color:var(--steel);background:var(--steel-bg)}
+  .foto-item{border-left-color:var(--orange);padding:9px 12px;margin:8px 0 0}
+  .obra .top,.pres .top,.mat .top,.cliente .top,.etapa .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .obra .nm,.pres .nm,.mat .nm,.cliente .nm,.etapa .nm{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--amber-d)}
+  .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-ok{background:var(--green-bg);color:var(--green)}
+  .b-warn{background:var(--sand);color:#92400e}
+  .b-bad{background:#fee2e2;color:#991b1b}
+  .b-pend{background:#fef3c7;color:#92400e}
+  .b-aprob{background:var(--green-bg);color:var(--green)}
+  .b-rech{background:#fee2e2;color:#991b1b}
+  .empty{color:#5f6b62;font-size:14px;text-align:center;padding:24px 14px;background:var(--sand-soft);border:1.5px dashed #f0c98a;border-radius:12px;line-height:1.6}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .msg{font-size:14px;font-weight:700;color:var(--amber);margin-top:10px}
+  .bar{height:12px;background:#e7e5e4;border-radius:8px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ea580c);border-radius:8px}
+  .bar-total{height:16px}
+  .bar-total i{background:linear-gradient(90deg,#b45309,#ea580c)}
+  .pct-big{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--amber-d)}
+  .reporte{border:2px solid var(--amber);border-radius:16px;padding:18px;background:linear-gradient(180deg,#fffbeb,#fffdf7)}
+  .reporte h3{font-family:var(--serif);font-size:20px;color:var(--amber-d);text-align:center}
+  .reporte .sub{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5;text-align:center}
+  .reporte .linea{font-size:14px;line-height:1.8;border-bottom:1px solid var(--line);padding:6px 0}
+  .priv{background:#fffbeb;border:1.5px solid #f0c98a;border-radius:14px;padding:16px;font-size:13px;line-height:1.7;color:#334155}
+  .priv b{color:var(--amber-d)}
+  .foto-item img.foto-mini,.foto-prev img.foto-mini{width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--amber);display:block;margin-bottom:6px}
+  .foto-prev{margin-top:8px}
+  @media print{nav,.btn,header p,.hero-art{display:none!important}body{background:#fff}.reporte{border:2px solid #b45309}
+    /* Solo-reporte: display:none para lo que no se imprime, así no ocupa
+       espacio y el PDF queda en 1 página con solo el .reporte (ocultar
+       con visibilidad conservaba el layout y salían 4 páginas en blanco). */
+    body.solo-reporte header,body.solo-reporte .hero-art,body.solo-reporte nav{display:none!important}
+    body.solo-reporte main>section:not(#view-obras){display:none!important}
+    body.solo-reporte #view-obras>*:not(.card-detalle){display:none!important}
+    body.solo-reporte .card-detalle>*:not(#detalleObra){display:none!important}
+    body.solo-reporte #detalleObra>*:not(.reporte){display:none!important}
+    body.solo-reporte #detalleObra .reporte{display:block!important;position:static;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="M3 21h18v-2H3v2zm2-4h4v-4l2-2 2 2v4h4v-6l-3-3V5h-2v2.5L10 5.5 8 7.5V5H6v3l-3 3v6h2z"/></svg> <span id="bizNameHead">Constructora González</span></h1>
+  <p>Presupuestos, obras y avance por etapa — todo en un solo lugar</p>
+</header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Obra en construcción con grúa y andamios">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="4" fill="#b45309" opacity=".5"/><circle cx="565" cy="30" r="5" fill="#ea580c" opacity=".5"/><circle cx="590" cy="84" r="3" fill="#b45309" opacity=".3"/>
+<g fill="#7c2d12"><rect x="300" y="18" width="6" height="86"/><rect x="300" y="18" width="90" height="6"/><rect x="330" y="24" width="3" height="22"/><rect x="330" y="46" width="10" height="8" fill="#ea580c"/></g>
+<rect x="150" y="60" width="90" height="44" rx="4" fill="#ffffff" stroke="#e7e0cd" stroke-width="2"/>
+<rect x="162" y="72" width="18" height="14" fill="#fde68a" stroke="#b45309"/><rect x="188" y="72" width="18" height="14" fill="#fde68a" stroke="#b45309"/><rect x="214" y="72" width="14" height="14" fill="#fde68a" stroke="#b45309"/>
+<rect x="470" y="60" width="90" height="44" rx="4" fill="#ffffff" stroke="#e7e0cd" stroke-width="2"/>
+<rect x="482" y="72" width="18" height="14" fill="#fed7aa" stroke="#ea580c"/><rect x="508" y="72" width="18" height="14" fill="#fed7aa" stroke="#ea580c"/><rect x="534" y="72" width="14" height="14" fill="#fed7aa" stroke="#ea580c"/>
+<rect x="270" y="88" width="100" height="16" rx="3" fill="#b45309"/>
+</svg></div>
+<nav>
+  <button id="tabObras" class="on" onclick="showTab('obras')">Obras</button>
+  <button id="tabPresupuestos" onclick="showTab('presupuestos')">Presupuestos</button>
+  <button id="tabMateriales" onclick="showTab('materiales')">Materiales</button>
+  <button id="tabClientes" onclick="showTab('clientes')">Clientes</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- OBRAS -->
+  <section id="view-obras">
+    <div class="summary">
+      <div class="sum"><b id="sumObras">0</b><span>obras</span></div>
+      <div class="sum"><b id="sumAvance">0%</b><span>avance prom.</span></div>
+      <div class="sum"><b id="sumAprobados">0</b><span>presup. aprobados</span></div>
+    </div>
+    <div class="card">
+      <h2>Obras en curso</h2>
+      <div id="listaObras"></div>
+    </div>
+    <div class="card card-detalle">
+      <h2>Detalle de obra y avance por etapa</h2>
+      <label for="obraSelect">Obra</label>
+      <select id="obraSelect"></select>
+      <div id="detalleObra" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>Crear obra</h2>
+      <form id="formObra">
+        <label for="obraCliente">Cliente</label>
+        <select id="obraCliente"></select>
+        <label for="obraNombre">Nombre de la obra</label>
+        <input id="obraNombre" required placeholder="Ej. Casa habitación — Fracc. Las Lomas">
+        <label for="obraDireccion">Dirección</label>
+        <input id="obraDireccion" placeholder="Ej. Calle Roble 120, Zapopan, Jal.">
+        <button class="btn" type="submit">Crear obra</button>
+        <p class="hint">La obra se crea con las 4 etapas en 0%: cimentación, estructura, acabados y entrega.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- PRESUPUESTOS -->
+  <section id="view-presupuestos" class="hidden">
+    <div class="card">
+      <h2>Presupuestos de obra</h2>
+      <div id="listaPresupuestos"></div>
+    </div>
+    <div class="card">
+      <h2>Nuevo presupuesto</h2>
+      <form id="formPresupuesto">
+        <label for="presCliente">Cliente</label>
+        <select id="presCliente"></select>
+        <label for="presConcepto">Concepto</label>
+        <input id="presConcepto" required placeholder="Ej. Casa habitación 120 m²">
+        <div class="row">
+          <div><label for="presMonto">Monto (MXN)</label><input id="presMonto" type="number" min="0" step="0.01" required placeholder="Ej. 850000"></div>
+          <div><label for="presFecha">Fecha</label><input id="presFecha" type="date" required></div>
+        </div>
+        <label for="presEstado">Estado</label>
+        <select id="presEstado"><option>Pendiente</option><option>Aprobado</option><option>Rechazado</option></select>
+        <button class="btn" type="submit">Guardar presupuesto</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MATERIALES -->
+  <section id="view-materiales" class="hidden">
+    <div class="card">
+      <h2>Materiales</h2>
+      <div id="listaMateriales"></div>
+    </div>
+    <div class="card">
+      <h2>Agregar material</h2>
+      <form id="formMaterial">
+        <label for="matNombre">Material</label>
+        <input id="matNombre" required placeholder="Ej. Cemento gris 50 kg">
+        <div class="row">
+          <div><label for="matCantidad">Cantidad</label><input id="matCantidad" type="number" min="0" step="0.01" required placeholder="Ej. 200"></div>
+          <div><label for="matUnidad">Unidad</label><input id="matUnidad" placeholder="Ej. sacos"></div>
+        </div>
+        <div class="row">
+          <div><label for="matCosto">Costo unitario (MXN)</label><input id="matCosto" type="number" min="0" step="0.01" required placeholder="Ej. 185"></div>
+          <div><label for="matProveedor">Proveedor</label><input id="matProveedor" placeholder="Ej. Cemex"></div>
+        </div>
+        <button class="btn" type="submit">Guardar material</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="view-clientes" class="hidden">
+    <div class="card">
+      <h2>Clientes</h2>
+      <div id="listaClientes"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <label for="cliNombre">Nombre del cliente</label>
+        <input id="cliNombre" required placeholder="Ej. Carlos Mendoza">
+        <div class="row">
+          <div><label for="cliTelefono">Teléfono (WhatsApp)</label><input id="cliTelefono" inputmode="tel" required placeholder="Ej. 3311223344"></div>
+          <div><label for="cliEmail">Correo</label><input id="cliEmail" type="email" placeholder="Ej. carlos@correo.com"></div>
+        </div>
+        <label for="cliProyecto">Proyecto</label>
+        <input id="cliProyecto" placeholder="Ej. Casa habitación en Las Lomas">
+        <button class="btn" type="submit">Guardar cliente</button>
+        <p class="hint">El teléfono se usa solo para presupuestos y avisos de avance de su obra. Acepta 10 dígitos, +52 + 10 dígitos o 521 + 10 dígitos (ej. 3311223344).</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- AJUSTES / PRIVACIDAD -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Nombre del negocio</h2>
+      <label for="bizNameInput">Nombre que aparece en el encabezado y en los mensajes</label>
+      <input id="bizNameInput" placeholder="Constructora González">
+      <button class="btn" id="btnGuardarNombre" type="button">Guardar nombre</button>
+      <p class="msg" id="ajustesMsg"></p>
+    </div>
+    <div class="card" id="privacidad">
+      <h2>Privacidad</h2>
+      <div class="priv">
+        <p><b>Qué datos se guardan:</b> solo los presupuestos de obra,
+        obras con su avance por etapa (con sus notas, fotos reales y
+        direcciones de obra), materiales y clientes que tú
+        registras en esta app, y el nombre de tu negocio.</p>
+        <p><b>Dónde se guardan:</b> únicamente en este equipo, en el
+        almacenamiento local del navegador. No hay servidor, no hay cuentas
+        y ningún dato sale de tu equipo salvo los mensajes de WhatsApp que
+        tú decides enviar. Las fotos de avance se guardan también solo en
+        este equipo. Si descargas el reporte con fotos, ese archivo sale
+        de la app solo cuando tú lo compartes con el cliente.</p>
+        <p><b>Datos de demostración:</b> la primera vez la app trae obras,
+        clientes y presupuestos de ejemplo (ficticios) para que veas cómo
+        funciona. Si borras tus datos, al volver a abrir la app se
+        resiembran solo esos datos de ejemplo; tus datos reales se borran
+        por completo y no se recuperan.</p>
+        <p><b>Contacto:</b> Miguel Ángel González,
+        miguelg75@hotmail.com. Vendedor del agente y de la app, con 30 años de
+        experiencia como analista programador.</p>
+      </div>
+      <button class="btn danger" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint">Borra TODOS los datos de esta app de este equipo: clientes, obras, presupuestos, materiales y nombre del negocio. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY = 'app_constructora_v1';
+var ETAPAS = ['Cimentación', 'Estructura', 'Acabados', 'Entrega'];
+
+function seed(){
+  // Foto de ejemplo (imagen real en data URL): las fotos de la semilla son
+  // de demostración. Solo las fotos con imagen cuentan en el reporte.
+  var FOTO_EJEMPLO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#fef3c7"/><text x="36" y="42" font-size="26" text-anchor="middle">🏗️</text></svg>');
+  function etapa(nombre, pct, fecha, notas, fotos){
+    return {nombre: nombre, pct: pct, fecha: fecha, notas: notas, fotos: fotos || []};
+  }
+  return {
+    bizName: 'Constructora González',
+    clientes: [
+      {id:'cl1', nombre:'Carlos Mendoza', telefono:'3311223344', email:'carlos@correo.com', proyecto:'Casa habitación en Las Lomas'},
+      {id:'cl2', nombre:'Ana Torres', telefono:'3322334455', email:'ana@correo.com', proyecto:'Ampliación de oficinas en el Centro'},
+      {id:'cl3', nombre:'Luis Hernández', telefono:'3333445566', email:'luis@correo.com', proyecto:'Remodelación de cocina'}
+    ],
+    obras: [
+      {id:'o1', codigo:'OBR-0001', clienteId:'cl1', nombre:'Casa habitación — Fracc. Las Lomas', direccion:'Calle Roble 120, Zapopan, Jal.',
+       etapas:[
+         etapa('Cimentación', 100, '2026-09-15', 'Zapatas y cadenas coladas sin contratiempos.', [{nombre:'Cimentación terminada', descripcion:'Zapatas coladas y cadenas armadas.', img: FOTO_EJEMPLO}, {nombre:'Colado de zapatas', descripcion:'Concreto f\'c 250, 12 m³.', img: FOTO_EJEMPLO}]),
+         etapa('Estructura', 80, '2026-11-20', 'Muros de planta baja terminados; losa en proceso.', [{nombre:'Muros planta baja', descripcion:'Block y castillos terminados.', img: FOTO_EJEMPLO}]),
+         etapa('Acabados', 40, '2026-12-04', 'Aplanados iniciados en recámaras.', []),
+         etapa('Entrega', 0, '', '', [])
+       ]},
+      {id:'o2', codigo:'OBR-0002', clienteId:'cl2', nombre:'Ampliación de oficinas — Centro', direccion:'Av. Juárez 480, Guadalajara, Jal.',
+       etapas:[
+         etapa('Cimentación', 100, '2026-08-10', 'Cimentación terminada y aprobada.', [{nombre:'Cimentación', descripcion:'Losas y zapatas terminadas.', img: FOTO_EJEMPLO}]),
+         etapa('Estructura', 100, '2026-10-05', 'Estructura de acero montada.', []),
+         etapa('Acabados', 60, '2026-12-02', 'Pintura y cancelería en proceso.', [{nombre:'Pintura interior', descripcion:'Primera mano en oficinas.', img: FOTO_EJEMPLO}]),
+         etapa('Entrega', 0, '', '', [])
+       ]}
+    ],
+    presupuestos: [
+      {id:'p1', clienteId:'cl1', concepto:'Casa habitación 120 m²', monto:850000, estado:'Aprobado', fecha:'2026-08-20'},
+      {id:'p2', clienteId:'cl2', concepto:'Ampliación de oficinas 80 m²', monto:420000, estado:'Pendiente', fecha:'2026-11-25'},
+      {id:'p3', clienteId:'cl3', concepto:'Remodelación de cocina', monto:95000, estado:'Pendiente', fecha:'2026-12-01'}
+    ],
+    materiales: [
+      {id:'mt1', nombre:'Cemento gris 50 kg', cantidad:200, unidad:'sacos', costo:185, proveedor:'Cemex'},
+      {id:'mt2', nombre:'Varilla 3/8"', cantidad:120, unidad:'piezas', costo:95, proveedor:'Aceros Zapopan'},
+      {id:'mt3', nombre:'Block hueco 15x20x40', cantidad:3000, unidad:'piezas', costo:8.5, proveedor:'Blockera San Juan'}
+    ]
+  };
+}
+
+/* Valida la FORMA del estado guardado: si falta un arreglo completo o el
+   bizName (p. ej. {"bizName":"x"}), se cae a la semilla. Los elementos
+   anidados corruptos NO tumban todo el estado: los repara
+   sanitizarEstado() (ver abajo). */
+function validarEstado(s){
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return false;
+  if (typeof s.bizName !== 'string') return false;
+  if (!Array.isArray(s.clientes) || !Array.isArray(s.obras) || !Array.isArray(s.presupuestos) || !Array.isArray(s.materiales)) return false;
+  return true;
+}
+function etapaPorDefecto(nombre){
+  return {nombre: nombre, pct: 0, fecha: '', notas: '', fotos: []};
+}
+/* Sanea cada array y cada elemento anidado al cargar: los nulos o
+   inválidos se descartan o se resiembra ese tramo con valores por
+   defecto, sin error de JS y sin perder el resto de los datos.
+   Devuelve true si cambió algo (para persistir la reparación). */
+function sanitizarEstado(s){
+  var cambiado = false;
+  if (typeof s.bizName !== 'string'){ s.bizName = 'Constructora González'; cambiado = true; }
+  if (!Array.isArray(s.clientes)) s.clientes = [];
+  if (!Array.isArray(s.obras)) s.obras = [];
+  if (!Array.isArray(s.presupuestos)) s.presupuestos = [];
+  if (!Array.isArray(s.materiales)) s.materiales = [];
+  var clientesOk = s.clientes.filter(function(c){ return c && typeof c === 'object' && typeof c.id === 'string' && typeof c.nombre === 'string' && typeof c.telefono === 'string'; });
+  if (clientesOk.length !== s.clientes.length) cambiado = true;
+  s.clientes = clientesOk;
+  s.clientes.forEach(function(c){
+    if (typeof c.email !== 'string'){ c.email = ''; cambiado = true; }
+    if (typeof c.proyecto !== 'string'){ c.proyecto = ''; cambiado = true; }
+  });
+  var presOk = s.presupuestos.filter(function(p){ return p && typeof p === 'object' && typeof p.id === 'string' && typeof p.concepto === 'string'; });
+  if (presOk.length !== s.presupuestos.length) cambiado = true;
+  s.presupuestos = presOk;
+  s.presupuestos.forEach(function(p){
+    if (typeof p.clienteId !== 'string'){ p.clienteId = ''; cambiado = true; }
+    if (typeof p.estado !== 'string'){ p.estado = 'Pendiente'; cambiado = true; }
+    if (typeof p.fecha !== 'string'){ p.fecha = ''; cambiado = true; }
+    if (isNaN(Number(p.monto))){ p.monto = 0; cambiado = true; }
+  });
+  var matOk = s.materiales.filter(function(m){ return m && typeof m === 'object' && typeof m.id === 'string' && typeof m.nombre === 'string'; });
+  if (matOk.length !== s.materiales.length) cambiado = true;
+  s.materiales = matOk;
+  s.materiales.forEach(function(m){
+    if (isNaN(Number(m.cantidad))){ m.cantidad = 0; cambiado = true; }
+    if (typeof m.unidad !== 'string'){ m.unidad = 'piezas'; cambiado = true; }
+    if (isNaN(Number(m.costo))){ m.costo = 0; cambiado = true; }
+    if (typeof m.proveedor !== 'string'){ m.proveedor = '—'; cambiado = true; }
+  });
+  var maxCodigo = 0;
+  s.obras.forEach(function(o){
+    if (o && typeof o === 'object' && typeof o.codigo === 'string'){
+      var mm = /^OBR-(\d+)$/.exec(o.codigo);
+      if (mm) maxCodigo = Math.max(maxCodigo, parseInt(mm[1], 10));
+    }
+  });
+  var obrasOk = [];
+  s.obras.forEach(function(o){
+    if (!o || typeof o !== 'object' || typeof o.id !== 'string' || typeof o.nombre !== 'string'){ cambiado = true; return; }
+    if (typeof o.clienteId !== 'string'){ o.clienteId = ''; cambiado = true; }
+    if (typeof o.direccion !== 'string'){ o.direccion = '—'; cambiado = true; }
+    if (typeof o.codigo !== 'string' || !/^OBR-\d+$/.test(o.codigo)){
+      maxCodigo++;
+      o.codigo = 'OBR-' + String(maxCodigo).padStart(4, '0');
+      cambiado = true;
+    }
+    if (!Array.isArray(o.etapas)){ o.etapas = ETAPAS.map(etapaPorDefecto); cambiado = true; }
+    var etapasOk = [];
+    for (var i = 0; i < 4; i++){
+      var e = o.etapas[i];
+      if (!e || typeof e !== 'object' || typeof e.nombre !== 'string'){
+        etapasOk.push(etapaPorDefecto(ETAPAS[i])); cambiado = true;
+      } else {
+        e.pct = clampPct(e.pct);
+        if (typeof e.fecha !== 'string'){ e.fecha = ''; cambiado = true; }
+        if (typeof e.notas !== 'string'){ e.notas = ''; cambiado = true; }
+        if (!Array.isArray(e.fotos)){ e.fotos = []; cambiado = true; }
+        var fotosOk = e.fotos.filter(function(f){ return f && typeof f === 'object' && typeof f.nombre === 'string'; });
+        if (fotosOk.length !== e.fotos.length) cambiado = true;
+        fotosOk.forEach(function(f){
+          if (typeof f.descripcion !== 'string'){ f.descripcion = ''; cambiado = true; }
+          if (typeof f.img !== 'string'){ f.img = ''; cambiado = true; }
+        });
+        e.fotos = fotosOk;
+        etapasOk.push(e);
+      }
+    }
+    o.etapas = etapasOk;
+    obrasOk.push(o);
+  });
+  if (obrasOk.length !== s.obras.length) cambiado = true;
+  s.obras = obrasOk;
+  return cambiado;
+}
+function loadState(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    return validarEstado(s) ? s : null;
+  } catch (err) { return null; }
+}
+/* Relee el storage antes de guardar: si otra pestaña guardó mientras tanto,
+   sus cambios no se pierden. Si la clave ya no existe (datos borrados en
+   otra pestaña), se parte de un estado vacío. (Patrón de Lavandería.) */
+function reloadFromStorage(){
+  var s = loadState();
+  if (s){
+    sanitizarEstado(s);
+    state = s;
+  } else if (window.localStorage.getItem(KEY) === null){
+    state = {bizName:'', clientes:[], obras:[], presupuestos:[], materiales:[]};
+  }
+  window.state = state;
+}
+
+var state;
+try {
+  var raw = window.localStorage.getItem(KEY);
+  var parsed = raw ? JSON.parse(raw) : null;
+  if (parsed && validarEstado(parsed)) {
+    state = parsed;
+    if (sanitizarEstado(state)) save(true);
+  } else {
+    state = seed();
+    save(true);
+  }
+} catch (err) { state = seed(); }
+window.state = state;
+var obraSelId = null;
+
+/* Guardar → verificar con lectura → informar el fallo. Nunca confirma un
+   alta o un cobro que no quedó guardado: devuelve false y revierte quien
+   llama. El error no se silencia en el try/catch. */
+function save(quiet){
+  var ok = false;
+  try {
+    var txt = JSON.stringify(state);
+    window.localStorage.setItem(KEY, txt);
+    ok = (window.localStorage.getItem(KEY) === txt);
+  } catch (err) { ok = false; }
+  if (ok) { window.state = state; return true; }
+  if (!quiet) window.alert('No se pudo guardar en este equipo (almacenamiento no disponible o lleno). El cambio NO quedó guardado: inténtalo de nuevo.');
+  return false;
+}
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function fmtFecha(iso){
+  if (!iso) return '—';
+  var p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function fmtMonto(n){
+  return '$' + Number(n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' MXN';
+}
+function clientePorId(id){
+  for (var i=0;i<state.clientes.length;i++){ if (state.clientes[i].id===id) return state.clientes[i]; }
+  return null;
+}
+function obraPorId(id){
+  for (var i=0;i<state.obras.length;i++){ if (state.obras[i].id===id) return state.obras[i]; }
+  return null;
+}
+/* % total real: promedio exacto sin redondear a 100 si falta algo.
+   100/100/100/99 = 99.8 %, nunca 100 %. */
+function avanceTotal(obra){
+  if (!obra || !obra.etapas || !obra.etapas.length) return 0;
+  var s = 0;
+  obra.etapas.forEach(function(e){ s += Number(e.pct) || 0; });
+  return s / obra.etapas.length;
+}
+function fmtPct(n){
+  var r = Math.round(Number(n || 0) * 10) / 10;
+  return String(r);
+}
+/* Terminada solo si TODAS las etapas están al 100 %. */
+function estadoObra(obra){
+  if (!obra || !obra.etapas || !obra.etapas.length) return {txt:'Por iniciar', cls:'b-pend'};
+  var todas = obra.etapas.every(function(e){ return Number(e.pct) === 100; });
+  if (todas) return {txt:'Terminada', cls:'b-ok'};
+  var alguna = obra.etapas.some(function(e){ return Number(e.pct) > 0; });
+  if (alguna) return {txt:'En curso', cls:'b-warn'};
+  return {txt:'Por iniciar', cls:'b-pend'};
+}
+/* La Entrega solo se puede marcar al 100 % si las demás etapas están al 100 %. */
+function entregaPermitida(obra){
+  return obra.etapas.every(function(e){ return e.nombre === 'Entrega' || Number(e.pct) === 100; });
+}
+/* Teléfono mexicano válido: 10 dígitos. Acepta "3311223344",
+   "+52 33 1122 3344" (52 + 10 dígitos) y "521 33..." (móvil, 521 + 10).
+   Rechaza "044..." (clave de larga distancia, no es parte del número),
+   números cortos o con letras: devuelve null y el llamador NO arma wa.me.
+   (normalizarTelefono() de Salón, copiada tal cual.) */
+function normalizarTelefono(t){
+  var d = String(t||'').replace(/\D/g,'');
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  else if (d.length !== 10) return null;
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+}
+function waUrl(telefono, mensaje){
+  var n = normalizarTelefono(telefono);
+  if (!n) return null;
+  return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(mensaje);
+}
+/* Abre WhatsApp solo con teléfono válido: un teléfono viejo inválido no
+   abre wa.me y avisa. Devuelve false si no se pudo abrir. */
+function abrirWhatsApp(telefono, mensaje){
+  var url = waUrl(telefono, mensaje);
+  if (!url){
+    window.alert('El teléfono de este cliente no es válido (debe ser un número mexicano de 10 dígitos). Actualiza el teléfono del cliente para avisarle por WhatsApp.');
+    return false;
+  }
+  window.open(url, '_blank');
+  return true;
+}
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+/* Bytes mágicos de imagen: PNG 89 50 4E 47, JPEG FF D8 FF, GIF 47 49 46 38,
+   WebP RIFF....WEBP. Devuelve el MIME real que decodifican los bytes, o
+   null si el contenido no es una imagen real. */
+function tipoImagenPorBytes(buf){
+  if (!buf) return null;
+  var b = new Uint8Array(buf);
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'image/png';
+  if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'image/jpeg';
+  if (b.length >= 4 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return 'image/gif';
+  if (b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
+  return null;
+}
+function arrayBufferADataURL(buf, mime){
+  var bytes = new Uint8Array(buf);
+  var bin = '';
+  var CHUNK = 0x8000;
+  for (var i = 0; i < bytes.length; i += CHUNK){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return 'data:' + mime + ';base64,' + window.btoa(bin);
+}
+/* ¿La data URL es una imagen real que decodifica? Revisa los bytes
+   mágicos del contenido, no solo el MIME declarado. La foto SVG de
+   ejemplo de la semilla se acepta como imagen de demostración. */
+function dataUrlEsImagenReal(dataUrl){
+  if (typeof dataUrl !== 'string') return false;
+  var m = /^data:(image\/[a-z+]+);base64,(.*)$/.exec(dataUrl);
+  if (m){
+    try {
+      var head = window.atob(m[2].slice(0, 24));
+      var bytes = [];
+      for (var i = 0; i < head.length; i++) bytes.push(head.charCodeAt(i));
+      return tipoImagenPorBytes(new Uint8Array(bytes).buffer) !== null;
+    } catch (err) { return false; }
+  }
+  var m2 = /^data:(image\/svg\+xml);utf8,(.*)$/.exec(dataUrl);
+  if (m2){
+    try { return decodeURIComponent(m2[2]).indexOf('<svg') !== -1; } catch (err) { return false; }
+  }
+  return false;
+}
+/* Solo cuentan las fotos con imagen real que decodifica (bytes mágicos).
+   Un registro sin imagen, o con un archivo que no es imagen real, no
+   cuenta en el reporte. */
+function fotosReales(etapa){
+  return (etapa.fotos || []).filter(function(f){ return f && f.img && dataUrlEsImagenReal(f.img); });
+}
+/* Reporte con fotos descargable: un HTML autocontenido con el reporte de
+   avance y las fotos reales incrustadas (data URL). Es la vía real para
+   que las fotos lleguen al cliente: WhatsApp no permite enviar las fotos
+   desde la app, así que el negocio descarga este archivo y lo comparte
+   por WhatsApp con el cliente, que lo abre en su celular. */
+function reporteFotosHTML(obra){
+  var total = avanceTotal(obra);
+  var c = clientePorId(obra.clienteId);
+  var h = [];
+  h.push('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte de avance — ' + escHtml(obra.nombre) + '</title>');
+  h.push('<style>body{font-family:system-ui,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#1c1917}h1{color:#7c2d12}h2{color:#7c2d12}img{max-width:100%;border-radius:8px;margin:8px 0}figure{margin:16px 0}figcaption{font-size:14px;color:#57534e}</style></head><body>');
+  h.push('<h1>Reporte de avance</h1>');
+  h.push('<p><b>' + escHtml(obra.nombre) + '</b>' + (obra.codigo ? ' · ' + escHtml(obra.codigo) : '') + ' · ' + escHtml(state.bizName) + '</p>');
+  h.push('<p>Cliente: ' + escHtml(c ? c.nombre : '—') + '</p>');
+  h.push('<p><b>Avance total: ' + fmtPct(total) + '%</b></p>');
+  obra.etapas.forEach(function(e){
+    var reales = fotosReales(e);
+    h.push('<h2>' + escHtml(e.nombre) + ': ' + fmtPct(e.pct) + '%</h2>');
+    if (e.fecha) h.push('<p>Fecha de avance: ' + escHtml(fmtFecha(e.fecha)) + '</p>');
+    if (e.notas) h.push('<p>' + escHtml(e.notas) + '</p>');
+    reales.forEach(function(f){
+      /* f.img se escapa como atributo: con localStorage manipulado a mano
+         un f.img con comillas podía romper el atributo src e inyectar
+         código en el reporte descargado. escHtml escapa & < > ", así que
+         el valor queda dentro del atributo aunque contenga comillas. */
+      h.push('<figure><img src="' + escHtml(f.img) + '" alt="' + escHtml(f.nombre) + '"><figcaption>' + escHtml(f.nombre) + ' — ' + escHtml(f.descripcion) + '</figcaption></figure>');
+    });
+    if (!reales.length) h.push('<p>Sin fotos en esta etapa.</p>');
+  });
+  h.push('<p>— ' + escHtml(state.bizName) + '</p></body></html>');
+  return h.join('\n');
+}
+function descargarReporteFotos(obra){
+  var html = reporteFotosHTML(obra);
+  var nombre = 'reporte-avance-' + String(obra.nombre || 'obra').replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) + '.html';
+  try {
+    var url = null;
+    try {
+      var blob = new window.Blob([html], {type: 'text/html;charset=utf-8'});
+      if (window.URL && window.URL.createObjectURL) url = window.URL.createObjectURL(blob);
+    } catch (err) { url = null; }
+    var a = document.createElement('a');
+    a.href = url || ('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (url && window.URL.revokeObjectURL){
+      setTimeout(function(){ try { window.URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    }
+    return true;
+  } catch (err) {
+    window.alert('No se pudo generar el reporte con fotos en este navegador.');
+    return false;
+  }
+}
+/* El siguiente código se calcula siempre desde el MÁXIMO código existente
+   en el storage (releído antes), nunca desde un contador en memoria: así
+   dos pestañas no duplican códigos ni pierden obras. (Patrón Lavandería.) */
+function siguienteCodigoObra(){
+  reloadFromStorage();
+  var max = 0;
+  state.obras.forEach(function(o){
+    var m = /^OBR-(\d+)$/.exec(o.codigo || '');
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return 'OBR-' + String(max + 1).padStart(4, '0');
+}
+function presupuestoPorId(id){
+  for (var i=0;i<state.presupuestos.length;i++){ if (state.presupuestos[i].id===id) return state.presupuestos[i]; }
+  return null;
+}
+/* La Entrega refleja el estado real: si una etapa anterior baja de 100 %
+   mientras la Entrega está al 100 %, la Entrega baja al mínimo de las
+   etapas anteriores (no queda fija en 100 %). */
+function ajustarEntrega(obra){
+  if (!obra || !obra.etapas || obra.etapas.length !== 4) return false;
+  var entrega = obra.etapas[3];
+  if (Number(entrega.pct) !== 100) return false;
+  var min = 100;
+  for (var i = 0; i < 3; i++){ min = Math.min(min, Number(obra.etapas[i].pct) || 0); }
+  if (min >= 100) return false;
+  entrega.pct = min;
+  return true;
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function badge(txt, cls){
+  return el('span', 'badge ' + cls, txt);
+}
+function btnSm(txt, cls, fn){
+  var b = el('button', 'btn sm ' + (cls||''), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function clearBox(node){ while (node.firstChild) node.removeChild(node.firstChild); }
+function clampPct(v){
+  var n = parseInt(v, 10);
+  if (isNaN(n)) return 0;
+  if (n < 0) return 0;
+  if (n > 100) return 100;
+  return n;
+}
+function reporteAvance(obra){
+  var total = avanceTotal(obra);
+  var lineas = [];
+  lineas.push('Reporte de avance — ' + obra.nombre);
+  lineas.push('Avance total: ' + fmtPct(total) + '%');
+  obra.etapas.forEach(function(e){
+    var nFotos = fotosReales(e).length;
+    lineas.push('- ' + e.nombre + ': ' + fmtPct(e.pct) + '% (' + fmtFecha(e.fecha) + ')' + (nFotos ? ' · ' + nFotos + (nFotos === 1 ? ' foto' : ' fotos') : ''));
+  });
+  lineas.push('Fotos: descarga el reporte con fotos en la app (botón "Descargar reporte con fotos") y compártelo por WhatsApp con el cliente.');
+  lineas.push('— ' + state.bizName);
+  return lineas.join('\n');
+}
+/* Comprime una foto (data URL) a máx. 1024 px JPEG 0.82. El callback
+   recibe la data URL comprimida, o null si la foto NO decodifica: una
+   imagen con cabecera mágica válida y cuerpo basura dispara onerror (o
+   carga con 0 dimensiones) y se RECHAZA en vez de recurrir a la
+   original, para que nunca se guarde ni se cuente como foto real.
+   Solo se devuelve la original tal cual cuando el entorno no tiene
+   decodificación de imágenes (sin canvas o sin Image, como jsdom en las
+   pruebas): ahí no hay forma de comprobar la decodificación y el
+   tiempo de espera expira sin evento alguno. Solo se le pasan data URLs
+   ya validadas por bytes mágicos. */
+function comprimirFoto(dataUrl, cb){
+  try {
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext ? cv.getContext('2d') : null;
+    if (!ctx || !window.Image) { cb(dataUrl); return; }
+    var img = new window.Image();
+    var listo = false;
+    var fallback = setTimeout(function(){ if (!listo) { listo = true; cb(dataUrl); } }, 800);
+    img.onload = function(){
+      if (listo) return; listo = true; clearTimeout(fallback);
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { cb(null); return; }
+        var k = Math.min(1, 1024 / Math.max(w, h));
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        var out = cv.toDataURL('image/jpeg', 0.82);
+        cb(out || null);
+      } catch (err) { cb(null); }
+    };
+    img.onerror = function(){ if (!listo) { listo = true; clearTimeout(fallback); cb(null); } };
+    img.src = dataUrl;
+  } catch (err) { cb(null); }
+}
+
+/* ---- Render ---- */
+function renderResumen(){
+  document.getElementById('sumObras').textContent = String(state.obras.length);
+  var prom = 0;
+  if (state.obras.length){
+    var s = 0;
+    state.obras.forEach(function(o){ s += avanceTotal(o); });
+    prom = s / state.obras.length;
+  }
+  document.getElementById('sumAvance').textContent = fmtPct(prom) + '%';
+  var ap = 0;
+  state.presupuestos.forEach(function(p){ if (p.estado === 'Aprobado') ap++; });
+  document.getElementById('sumAprobados').textContent = String(ap);
+}
+function fillClientes(sel){
+  clearBox(sel);
+  state.clientes.forEach(function(c){
+    var o = el('option', null, c.nombre + ' — ' + c.proyecto);
+    o.value = c.id;
+    sel.appendChild(o);
+  });
+}
+function renderObras(){
+  var box = document.getElementById('listaObras');
+  clearBox(box);
+  if (!state.obras.length){ box.appendChild(el('p','empty','Aún no hay obras registradas. Crea la primera con el formulario de abajo.')); return; }
+  state.obras.forEach(function(o){
+    var c = clientePorId(o.clienteId);
+    var total = avanceTotal(o);
+    var st = estadoObra(o);
+    var card = el('div','obra');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', o.nombre));
+    top.appendChild(badge(st.txt, st.cls));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Cliente: ' + (c ? c.nombre : '—') + ' · ' + (o.codigo || '') + ' · ' + o.direccion));
+    var pctRow = el('div','top');
+    pctRow.appendChild(el('span','pct-big', fmtPct(total) + '%'));
+    pctRow.appendChild(el('span','meta', 'avance total'));
+    card.appendChild(pctRow);
+    var bar = el('div','bar bar-total');
+    var fill = el('i');
+    fill.style.width = total + '%';
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    o.etapas.forEach(function(e){
+      card.appendChild(el('div','meta', e.nombre + ': ' + e.pct + '% · ' + fmtFecha(e.fecha)));
+    });
+    card.appendChild(btnSm('Ver detalle', 'amber', function(){
+      obraSelId = o.id;
+      document.getElementById('obraSelect').value = o.id;
+      renderDetalleObra();
+      document.getElementById('detalleObra').scrollIntoView();
+    }));
+    card.appendChild(btnSm('Avisar avance por WhatsApp', 'wa', function(){
+      reloadFromStorage();
+      var oA = obraPorId(o.id);
+      var cA = oA ? clientePorId(oA.clienteId) : null;
+      if (!cA){ window.alert('Esta obra no tiene cliente con teléfono.'); return; }
+      abrirWhatsApp(cA.telefono, reporteAvance(oA));
+    }));
+    box.appendChild(card);
+  });
+}
+function renderDetalleObra(){
+  var sel = document.getElementById('obraSelect');
+  var box = document.getElementById('detalleObra');
+  clearBox(box);
+  var o = obraPorId(obraSelId || sel.value) || state.obras[0];
+  if (!o){
+    box.appendChild(el('p','empty','Crea una obra para ver su avance por etapa.'));
+    return;
+  }
+  obraSelId = o.id;
+  sel.value = o.id;
+  var total = avanceTotal(o);
+  var rep = el('div','reporte');
+  rep.appendChild(el('h3', null, 'Reporte de avance'));
+  rep.appendChild(el('p','sub', o.nombre + ' · ' + (o.codigo || '') + ' · ' + state.bizName));
+  rep.appendChild(el('p','sub', 'Avance total de la obra'));
+  var pctBig = el('div','pct-big', fmtPct(total) + '%');
+  pctBig.style.textAlign = 'center';
+  rep.appendChild(pctBig);
+  var bar = el('div','bar bar-total');
+  var fill = el('i');
+  fill.style.width = total + '%';
+  bar.appendChild(fill);
+  rep.appendChild(bar);
+  o.etapas.forEach(function(e){
+    var nFotos = fotosReales(e).length;
+    var ln = el('div','linea', e.nombre + ': ' + fmtPct(e.pct) + '% · ' + fmtFecha(e.fecha) + (nFotos ? ' · ' + nFotos + (nFotos === 1 ? ' foto' : ' fotos') : ''));
+    rep.appendChild(ln);
+  });
+  box.appendChild(rep);
+  var btnRep = el('button','btn wa','Enviar reporte de avance por WhatsApp');
+  btnRep.type = 'button';
+  btnRep.addEventListener('click', function(){
+    reloadFromStorage();
+    var oA = obraPorId(o.id);
+    var cA = oA ? clientePorId(oA.clienteId) : null;
+    if (!cA){ window.alert('Esta obra no tiene cliente con teléfono.'); return; }
+    abrirWhatsApp(cA.telefono, reporteAvance(oA));
+  });
+  box.appendChild(btnRep);
+  var btnPrint = el('button','btn amber','Imprimir reporte');
+  btnPrint.type = 'button';
+  /* Imprime SOLO el reporte de la obra seleccionada: el resto de la
+     página queda oculto durante la impresión (ver @media print). */
+  btnPrint.addEventListener('click', function(){
+    document.body.classList.add('solo-reporte');
+    window.print();
+  });
+  box.appendChild(btnPrint);
+  var btnFotos = el('button','btn sec','Descargar reporte con fotos');
+  btnFotos.type = 'button';
+  /* Vía real para que las fotos lleguen al cliente: un HTML descargable
+     con el reporte y las fotos reales incrustadas, que el cliente abre y
+     comparte por WhatsApp. WhatsApp no permite enviar las fotos desde la
+     app, así que el reporte no promete enviarlas directamente. */
+  btnFotos.addEventListener('click', function(){
+    if (descargarReporteFotos(o)){
+      window.alert('Reporte con fotos descargado. Compártelo con el cliente por WhatsApp: abre el archivo descargado en tu celular y usa Compartir.');
+    }
+  });
+  box.appendChild(btnFotos);
+  box.appendChild(el('div','hint','Las fotos no se envían por WhatsApp desde la app: descarga el reporte con fotos y compártelo con el cliente.'));
+
+  o.etapas.forEach(function(e, ei){
+    var card = el('div','etapa');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', e.nombre));
+    top.appendChild(badge(e.pct + '%', e.pct >= 100 ? 'b-ok' : (e.pct > 0 ? 'b-warn' : 'b-pend')));
+    card.appendChild(top);
+    var bar2 = el('div','bar');
+    var fill2 = el('i');
+    fill2.style.width = e.pct + '%';
+    bar2.appendChild(fill2);
+    card.appendChild(bar2);
+    card.appendChild(el('div','meta', 'Fecha de avance: ' + fmtFecha(e.fecha)));
+    if (e.notas) card.appendChild(el('div','meta', 'Notas: ' + e.notas));
+    var reales = fotosReales(e);
+    if (e.fotos.length){
+      var fotosBox = el('div');
+      e.fotos.forEach(function(f, fiIdx){
+        var fi = el('div','foto-item');
+        if (f.img){
+          var im = document.createElement('img');
+          im.src = f.img; im.alt = 'Foto de ' + e.nombre + ': ' + f.nombre; im.className = 'foto-mini';
+          fi.appendChild(im);
+        } else {
+          fi.appendChild(el('div','meta','Sin imagen subida (registro sin foto: no cuenta en el reporte).'));
+        }
+        fi.appendChild(el('div','nm', '📷 ' + f.nombre));
+        fi.appendChild(el('div','meta', f.descripcion));
+        fi.appendChild(btnSm('Quitar foto', 'danger', function(){
+          reloadFromStorage();
+          var oA = obraPorId(o.id);
+          if (!oA){ renderAll(); return; }
+          var eA = oA.etapas[ei];
+          if (fiIdx < 0 || fiIdx >= eA.fotos.length) return;
+          var quitada = eA.fotos.splice(fiIdx, 1)[0];
+          if (!save()) { eA.fotos.splice(fiIdx, 0, quitada); renderAll(); return; }
+          renderAll();
+        }));
+        fotosBox.appendChild(fi);
+      });
+      card.appendChild(fotosBox);
+      if (!reales.length) card.appendChild(el('div','meta','Esta etapa no tiene fotos reales todavía: sube una con el formulario de abajo.'));
+    } else {
+      card.appendChild(el('div','meta', 'Sin fotos registradas en esta etapa.'));
+    }
+    card.appendChild(el('label', null, '% de avance'));
+    var inPct = el('input');
+    inPct.type = 'number'; inPct.min = '0'; inPct.max = '100'; inPct.value = String(e.pct);
+    card.appendChild(inPct);
+    card.appendChild(el('label', null, 'Fecha de avance'));
+    var inFecha = el('input');
+    inFecha.type = 'date'; inFecha.value = e.fecha || '';
+    card.appendChild(inFecha);
+    card.appendChild(el('label', null, 'Notas de la etapa'));
+    var inNotas = document.createElement('textarea');
+    inNotas.rows = 2;
+    inNotas.value = e.notas || '';
+    inNotas.placeholder = 'Ej. Muros de planta baja terminados.';
+    card.appendChild(inNotas);
+    card.appendChild(btnSm('Guardar avance', '', function(){
+      reloadFromStorage();
+      var oA = obraPorId(o.id);
+      if (!oA){ renderAll(); return; }
+      var eA = oA.etapas[ei];
+      var nuevoPct = clampPct(inPct.value);
+      if (eA.nombre === 'Entrega' && nuevoPct >= 100 && !entregaPermitida(oA)){
+        window.alert('La Entrega solo se puede marcar al 100 % cuando Cimentación, Estructura y Acabados están al 100 %.');
+        return;
+      }
+      var antesPct = eA.pct, antesFecha = eA.fecha, antesNotas = eA.notas;
+      var entregaAntes = oA.etapas[3].pct;
+      eA.pct = nuevoPct;
+      eA.fecha = inFecha.value;
+      eA.notas = inNotas.value.trim();
+      var ajusteEntrega = ajustarEntrega(oA);
+      if (!save()) { eA.pct = antesPct; eA.fecha = antesFecha; eA.notas = antesNotas; oA.etapas[3].pct = entregaAntes; renderAll(); return; }
+      renderAll();
+      var msg = 'Avance guardado: ' + eA.nombre + ' al ' + fmtPct(eA.pct) + '%. Avance total de la obra: ' + fmtPct(avanceTotal(oA)) + '%.';
+      if (ajusteEntrega) msg += ' La Entrega bajó a ' + fmtPct(oA.etapas[3].pct) + '% porque una etapa anterior ya no está al 100%.';
+      window.alert(msg);
+    }));
+    card.appendChild(btnSm('+10%', 'sec', function(){
+      reloadFromStorage();
+      var oA = obraPorId(o.id);
+      if (!oA){ renderAll(); return; }
+      var eA = oA.etapas[ei];
+      var antes = eA.pct;
+      eA.pct = clampPct(Number(eA.pct) + 10);
+      if (eA.nombre === 'Entrega' && eA.pct >= 100 && !entregaPermitida(oA)){
+        eA.pct = antes;
+        window.alert('La Entrega solo se puede marcar al 100 % cuando Cimentación, Estructura y Acabados están al 100 %.');
+        return;
+      }
+      var entregaAntes = oA.etapas[3].pct;
+      ajustarEntrega(oA);
+      if (!save()) { eA.pct = antes; oA.etapas[3].pct = entregaAntes; renderAll(); return; }
+      renderAll();
+    }));
+    card.appendChild(btnSm('Completar (100%)', 'amber', function(){
+      reloadFromStorage();
+      var oA = obraPorId(o.id);
+      if (!oA){ renderAll(); return; }
+      var eA = oA.etapas[ei];
+      if (eA.nombre === 'Entrega' && !entregaPermitida(oA)){
+        window.alert('La Entrega solo se puede marcar al 100 % cuando Cimentación, Estructura y Acabados están al 100 %.');
+        return;
+      }
+      var antes = eA.pct;
+      eA.pct = 100;
+      if (!save()) { eA.pct = antes; renderAll(); return; }
+      renderAll();
+    }));
+    /* Foto REAL de la etapa: archivo de imagen con validación de bytes
+       mágicos (JPG/PNG/WebP/GIF, máx. 5 MB) y compresión. Un archivo que
+       no decodifica como imagen real nunca se guarda como foto. Solo las
+       fotos subidas así cuentan en el reporte. */
+    card.appendChild(el('label', null, 'Foto real de la etapa'));
+    var inFotoFile = el('input');
+    inFotoFile.type = 'file'; inFotoFile.accept = 'image/jpeg,image/png,image/webp';
+    card.appendChild(inFotoFile);
+    card.appendChild(el('div','hint','Foto real (JPG, PNG o WebP, máx. 5 MB). Se comprime y se guarda solo en este equipo. Solo las fotos subidas así cuentan en el reporte.'));
+    var fotoPendiente = {img:'', nombreArchivo:''};
+    var fotoPrev = el('div','foto-prev');
+    card.appendChild(fotoPrev);
+    inFotoFile.addEventListener('change', function(){
+      var file = inFotoFile.files && inFotoFile.files[0];
+      clearBox(fotoPrev);
+      fotoPendiente = {img:'', nombreArchivo:''};
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)){ window.alert('La foto debe ser JPG, PNG o WebP.'); inFotoFile.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024){ window.alert('La foto es demasiado grande (máx. 5 MB).'); inFotoFile.value = ''; return; }
+      if (!window.FileReader){ window.alert('Este navegador no permite subir fotos.'); return; }
+      var reader = new FileReader();
+      reader.onerror = function(){ window.alert('No se pudo leer la foto. Inténtalo de nuevo.'); };
+      reader.onload = function(){
+        /* Validación de bytes mágicos en la lectura: el MIME declarado no
+           basta; un "not a png" declarado image/png se rechaza aquí y
+           nunca llega a comprimirFoto ni se cuenta como foto real. */
+        var tipoReal = tipoImagenPorBytes(reader.result);
+        if (!tipoReal){
+          window.alert('El archivo no es una imagen válida (no es JPG, PNG, GIF ni WebP real). Elige una foto real.');
+          inFotoFile.value = '';
+          return;
+        }
+        var dataUrl = arrayBufferADataURL(reader.result, tipoReal);
+        comprimirFoto(dataUrl, function(imgFinal){
+          if (!imgFinal){ window.alert('No se pudo procesar la foto.'); return; }
+          fotoPendiente = {img: imgFinal, nombreArchivo: file.name};
+          var mini = document.createElement('img');
+          mini.src = imgFinal; mini.alt = 'Vista previa de la foto'; mini.className = 'foto-mini';
+          fotoPrev.appendChild(mini);
+          fotoPrev.appendChild(el('span','meta','Foto lista: ' + file.name + '. Pulsa "Agregar foto" para guardarla en ' + e.nombre + '.'));
+        });
+      };
+      reader.readAsArrayBuffer(file);
+    });
+    card.appendChild(el('label', null, 'Foto — nombre'));
+    var inFotoN = el('input');
+    inFotoN.placeholder = 'Ej. Muros planta baja';
+    card.appendChild(inFotoN);
+    card.appendChild(el('label', null, 'Foto — descripción'));
+    var inFotoD = el('input');
+    inFotoD.placeholder = 'Ej. Block y castillos terminados.';
+    card.appendChild(inFotoD);
+    card.appendChild(btnSm('Agregar foto', 'wa', function(){
+      if (!fotoPendiente.img){ window.alert('Primero elige una foto (JPG, PNG o WebP) con el botón de arriba.'); return; }
+      reloadFromStorage();
+      var oA = obraPorId(o.id);
+      if (!oA){ renderAll(); return; }
+      var eA = oA.etapas[ei];
+      var fn = inFotoN.value.trim() || fotoPendiente.nombreArchivo;
+      var fd = inFotoD.value.trim();
+      eA.fotos.push({nombre: fn, descripcion: fd || '—', img: fotoPendiente.img});
+      if (!save()) { eA.fotos.pop(); renderAll(); return; }
+      renderAll();
+      window.alert('Foto guardada en ' + eA.nombre + ': ' + fn);
+    }));
+    box.appendChild(card);
+  });
+}
+function renderPresupuestos(){
+  var box = document.getElementById('listaPresupuestos');
+  clearBox(box);
+  if (!state.presupuestos.length){ box.appendChild(el('p','empty','Aún no hay presupuestos.')); return; }
+  state.presupuestos.forEach(function(p){
+    var c = clientePorId(p.clienteId);
+    var row = el('div','pres');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', p.concepto));
+    top.appendChild(badge(p.estado, p.estado==='Aprobado' ? 'b-aprob' : (p.estado==='Rechazado' ? 'b-rech' : 'b-pend')));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Cliente: ' + (c ? c.nombre : '—') + ' · Fecha: ' + fmtFecha(p.fecha)));
+    row.appendChild(el('div','meta', 'Monto: ' + fmtMonto(p.monto)));
+    if (p.estado === 'Pendiente'){
+      row.appendChild(btnSm('Aprobar', '', function(){
+        reloadFromStorage();
+        var pA = presupuestoPorId(p.id);
+        if (!pA){ renderAll(); return; }
+        var antes = pA.estado;
+        pA.estado='Aprobado';
+        if (!save()) { pA.estado = antes; renderAll(); return; }
+        renderAll();
+      }));
+      row.appendChild(btnSm('Rechazar', 'danger', function(){
+        reloadFromStorage();
+        var pA = presupuestoPorId(p.id);
+        if (!pA){ renderAll(); return; }
+        var antes = pA.estado;
+        pA.estado='Rechazado';
+        if (!save()) { pA.estado = antes; renderAll(); return; }
+        renderAll();
+      }));
+    }
+    if (c){
+      row.appendChild(btnSm('Enviar por WhatsApp', 'wa', function(){
+        reloadFromStorage();
+        var pA = presupuestoPorId(p.id);
+        var cA = pA ? clientePorId(pA.clienteId) : null;
+        if (!pA || !cA){ renderAll(); return; }
+        var msg = 'Presupuesto — ' + state.bizName + ':\n' + pA.concepto + '\nMonto: ' + fmtMonto(pA.monto) + '\nFecha: ' + fmtFecha(pA.fecha) + '\nQuedamos a sus órdenes.';
+        abrirWhatsApp(cA.telefono, msg);
+      }));
+    }
+    box.appendChild(row);
+  });
+}
+function renderMateriales(){
+  var box = document.getElementById('listaMateriales');
+  clearBox(box);
+  if (!state.materiales.length){ box.appendChild(el('p','empty','Aún no hay materiales registrados.')); return; }
+  var total = 0;
+  state.materiales.forEach(function(m){
+    var sub = Number(m.cantidad) * Number(m.costo);
+    total += sub;
+    var row = el('div','mat');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', m.nombre));
+    top.appendChild(badge(fmtMonto(sub), 'b-warn'));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', m.cantidad + ' ' + (m.unidad || 'piezas') + ' × ' + fmtMonto(m.costo) + ' · Proveedor: ' + (m.proveedor || '—')));
+    box.appendChild(row);
+  });
+  box.appendChild(el('div','meta', 'Total en materiales: ' + fmtMonto(total)));
+}
+function renderClientes(){
+  var box = document.getElementById('listaClientes');
+  clearBox(box);
+  if (!state.clientes.length){ box.appendChild(el('p','empty','Aún no hay clientes registrados.')); return; }
+  state.clientes.forEach(function(c){
+    var card = el('div','cliente');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', c.nombre));
+    top.appendChild(badge('Cliente', 'b-ok'));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Tel: ' + c.telefono + ' · Correo: ' + (c.email || '—')));
+    card.appendChild(el('div','meta', 'Proyecto: ' + (c.proyecto || '—')));
+    card.appendChild(btnSm('WhatsApp', 'wa', function(){
+      reloadFromStorage();
+      var cA = clientePorId(c.id);
+      if (!cA){ renderAll(); return; }
+      abrirWhatsApp(cA.telefono, 'Hola ' + cA.nombre + ', le escribe ' + state.bizName + ' sobre su proyecto: ' + (cA.proyecto || 'su obra') + '.');
+    }));
+    box.appendChild(card);
+  });
+}
+function renderAll(){
+  document.getElementById('bizNameHead').textContent = state.bizName || 'Mi Constructora';
+  document.getElementById('bizNameInput').value = state.bizName || '';
+  fillClientes(document.getElementById('obraCliente'));
+  fillClientes(document.getElementById('presCliente'));
+  var selObra = document.getElementById('obraSelect');
+  clearBox(selObra);
+  state.obras.forEach(function(o){
+    var op = el('option', null, o.nombre);
+    op.value = o.id;
+    selObra.appendChild(op);
+  });
+  renderResumen();
+  renderObras();
+  renderDetalleObra();
+  renderPresupuestos();
+  renderMateriales();
+  renderClientes();
+}
+window.showTab = function(tab){
+  ['obras','presupuestos','materiales','clientes','ajustes'].forEach(function(t){
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    var b = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (b) b.classList.toggle('on', t === tab);
+  });
+};
+
+/* ---- Formularios ---- */
+document.getElementById('formObra').addEventListener('submit', function(e){
+  e.preventDefault();
+  var cid = document.getElementById('obraCliente').value;
+  var nombre = document.getElementById('obraNombre').value.trim();
+  var dir = document.getElementById('obraDireccion').value.trim();
+  if (!cid || !nombre){ window.alert('Elige el cliente y escribe el nombre de la obra.'); return; }
+  reloadFromStorage();
+  var etapas = ETAPAS.map(function(n){ return {nombre: n, pct: 0, fecha: '', notas: '', fotos: []}; });
+  var id = uid('o');
+  var codigo = siguienteCodigoObra();
+  state.obras.push({id: id, codigo: codigo, clienteId: cid, nombre: nombre, direccion: dir || '—', etapas: etapas});
+  if (!save()) { state.obras.pop(); renderAll(); return; }
+  obraSelId = id;
+  renderAll();
+  e.target.reset();
+  window.alert('Obra creada: ' + nombre + ' (' + codigo + ')');
+});
+document.getElementById('formPresupuesto').addEventListener('submit', function(e){
+  e.preventDefault();
+  var cid = document.getElementById('presCliente').value;
+  var concepto = document.getElementById('presConcepto').value.trim();
+  var monto = parseFloat(document.getElementById('presMonto').value);
+  var fecha = document.getElementById('presFecha').value;
+  if (!cid || !concepto || isNaN(monto) || !fecha){ window.alert('Completa cliente, concepto, monto y fecha.'); return; }
+  reloadFromStorage();
+  state.presupuestos.push({id: uid('p'), clienteId: cid, concepto: concepto, monto: monto, estado: document.getElementById('presEstado').value, fecha: fecha});
+  if (!save()) { state.presupuestos.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Presupuesto guardado: ' + concepto);
+});
+document.getElementById('formMaterial').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('matNombre').value.trim();
+  var cant = parseFloat(document.getElementById('matCantidad').value);
+  var costo = parseFloat(document.getElementById('matCosto').value);
+  if (!nombre || isNaN(cant) || isNaN(costo)){ window.alert('Completa material, cantidad y costo unitario.'); return; }
+  reloadFromStorage();
+  state.materiales.push({id: uid('mt'), nombre: nombre, cantidad: cant, unidad: document.getElementById('matUnidad').value.trim() || 'piezas', costo: costo, proveedor: document.getElementById('matProveedor').value.trim() || '—'});
+  if (!save()) { state.materiales.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Material guardado: ' + nombre);
+});
+document.getElementById('formCliente').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('cliNombre').value.trim();
+  var tel = document.getElementById('cliTelefono').value.trim();
+  var telNorm = normalizarTelefono(tel);
+  if (!nombre || !telNorm){ window.alert('Completa nombre y teléfono válido del cliente (10 dígitos, con o sin +52; ej. 3311223344). No se guardó el cliente.'); return; }
+  reloadFromStorage();
+  state.clientes.push({id: uid('cl'), nombre: nombre, telefono: telNorm, email: document.getElementById('cliEmail').value.trim(), proyecto: document.getElementById('cliProyecto').value.trim()});
+  if (!save()) { state.clientes.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Cliente guardado: ' + nombre);
+});
+
+/* ---- Detalle de obra: select, imprimir ---- */
+document.getElementById('obraSelect').addEventListener('change', function(){
+  obraSelId = this.value;
+  renderDetalleObra();
+});
+
+/* ---- Ajustes: nombre y borrar datos ---- */
+document.getElementById('btnGuardarNombre').addEventListener('click', function(){
+  var v = document.getElementById('bizNameInput').value.trim();
+  if (!v){ window.alert('Escribe el nombre del negocio.'); return; }
+  reloadFromStorage();
+  var antes = state.bizName;
+  state.bizName = v;
+  if (!save()) { state.bizName = antes; document.getElementById('ajustesMsg').textContent = ''; renderAll(); return; }
+  renderAll();
+  document.getElementById('ajustesMsg').textContent = 'Nombre guardado: ' + v;
+});
+document.getElementById('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Borrar TODOS los datos de esta app (clientes, obras, presupuestos y materiales)? Esta acción no se puede deshacer.')) return;
+  var keys = [];
+  for (var i=0;i<window.localStorage.length;i++){ var k = window.localStorage.key(i); if (k && k.indexOf('app_constructora') === 0) keys.push(k); }
+  keys.forEach(function(k){ window.localStorage.removeItem(k); });
+  state = {bizName:'', clientes:[], obras:[], presupuestos:[], materiales:[]};
+  obraSelId = null;
+  window.state = state;
+  renderAll();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+/* Al terminar de imprimir, se quita el modo solo-reporte. */
+window.addEventListener('afterprint', function(){
+  document.body.classList.remove('solo-reporte');
+});
+
+/* Expuestas para pruebas automatizadas. */
+window.normalizarTelefono = normalizarTelefono;
+window.waUrl = waUrl;
+window.reporteFotosHTML = reporteFotosHTML;
+
+renderAll();
+})();
+</script>
+</body>
+</html>
