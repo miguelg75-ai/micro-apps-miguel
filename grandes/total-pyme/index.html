@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TotalPyME — ERP para PYMEs comerciales</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='2' width='44' height='44' rx='11' fill='%23C9A227'/%3E%3Cpath d='M13 33V23M21 33V17M29 33V21M37 33V13' stroke='%230B2239' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M11 33h26' stroke='%230B2239' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ BARRA LATERAL ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-marca">
+        <svg class="logo-svg" viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg-dorado" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#E3C766"/><stop offset="1" stop-color="#C9A227"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="11" fill="url(#lg-dorado)"/>
+          <path d="M13 33V23M21 33V17M29 33V21M37 33V13" stroke="#0B2239" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path d="M11 33h26" stroke="#0B2239" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="marca">Total<span>PyME</span></div>
+          <div class="sub">ERP para PYMEs · México</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Módulos de TotalPyME">
+      <button data-modulo="panel" class="activo"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></svg></span> Panel</button>
+      <button data-modulo="pos"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11.5a1.6 1.6 0 0 0 1.6 1.3h7.8a1.6 1.6 0 0 0 1.6-1.3L20.5 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/></svg></span> Punto de venta</button>
+      <button data-modulo="inventario"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.2 12 3 3 8.2v7.6l9 5.2 9-5.2V8.2Z"/><path d="m3 8.2 9 5.2 9-5.2"/><path d="M12 13.4V21"/></svg></span> Inventario</button>
+      <button data-modulo="compras"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg></span> Compras</button>
+      <button data-modulo="clientes"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.8c.8-3.1 3.3-4.8 6.2-4.8s5.4 1.7 6.2 4.8"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.5"/><path d="M17.6 15.3c1.9.6 3.2 2 3.6 4.2"/></svg></span> Clientes</button>
+      <button data-modulo="cuentas"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg></span> Cuentas por cobrar / pagar</button>
+      <button data-modulo="caja"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 21h18"/><path d="M3 18h18"/></svg></span> Caja y bancos</button>
+      <button data-modulo="facturacion"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6V2.5Z"/><path d="M13.5 2.5v5.5H19"/><path d="M9 12.5h6M9 16h6"/></svg></span> Facturación CFDI 4.0</button>
+      <button data-modulo="reportes"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v15.5h16"/><path d="M8.5 16v-4.5M12.5 16V7.5M16.5 16v-2.5"/></svg></span> Reportes</button>
+      <button data-modulo="configuracion"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg></span> Configuración</button>
+    </nav>
+    <div class="pie">
+      TotalPyME v0.3 — Esencial (Panel + POS + Inventario + Compras + Clientes)<br>
+      Datos guardados en tu navegador (localStorage).<br>
+      <a href="#" id="enlace-privacidad">Privacidad</a>
+    </div>
+  </aside>
+
+  <!-- ============ CONTENIDO ============ -->
+  <div class="main">
+    <header class="header">
+      <div>
+        <div class="negocio" id="nombre-negocio">TotalPyME</div>
+        <div class="fecha">Hoy es <b id="fecha-hoy">—</b></div>
+      </div>
+      <div>
+        <button class="boton dorado" onclick="TotalPyME.app.irA('pos')">+ Nueva venta</button>
+      </div>
+    </header>
+
+    <main class="contenido">
+
+      <!-- ===== PANEL (Dashboard) ===== -->
+      <section id="modulo-panel" class="modulo activo">
+        <div class="encabezado-modulo">
+          <h1>Panel general</h1>
+          <p>Así va tu negocio hoy, de un vistazo.</p>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>
+            <div class="etiqueta">Ventas del día</div>
+            <div class="valor" id="kpi-ventas-dia">$0.00</div>
+            <div class="detalle" id="kpi-ventas-dia-detalle">—</div>
+          </div>
+          <div class="kpi ok">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+            <div class="etiqueta">Utilidad del día</div>
+            <div class="valor" id="kpi-utilidad-dia">$0.00</div>
+            <div class="detalle" id="kpi-utilidad-dia-detalle">—</div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>
+            <div class="etiqueta">Tickets del día</div>
+            <div class="valor" id="kpi-tickets-dia">0</div>
+            <div class="detalle" id="kpi-tickets-dia-detalle">—</div>
+          </div>
+          <div class="kpi alerta">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+            <div class="etiqueta">Cuentas por cobrar vencidas</div>
+            <div class="valor" id="kpi-vencidas">$0.00</div>
+            <div class="detalle" id="kpi-vencidas-detalle">—</div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M8.5 16v-4.5M12.5 16V7.5M16.5 16v-2.5"/></svg></span>Ventas de los últimos 7 días</h3>
+          <div class="grafica" id="grafica-ventas"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="tarjeta">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4.5a2.8 2.8 0 0 0 2.9 3.7M17 5h2.5a2.8 2.8 0 0 1-2.9 3.7"/><path d="M12 14v3M8.5 20h7M9.8 17h4.4"/></svg></span>Top 5 productos (últimos 7 días)</h3>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Ventas</th></tr></thead>
+                <tbody id="top-productos-cuerpo"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tarjeta">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg></span>Alertas de stock bajo <span class="insignia rojo" id="badge-stock-bajo">0</span></h3>
+            <ul class="alerta-lista" id="lista-stock-bajo"></ul>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg></span>Cobros vencidos</h3>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>Concepto</th><th>Vencimiento</th><th class="num">Saldo</th></tr></thead>
+              <tbody id="cobros-vencidos-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta plus" id="tarjeta-dinero-parado">
+          <div class="plus-encabezado">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>Dinero parado en el almacén</h3>
+            <span class="plus-badge">PLUS · TotalPyME</span>
+          </div>
+          <p>Hay productos que no se venden y tienen tu dinero parado en el anaquel. TotalPyME cruza tus ventas con tu inventario, te dice cuánto capital tienes detenido a costo y a qué precio conviene liquidar cada producto.</p>
+          <p class="dinero-resumen" id="dinero-parado-resumen">—</p>
+          <button class="boton dorado" id="btn-dinero-parado">Ver dinero parado</button>
+          <button class="boton secundario" id="btn-copiar-dinero-parado" style="display:none">Copiar lista</button>
+          <div id="dinero-parado-detalle"></div>
+          <pre class="resumen-claro" id="resumen-dinero-parado"></pre>
+        </div>
+
+        <div class="tarjeta cierre-mes">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 12"/></svg></span>Cierre de mes en 1 clic</h3>
+          <p>Genera el resumen mensual de tu negocio — ventas, utilidad, IVA estimado y cuentas pendientes — listo para copiar y enviar por WhatsApp a tu contador.</p>
+          <button class="boton dorado" id="btn-cierre-mes">Generar cierre de mes</button>
+          <button class="boton secundario" id="btn-copiar-cierre" style="display:none">Copiar resumen</button>
+          <pre class="resumen-mes" id="resumen-cierre-mes"></pre>
+        </div>
+
+        <div class="tarjeta" id="tarjeta-privacidad">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Privacidad</h3>
+          <p>Esta aplicación guarda tus datos <strong>solo en tu propio dispositivo</strong>, en el almacenamiento local del navegador (localStorage). <strong>No se envía ningún dato a ningún servidor ni a terceros.</strong></p>
+          <p>Al tocar un botón de WhatsApp (enviar el ticket de una venta o un mensaje de cobro), tu navegador abre WhatsApp con el texto que tú elegiste compartir en ese momento. TotalPyME no envía nada por sí misma.</p>
+          <p><strong>Qué datos se guardan:</strong> datos de tus clientes (nombre, tipo, teléfono, correo, RFC, dirección fiscal, notas, límite de crédito y saldo por cobrar); datos de tus proveedores (nombre, contacto, teléfono, correo y días de crédito); tus productos (nombre, SKU, categoría, costo, precio y existencias); tus ventas (fecha, cliente, productos, forma de pago e importes); tus órdenes de compra y recepciones; tus abonos; tus cuentas por cobrar y por pagar (concepto, montos, vencimientos y estatus); tus movimientos de caja (concepto, monto y categoría); y los datos de tu negocio en Configuración (nombre, RFC, régimen fiscal, dirección, teléfono, correo e IVA).</p>
+          <p><strong>Para qué se usan:</strong> únicamente para que la aplicación funcione (mostrar tus registros, hacer sus cálculos y recordarte tus datos cuando vuelvas a abrirla).</p>
+          <p><strong>Tú tienes el control:</strong> puedes borrar todos tus datos cuando quieras con el botón "Borrar mis datos" de esta misma sección. Al borrarlos, la aplicación vuelve a su estado inicial, como recién instalada (con los datos de ejemplo).</p>
+          <p>Los datos se guardan sin cifrar en este dispositivo: cualquier persona con acceso a este navegador puede verlos. No guardes aquí información que no quieras que vea quien use este equipo.</p>
+          <p><strong>Contacto:</strong> Miguel Ángel González — miguelg75@hotmail.com</p>
+          <p>
+            <button class="boton peligro" id="btn-borrar-datos" type="button">Borrar mis datos</button>
+            <span id="privacidad-mensaje" style="margin-left:10px; font-weight:600"></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== PUNTO DE VENTA ===== -->
+      <section id="modulo-pos" class="modulo">
+        <div class="encabezado-modulo">
+          <h1>Punto de venta</h1>
+          <p>Venta de mostrador: busca o toca, cobra y entrega el ticket. El inventario se descuenta solo.</p>
+        </div>
+
+        <!-- PLUS propio: Venta en 3 toques -->
+        <div class="tarjeta plus">
+          <div class="plus-encabezado">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span>Venta en 3 toques</h3>
+            <span class="plus-badge">PLUS · TotalPyME</span>
+          </div>
+          <p>Lo más vendido de la semana, en botones grandes: <b>1 toque</b> lo agrega al ticket. Cobra con <b>"Efectivo exacto"</b> sin teclear el monto, o suma billetes con un toque. Tres toques y la venta está cobrada.</p>
+          <div class="pos-chips" id="pos-chips"></div>
+        </div>
+
+        <div class="pos-grid">
+          <!-- Columna: venta -->
+          <div class="pos-columna">
+            <div class="tarjeta">
+              <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>Buscar producto</h3>
+              <input id="pos-busqueda" type="search" placeholder="Nombre, SKU o código de barras… (Enter agrega)" autocomplete="off">
+              <div id="pos-resultados" class="pos-resultados"></div>
+              <p class="muted" style="margin:8px 0 0">Consejo: el lector de código de barras escribe el código y pulsa Enter solo.</p>
+            </div>
+
+            <div class="tarjeta">
+              <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.3 11.5a1.6 1.6 0 0 0 1.6 1.3h7.8a1.6 1.6 0 0 0 1.6-1.3L20.5 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/></svg></span>Ticket en curso</h3>
+              <div class="tabla-wrap">
+                <table>
+                  <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Desc. %</th><th class="num">Importe</th><th></th></tr></thead>
+                  <tbody id="pos-carrito-cuerpo"></tbody>
+                </table>
+              </div>
+              <p style="margin-top:12px">
+                <button class="boton secundario pequeno" id="pos-limpiar" type="button">Limpiar ticket</button>
+                <span id="pos-mensaje" style="margin-left:10px; font-weight:600"></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Columna: cobro -->
+          <div class="pos-columna">
+            <div class="tarjeta pos-cobro">
+              <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>Cobro</h3>
+              <div class="pos-totales">
+                <div class="pos-total-linea"><span>Subtotal</span><span id="pos-subtotal">$0.00</span></div>
+                <div class="pos-total-linea"><span>Descuentos por línea</span><span id="pos-desc-lineas">−$0.00</span></div>
+                <div class="pos-total-linea">
+                  <label for="pos-desc-ticket" style="display:inline; margin:0">Descuento del ticket (%)</label>
+                  <span><input id="pos-desc-ticket" type="number" min="0" max="30" step="1" value="" placeholder="0" aria-label="Descuento del ticket en porcentaje"> <span id="pos-desc-ticket-monto">−$0.00</span></span>
+                </div>
+                <div class="pos-total-linea">
+                  <label for="pos-desc-motivo" style="display:inline; margin:0">Motivo del descuento</label>
+                  <span><input id="pos-desc-motivo" type="text" maxlength="80" placeholder="Obligatorio si pasa de 10 %" aria-label="Motivo del descuento"></span>
+                </div>
+                <div class="pos-total-linea total"><span>Total a cobrar</span><span id="pos-total">$0.00</span></div>
+              </div>
+
+              <fieldset class="pos-pago">
+                <legend>Forma de pago</legend>
+                <label><input type="radio" name="pos-pago" value="efectivo" checked> Efectivo</label>
+                <label><input type="radio" name="pos-pago" value="tarjeta"> Tarjeta</label>
+                <label><input type="radio" name="pos-pago" value="transferencia"> Transferencia</label>
+                <label><input type="radio" name="pos-pago" value="fiado"> Fiado (a crédito)</label>
+              </fieldset>
+
+              <div id="pos-seccion-efectivo">
+                <label for="pos-recibido">Efectivo recibido (MXN)</label>
+                <input id="pos-recibido" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal">
+                <div class="pos-billetes" id="pos-billetes">
+                  <button type="button" data-monto="20">$20</button>
+                  <button type="button" data-monto="50">$50</button>
+                  <button type="button" data-monto="100">$100</button>
+                  <button type="button" data-monto="200">$200</button>
+                  <button type="button" data-monto="500">$500</button>
+                </div>
+                <div class="pos-total-linea"><span>Cambio</span><span id="pos-cambio">$0.00</span></div>
+                <p class="muted" id="pos-cambio-aviso"></p>
+              </div>
+
+              <div id="pos-seccion-tarjeta" style="display:none">
+                <label for="pos-msi">Meses sin intereses</label>
+                <select id="pos-msi">
+                  <option value="0">Pago en una sola exhibición</option>
+                  <option value="3">3 meses sin intereses</option>
+                  <option value="6">6 meses sin intereses</option>
+                  <option value="9">9 meses sin intereses</option>
+                  <option value="12">12 meses sin intereses</option>
+                </select>
+              </div>
+
+              <div id="pos-seccion-fiado" style="display:none">
+                <label for="pos-cliente">Cliente (a crédito)</label>
+                <select id="pos-cliente"></select>
+                <p class="muted">La venta queda registrada como cuenta por cobrar, con vencimiento a 15 días.</p>
+              </div>
+
+              <p style="margin-top:16px">
+                <button class="boton dorado pos-cobrar-btn" id="pos-cobrar" type="button">Cobrar</button>
+                <button class="boton secundario" id="pos-cobrar-exacto" type="button">Efectivo exacto</button>
+              </p>
+            </div>
+
+            <!-- Ticket imprimible -->
+            <div class="tarjeta" id="pos-ticket" style="display:none">
+              <div id="pos-ticket-contenido" class="ticket"></div>
+              <p style="margin-top:14px">
+                <button class="boton dorado" id="pos-imprimir" type="button">Imprimir ticket</button>
+                <a class="boton secundario" id="pos-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+                <button class="boton secundario" id="pos-copiar-ticket" type="button">Copiar ticket</button>
+                <button class="boton secundario" id="pos-nueva-venta" type="button">Nueva venta</button>
+              </p>
+              <p class="muted" id="pos-ticket-nota" style="display:none">¿Necesita factura? TotalPyME prepara los datos para timbrar con un PAC autorizado (paquete Estándar). El timbrado CFDI lo realiza el PAC, no TotalPyME.</p>
+              <pre class="resumen-claro" id="pos-ticket-texto" style="display:none"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen del día -->
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M8.5 16v-4.5M12.5 16V7.5M16.5 16v-2.5"/></svg></span>Ventas del día</h3>
+          <div class="pos-resumen-dia">
+            <div class="pos-mini"><div class="etiqueta">Tickets</div><div class="valor" id="pos-dia-tickets">0</div></div>
+            <div class="pos-mini"><div class="etiqueta">Total vendido</div><div class="valor" id="pos-dia-total">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Ticket promedio</div><div class="valor" id="pos-dia-promedio">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Artículos vendidos</div><div class="valor" id="pos-dia-items">0</div></div>
+            <div class="pos-mini"><div class="etiqueta">Efectivo</div><div class="valor" id="pos-dia-efectivo">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Tarjeta</div><div class="valor" id="pos-dia-tarjeta">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Transferencia</div><div class="valor" id="pos-dia-transferencia">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Fiado</div><div class="valor" id="pos-dia-fiado">$0.00</div></div>
+            <div class="pos-mini"><div class="etiqueta">Descuentos del día</div><div class="valor" id="pos-dia-descuentos">$0.00</div></div>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Folio</th><th>Hora</th><th>Pago</th><th class="num">Total</th><th></th></tr></thead>
+              <tbody id="pos-ventas-dia-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== INVENTARIO ===== -->
+      <section id="modulo-inventario" class="modulo">
+        <div class="encabezado-modulo">
+          <h1>Inventario</h1>
+          <p>Productos, existencias y valor de tu almacén. Las filas en rojo tienen stock bajo.</p>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2 12 3 3 8.2v7.6l9 5.2 9-5.2V8.2Z"/><path d="m3 8.2 9 5.2 9-5.2"/><path d="M12 13.4V21"/></svg></span>
+            <div class="etiqueta">Valor del inventario (costo)</div>
+            <div class="valor" id="inventario-valor-costo">$0.00</div>
+            <div class="detalle">Lo que te costó lo que tienes en almacén</div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>
+            <div class="etiqueta">Valor a precio de venta</div>
+            <div class="valor" id="inventario-valor-venta">$0.00</div>
+            <div class="detalle">Lo que valdría si vendieras todo</div>
+          </div>
+          <div class="kpi ok">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+            <div class="etiqueta">Utilidad potencial</div>
+            <div class="valor" id="inventario-utilidad-potencial">$0.00</div>
+            <div class="detalle">Diferencia entre venta y costo</div>
+          </div>
+          <div class="kpi alerta">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg></span>
+            <div class="etiqueta">Productos con stock bajo</div>
+            <div class="valor" id="inventario-stock-bajo">0</div>
+            <div class="detalle">Reponer lo antes posible</div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Alta de producto</h3>
+          <div class="form-grid">
+            <div><label for="nuevo-nombre">Nombre *</label><input id="nuevo-nombre" type="text" placeholder="Ej. Llave inglesa 10&quot;"></div>
+            <div><label for="nuevo-sku">SKU *</label><input id="nuevo-sku" type="text" placeholder="Ej. FER-010"></div>
+            <div><label for="nuevo-categoria">Categoría</label><input id="nuevo-categoria" type="text" placeholder="Ej. Herramientas"></div>
+            <div><label for="nuevo-costo">Costo (MXN)</label><input id="nuevo-costo" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div><label for="nuevo-precio">Precio de venta (MXN) *</label><input id="nuevo-precio" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div><label for="nuevo-stock">Stock inicial</label><input id="nuevo-stock" type="number" min="0" step="1" placeholder="0"></div>
+            <div><label for="nuevo-stockmin">Stock mínimo</label><input id="nuevo-stockmin" type="number" min="0" step="1" placeholder="0"></div>
+            <div><label for="nuevo-unidad">Unidad</label><input id="nuevo-unidad" type="text" placeholder="pza" value="pza"></div>
+          </div>
+          <p style="margin-top:14px">
+            <button class="boton dorado" id="btn-alta-producto">Agregar producto</button>
+            <span id="alta-mensaje" style="margin-left:10px; font-weight:600"></span>
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2 12 3 3 8.2v7.6l9 5.2 9-5.2V8.2Z"/><path d="m3 8.2 9 5.2 9-5.2"/><path d="M12 13.4V21"/></svg></span>Productos en almacén</h3>
+          <div class="barra-herramientas">
+            <input id="buscador-inventario" class="buscador" type="search" placeholder="Buscar por nombre, SKU o categoría…">
+            <select id="filtro-categoria"><option value="todas">Todas las categorías</option></select>
+          </div>
+          <p class="muted" id="inventario-contador">—</p>
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Stock</th><th class="num">Valor</th><th>Acción</th></tr>
+              </thead>
+              <tbody id="inventario-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== COMPRAS ===== -->
+      <section id="modulo-compras" class="modulo">
+        <div class="encabezado-modulo">
+          <h1>Compras y proveedores</h1>
+          <p>Órdenes de compra, recepción de mercancía y cuentas por pagar. Al recibir, el stock y el costo promedio se actualizan solos.</p>
+        </div>
+
+        <!-- PLUS propio: Pedido sugerido en 1 clic -->
+        <div class="tarjeta plus">
+          <div class="plus-encabezado">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>Pedido sugerido en 1 clic</h3>
+            <span class="plus-badge">PLUS · TotalPyME</span>
+          </div>
+          <p>TotalPyME cruza el stock bajo con el proveedor habitual de cada producto y arma las órdenes de reposición con la cantidad justa para llegar al doble del stock mínimo. Un clic y las órdenes quedan en borrador, listas para enviar.</p>
+          <p>
+            <button class="boton dorado" id="btn-sugerido-ver" type="button">Ver pedido sugerido</button>
+            <button class="boton secundario" id="btn-sugerido-crear" type="button" style="display:none">Crear las órdenes sugeridas</button>
+            <span id="comp-sugerido-resumen" style="margin-left:10px; font-weight:600"></span>
+          </p>
+          <div id="comp-sugerido-detalle"></div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>
+            <div class="etiqueta">Órdenes pendientes</div>
+            <div class="valor" id="comp-kpi-pendientes">0</div>
+            <div class="detalle">Borrador, enviadas y parciales</div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2 12 3 3 8.2v7.6l9 5.2 9-5.2V8.2Z"/><path d="m3 8.2 9 5.2 9-5.2"/><path d="M12 13.4V21"/></svg></span>
+            <div class="etiqueta">Por recibir (costo)</div>
+            <div class="valor" id="comp-kpi-por-recibir">$0.00</div>
+            <div class="detalle">Mercancía pedida y no recibida</div>
+          </div>
+          <div class="kpi alerta">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg></span>
+            <div class="etiqueta">Por pagar a proveedores</div>
+            <div class="valor" id="comp-kpi-por-pagar">$0.00</div>
+            <div class="detalle">Cuentas por pagar abiertas</div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.8c.8-3.1 3.3-4.8 6.2-4.8s5.4 1.7 6.2 4.8"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.5"/><path d="M17.6 15.3c1.9.6 3.2 2 3.6 4.2"/></svg></span>
+            <div class="etiqueta">Proveedores</div>
+            <div class="valor" id="comp-kpi-proveedores">0</div>
+            <div class="detalle">Proveedores registrados</div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Nueva orden de compra</h3>
+          <div class="form-grid">
+            <div><label for="comp-proveedor">Proveedor *</label><select id="comp-proveedor"></select></div>
+            <div><label for="comp-fecha-esperada">Fecha esperada de entrega</label><input id="comp-fecha-esperada" type="date"></div>
+            <div><label for="comp-producto">Producto</label><select id="comp-producto"></select></div>
+            <div><label for="comp-cantidad">Cantidad</label><input id="comp-cantidad" type="number" min="1" step="1" value="1"></div>
+            <div><label for="comp-costo">Costo unitario (MXN)</label><input id="comp-costo" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div><label>&nbsp;</label><button class="boton secundario" id="btn-comp-linea-agregar" type="button">Agregar línea</button></div>
+          </div>
+          <div class="tabla-wrap" style="margin-top:14px">
+            <table>
+              <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Costo</th><th class="num">Importe</th><th></th></tr></thead>
+              <tbody id="comp-lineas-cuerpo"></tbody>
+            </table>
+          </div>
+          <p style="margin-top:12px">
+            Total de la orden: <strong id="comp-lineas-total">$0.00</strong>
+            <button class="boton dorado" id="btn-comp-guardar" type="button" style="margin-left:12px">Guardar orden (borrador)</button>
+            <span id="comp-orden-mensaje" style="margin-left:10px; font-weight:600"></span>
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>Órdenes de compra</h3>
+          <div class="barra-herramientas">
+            <select id="comp-filtro-estatus" aria-label="Filtrar por estatus">
+              <option value="todas">Todos los estatus</option>
+              <option value="borrador">Borrador</option>
+              <option value="enviada">Enviada</option>
+              <option value="parcial">Parcial</option>
+              <option value="recibida">Recibida</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+          <p class="muted" id="comp-ordenes-contador">—</p>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Folio</th><th>Proveedor</th><th>Fecha</th><th>Esperada</th><th>Estatus</th><th class="num">Total</th><th></th></tr></thead>
+              <tbody id="comp-ordenes-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta" id="comp-detalle">
+          <p class="vacio">Selecciona una orden en la tabla para verla y recibirla.</p>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.8c.8-3.1 3.3-4.8 6.2-4.8s5.4 1.7 6.2 4.8"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.5"/><path d="M17.6 15.3c1.9.6 3.2 2 3.6 4.2"/></svg></span>Proveedores</h3>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Proveedor</th><th>Teléfono</th><th class="num">Crédito</th><th class="num">Órdenes pendientes</th><th class="num">Por pagar</th><th></th></tr></thead>
+              <tbody id="comp-proveedores-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta" id="comp-proveedor-detalle">
+          <p class="vacio">Selecciona un proveedor para ver sus órdenes y su historial de precios.</p>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Alta de proveedor</h3>
+          <div class="form-grid">
+            <div><label for="comp-prov-nombre">Nombre del proveedor *</label><input id="comp-prov-nombre" type="text" placeholder="Ej. Distribuidora del Centro"></div>
+            <div><label for="comp-prov-contacto">Contacto</label><input id="comp-prov-contacto" type="text" placeholder="Ej. Lic. Ana Ruiz"></div>
+            <div><label for="comp-prov-telefono">Teléfono</label><input id="comp-prov-telefono" type="text" placeholder="Ej. 33 3600 0000"></div>
+            <div><label for="comp-prov-email">Correo</label><input id="comp-prov-email" type="email" placeholder="Ej. ventas@proveedor.com.mx"></div>
+            <div><label for="comp-prov-dias">Días de crédito</label><input id="comp-prov-dias" type="number" min="0" step="1" placeholder="15"></div>
+          </div>
+          <p style="margin-top:14px">
+            <button class="boton dorado" id="btn-comp-prov-alta" type="button">Dar de alta proveedor</button>
+            <span id="comp-prov-mensaje" style="margin-left:10px; font-weight:600"></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== CLIENTES ===== -->
+      <section id="modulo-clientes" class="modulo">
+        <div class="encabezado-modulo">
+          <h1>Clientes</h1>
+          <p>Fichas, historial de compras, saldo y límite de crédito. El saldo se calcula de las cuentas por cobrar abiertas.</p>
+        </div>
+
+        <!-- PLUS propio: Cobro en 1 mensaje -->
+        <div class="tarjeta plus">
+          <div class="plus-encabezado">
+            <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>Cobro en 1 mensaje</h3>
+            <span class="plus-badge">PLUS · TotalPyME</span>
+          </div>
+          <p>TotalPyME junta los saldos vencidos de cada cliente y arma el mensaje de cobro por WhatsApp con el monto exacto y el vencimiento más viejo. Un toque lo envía; y la lista completa se copia en un clic para cobrar por teléfono.</p>
+          <p>
+            <button class="boton secundario" id="btn-cli-copiar-cobros" type="button">Copiar lista de cobros vencidos</button>
+            <span id="cli-cobros-resumen" style="margin-left:10px; font-weight:600"></span>
+          </p>
+          <div id="cli-cobranza-lista"></div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.8c.8-3.1 3.3-4.8 6.2-4.8s5.4 1.7 6.2 4.8"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.5"/><path d="M17.6 15.3c1.9.6 3.2 2 3.6 4.2"/></svg></span>
+            <div class="etiqueta">Clientes</div>
+            <div class="valor" id="cli-kpi-total">0</div>
+            <div class="detalle">Clientes registrados</div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>
+            <div class="etiqueta">Por cobrar</div>
+            <div class="valor" id="cli-kpi-por-cobrar">$0.00</div>
+            <div class="detalle">Cuentas por cobrar abiertas</div>
+          </div>
+          <div class="kpi alerta">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+            <div class="etiqueta">Vencido</div>
+            <div class="valor" id="cli-kpi-vencido">$0.00</div>
+            <div class="detalle">Saldo con vencimiento pasado</div>
+          </div>
+          <div class="kpi ok">
+            <span class="kpi-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+            <div class="etiqueta">Clientes con saldo</div>
+            <div class="valor" id="cli-kpi-con-saldo">0</div>
+            <div class="detalle">Con cuentas abiertas</div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Alta de cliente</h3>
+          <div class="form-grid">
+            <div><label for="cli-nombre">Nombre *</label><input id="cli-nombre" type="text" placeholder="Ej. Abarrotes La Esquina"></div>
+            <div><label for="cli-tipo">Tipo</label><select id="cli-tipo"><option>Público general</option><option>Mostrador</option><option>Negocio</option><option>Empresa</option></select></div>
+            <div><label for="cli-telefono">Teléfono</label><input id="cli-telefono" type="text" placeholder="Ej. 33 1234 5678"></div>
+            <div><label for="cli-email">Correo</label><input id="cli-email" type="email" placeholder="Ej. cliente@correo.com"></div>
+            <div><label for="cli-rfc">RFC</label><input id="cli-rfc" type="text" placeholder="Ej. AES090812CD2"></div>
+            <div><label for="cli-limite">Límite de crédito (MXN)</label><input id="cli-limite" type="number" min="0" step="1" placeholder="0"></div>
+            <div><label for="cli-ilimitado-alta"><input id="cli-ilimitado-alta" type="checkbox" style="width:auto"> Crédito ilimitado (autorizado)</label><span class="muted">Sin este permiso, límite $0 = sin crédito.</span></div>
+            <div><label for="cli-direccion">Dirección fiscal</label><input id="cli-direccion" type="text" placeholder="Calle, colonia, ciudad, C.P."></div>
+            <div><label for="cli-notas">Notas</label><input id="cli-notas" type="text" placeholder="Ej. Paga los viernes"></div>
+          </div>
+          <p style="margin-top:14px">
+            <button class="boton dorado" id="btn-cli-alta" type="button">Dar de alta cliente</button>
+            <span id="cli-alta-mensaje" style="margin-left:10px; font-weight:600"></span>
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h3><span class="h-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>Clientes</h3>
+          <div class="barra-herramientas">
+            <input id="cli-buscador" class="buscador" type="search" placeholder="Buscar por nombre, teléfono, correo o RFC…">
+            <select id="cli-filtro-tipo" aria-label="Filtrar por tipo">
+              <option value="todos">Todos los tipos</option>
+              <option>Público general</option>
+              <option>Mostrador</option>
+              <option>Negocio</option>
+              <option>Empresa</option>
+            </select>
+          </div>
+          <p class="muted" id="cli-contador">—</p>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>Tipo</th><th class="num">Saldo por cobrar</th><th class="num">Límite de crédito</th><th>Estatus</th><th></th></tr></thead>
+              <tbody id="cli-cuerpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta" id="cli-detalle">
+          <p class="vacio">Selecciona un cliente en la tabla para ver su ficha, su historial y sus cuentas por cobrar.</p>
+        </div>
+      </section>
+
+      <!-- ===== CUENTAS (próximamente) ===== -->
+      <section id="modulo-cuentas" class="modulo">
+        <div class="tarjeta proximamente">
+          <div class="prox-arte" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg></div>
+          <p class="prox-numero">Módulo 6 de 10</p>
+          <h2>Cuentas por cobrar / pagar</h2>
+          <p>Créditos otorgados a clientes, pagos a proveedores, vencimientos y recordatorios de cobranza.</p>
+          <p class="prox-planeado">Planeado para este módulo (todavía no existe):</p>
+          <ul class="prox-lista">
+            <li>Cobranza con vencimientos y promesas de pago</li>
+            <li>Cuentas por pagar a proveedores</li>
+            <li>Abonos con recibo por WhatsApp</li>
+          </ul>
+          <p><span class="insignia">En desarrollo · aún no disponible en esta versión</span></p>
+        </div>
+      </section>
+
+      <!-- ===== CAJA Y BANCOS (próximamente) ===== -->
+      <section id="modulo-caja" class="modulo">
+        <div class="tarjeta proximamente">
+          <div class="prox-arte" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-6 9 6"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 21h18"/><path d="M3 18h18"/></svg></div>
+          <p class="prox-numero">Módulo 7 de 10</p>
+          <h2>Caja y bancos</h2>
+          <p>Movimientos de caja, cortes de caja, cuentas bancarias y conciliación de saldos.</p>
+          <p class="prox-planeado">Planeado para este módulo (todavía no existe):</p>
+          <ul class="prox-lista">
+            <li>Apertura y cierre de caja con arqueo</li>
+            <li>Ingresos y egresos fuera de ventas</li>
+            <li>Corte del día imprimible</li>
+          </ul>
+          <p><span class="insignia">En desarrollo · aún no disponible en esta versión</span></p>
+        </div>
+      </section>
+
+      <!-- ===== FACTURACIÓN (próximamente) ===== -->
+      <section id="modulo-facturacion" class="modulo">
+        <div class="tarjeta proximamente">
+          <div class="prox-arte" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5v14H6V2.5Z"/><path d="M13.5 2.5v5.5H19"/><path d="M9 12.5h6M9 16h6"/></svg></div>
+          <p class="prox-numero">Módulo 8 de 10</p>
+          <h2>Facturación CFDI 4.0</h2>
+          <p>Aún no emite ni timbra facturas. Hoy el POS solo deja los datos del ticket listos para que los captures en tu PAC o portal del SAT.</p>
+          <p class="prox-planeado">Planeado para este módulo (todavía no existe):</p>
+          <ul class="prox-lista">
+            <li>Captura de datos fiscales del cliente desde la venta</li>
+            <li>Integración con un PAC autorizado para timbrar (requiere contrato con el PAC)</li>
+            <li>Registro de folios fiscales y envío al cliente</li>
+          </ul>
+          <p><span class="insignia">En desarrollo · aún no disponible en esta versión</span></p>
+        </div>
+      </section>
+
+      <!-- ===== REPORTES (próximamente) ===== -->
+      <section id="modulo-reportes" class="modulo">
+        <div class="tarjeta proximamente">
+          <div class="prox-arte" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M8.5 16v-4.5M12.5 16V7.5M16.5 16v-2.5"/></svg></div>
+          <p class="prox-numero">Módulo 9 de 10</p>
+          <h2>Reportes</h2>
+          <p>Ventas por periodo, utilidad por producto, rotación de inventario y cuentas por cobrar, con exportación a Excel.</p>
+          <p class="prox-planeado">Planeado para este módulo (todavía no existe):</p>
+          <ul class="prox-lista">
+            <li>Ventas por periodo, vendedor y categoría</li>
+            <li>Utilidad bruta por producto y por periodo</li>
+            <li>Exportación a CSV e impresión</li>
+          </ul>
+          <p><span class="insignia">En desarrollo · aún no disponible en esta versión</span></p>
+        </div>
+      </section>
+
+      <!-- ===== CONFIGURACIÓN (próximamente) ===== -->
+      <section id="modulo-configuracion" class="modulo">
+        <div class="tarjeta" id="tarjeta-respaldo">
+          <h2>Respaldo de datos</h2>
+          <p class="muted">Todo tu negocio vive solo en este navegador. Si borras los datos del navegador o cambias de equipo, se pierde. Descarga un respaldo seguido y guárdalo fuera de este dispositivo.</p>
+          <p id="respaldo-ultimo" class="muted"></p>
+          <div class="acciones-respaldo">
+            <button class="boton dorado" id="btn-exportar-respaldo" type="button">Descargar respaldo (JSON)</button>
+            <button class="boton secundario" id="btn-importar-respaldo" type="button">Restaurar desde un respaldo</button>
+            <input id="archivo-respaldo" type="file" accept="application/json,.json" style="display:none">
+          </div>
+          <p id="respaldo-mensaje" role="status" style="font-weight:600;margin-top:10px"></p>
+          <p class="muted" style="font-size:13px">Restaurar reemplaza los datos actuales. Antes se guarda una copia de lo actual en este navegador. El archivo no se cifra: guárdalo en un lugar privado.</p>
+        </div>
+        <div class="tarjeta proximamente">
+          <div class="prox-arte" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg></div>
+          <p class="prox-numero">Módulo 10 de 10</p>
+          <h2>Configuración</h2>
+          <p>Edición de datos del negocio, RFC y régimen fiscal, IVA y usuarios. El respaldo de datos ya funciona: está en la tarjeta de arriba.</p>
+          <p class="prox-planeado">Planeado para este módulo (todavía no existe):</p>
+          <ul class="prox-lista">
+            <li>Datos de la empresa y logo en tickets y reportes</li>
+            <li>Usuarios con roles y permisos</li>
+            <li>Cambiar los datos del negocio desde la pantalla</li>
+          </ul>
+          <p><span class="insignia">En desarrollo · aún no disponible en esta versión</span></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/inventario.js"></script>
+<script src="js/pos.js"></script>
+<script src="js/compras.js"></script>
+<script src="js/clientes.js"></script>
+<script src="js/respaldo.js"></script>
+<script>
+  // Conexión de controles propios de cada módulo (después de DOMContentLoaded)
+  document.addEventListener('DOMContentLoaded', function () {
+    var db = TotalPyME.app.db;
+    if (TotalPyME.inventario) TotalPyME.inventario.conectar(db);
+    if (TotalPyME.pos) TotalPyME.pos.conectar(db);
+    if (TotalPyME.compras) TotalPyME.compras.conectar(db);
+    if (TotalPyME.clientes) TotalPyME.clientes.conectar(db);
+    var btnCierre = document.getElementById('btn-cierre-mes');
+    if (btnCierre) btnCierre.addEventListener('click', function () {
+      TotalPyME.panel.mostrarCierreMes(TotalPyME.app.db);
+    });
+    var btnCopiar = document.getElementById('btn-copiar-cierre');
+    if (btnCopiar) btnCopiar.addEventListener('click', function () {
+      TotalPyME.panel.copiarCierreMes();
+    });
+    var btnDinero = document.getElementById('btn-dinero-parado');
+    if (btnDinero) btnDinero.addEventListener('click', function () {
+      TotalPyME.panel.mostrarDineroParado(TotalPyME.app.db);
+    });
+    var btnCopiarDinero = document.getElementById('btn-copiar-dinero-parado');
+    if (btnCopiarDinero) btnCopiarDinero.addEventListener('click', function () {
+      TotalPyME.panel.copiarDineroParado();
+    });
+    // Privacidad: borrar todos los datos (con confirmación previa)
+    var btnBorrar = document.getElementById('btn-borrar-datos');
+    if (btnBorrar) btnBorrar.addEventListener('click', function () {
+      if (!window.confirm('¿Seguro que quieres borrar TODOS tus datos? Esta acción no se puede deshacer.')) return;
+      var borradas = TotalPyME.datos.borrarTodosLosDatos();
+      var msg = document.getElementById('privacidad-mensaje');
+      if (msg) {
+        msg.textContent = 'Se borraron ' + borradas.length + ' clave(s) con todos tus datos. La aplicación vuelve a su estado inicial.';
+        msg.style.color = '#1E7A4C';
+      }
+      setTimeout(function () { try { window.location.reload(); } catch (e) { /* sin recarga en pruebas */ } }, 1200);
+    });
+    var enlacePriv = document.getElementById('enlace-privacidad');
+    if (enlacePriv) enlacePriv.addEventListener('click', function (e) {
+      e.preventDefault();
+      TotalPyME.app.irA('panel');
+      var tarjeta = document.getElementById('tarjeta-privacidad');
+      if (tarjeta && tarjeta.scrollIntoView) tarjeta.scrollIntoView();
+    });
+  });
+</script>
+</body>
+</html>
