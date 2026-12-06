@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tronco · Reparto de propinas</title>
+<style>
+  :root{
+    --verde:#0d3b2e; --verde-2:#145c46; --verde-claro:#e7f0ea;
+    --dorado:#c9972b; --dorado-claro:#f3dfae; --crema:#faf6ee; --blanco:#ffffff;
+    --tinta:#1d2b25; --gris:#5f6f67; --linea:#e3dccb; --rojo:#b3402e;
+    --sombra:0 10px 30px rgba(13,59,46,.12); --radio:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--crema);color:var(--tinta);line-height:1.55;font-size:16px}
+  h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+  header.hero{background:linear-gradient(135deg,var(--verde) 0%,var(--verde-2) 55%,#1d7a5c 100%);
+    color:#fff;padding:26px 18px 30px;position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;
+    border-radius:50%;background:rgba(201,151,43,.22)}
+  .hero-inner{max-width:960px;margin:0 auto;position:relative;z-index:1}
+  .marca{display:flex;align-items:center;gap:14px}
+  .marca svg{flex:none}
+  .marca h1{font-size:30px;letter-spacing:.5px;line-height:1.1}
+  .marca h1 span{color:var(--dorado-claro)}
+  .marca p{color:#cfe3d6;font-size:14px;margin-top:4px;max-width:560px}
+  .negocio-nombre{color:var(--dorado-claro);font-weight:700;font-size:14px;margin-top:8px;letter-spacing:.02em}
+  .hero-datos{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .hero-dato{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    border-radius:12px;padding:10px 14px;min-width:140px}
+  .hero-dato small{display:block;color:#bcd8c6;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .hero-dato strong{font-size:20px;font-family:Georgia,serif}
+  nav.tabs{max-width:960px;margin:-16px auto 0;padding:0 14px;position:relative;z-index:2;
+    display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:1 0 auto;border:1px solid var(--linea);background:#fff;color:var(--verde);
+    font-weight:700;font-size:14px;padding:11px 14px;border-radius:12px;cursor:pointer;
+    box-shadow:var(--sombra);white-space:nowrap}
+  nav.tabs button.activo{background:var(--verde);color:#fff;border-color:var(--verde)}
+  main{max-width:960px;margin:0 auto;padding:18px 14px 60px}
+  section.pagina{display:none}
+  section.pagina.activa{display:block;animation:entra .25s ease}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);
+    box-shadow:var(--sombra);padding:18px;margin-bottom:16px}
+  .tarjeta h2{font-size:21px;color:var(--verde);margin-bottom:4px}
+  .tarjeta h3{font-size:17px;color:var(--verde);margin-bottom:8px}
+  .sub{color:var(--gris);font-size:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:700;color:var(--verde);margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--linea);border-radius:10px;
+    font-size:15px;font-family:inherit;background:#fff;color:var(--tinta)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--verde-2);box-shadow:0 0 0 3px rgba(20,92,70,.15)}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fila3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:560px){.fila,.fila3{grid-template-columns:1fr}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;
+    font-weight:700;font-size:15px;padding:12px 18px;border-radius:12px;font-family:inherit;text-decoration:none}
+  .btn-primario{background:var(--verde);color:#fff}
+  .btn-primario:hover{background:var(--verde-2)}
+  .btn-dorado{background:var(--dorado);color:#fff}
+  .btn-dorado:hover{background:#b4831f}
+  .btn-claro{background:var(--verde-claro);color:var(--verde)}
+  .btn-peligro{background:#fbeae7;color:var(--rojo)}
+  .btn-block{width:100%;margin-top:14px}
+  .btn svg{flex:none}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);
+    padding:8px 6px;border-bottom:2px solid var(--linea)}
+  td{padding:10px 6px;border-bottom:1px solid #f0ead9;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tfoot td{font-weight:800;border-top:2px solid var(--verde);color:var(--verde)}
+  .tabla-scroll{overflow-x:auto}
+  .etiqueta{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;
+    background:var(--verde-claro);color:var(--verde)}
+  .etiqueta.dorado{background:#fbf0d3;color:#8a6410}
+  .etiqueta.gris{background:#eef0ee;color:var(--gris)}
+  .persona{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0ead9}
+  .persona:last-child{border-bottom:none}
+  .avatar{width:44px;height:44px;flex:none;border-radius:50%;background:var(--verde);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:18px;font-weight:700}
+  .avatar.barra{background:#7a5a17}.avatar.garrotero{background:#3f6d8e}.avatar.cocina{background:#8e4a3f}
+  .persona-info{flex:1;min-width:0}
+  .persona-info strong{display:block;font-size:15.5px}
+  .persona-info small{color:var(--gris);font-size:13px}
+  .persona-acciones{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .mini{border:1px solid var(--linea);background:#fff;color:var(--verde);border-radius:9px;
+    padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer}
+  .mini:hover{background:var(--verde-claro)}
+  .mini.rojo{color:var(--rojo)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px;box-shadow:var(--sombra)}
+  .kpi small{display:block;color:var(--gris);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
+  .kpi strong{font-size:21px;font-family:Georgia,serif;color:var(--verde)}
+  .kpi span{display:block;font-size:12.5px;color:var(--gris)}
+  .regla{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--linea);border-radius:12px;
+    padding:12px;margin-bottom:10px;cursor:pointer}
+  .regla input{width:auto;margin-top:3px;accent-color:var(--verde)}
+  .regla.seleccionada{border-color:var(--verde);background:var(--verde-claro)}
+  .regla b{display:block;color:var(--verde)}
+  .regla p{font-size:13.5px;color:var(--gris)}
+  .nota{background:#fbf0d3;border:1px solid #ecd9a0;border-radius:12px;padding:12px 14px;font-size:13.5px;
+    color:#6b4e0e;margin-bottom:16px}
+  .nota b{color:#6b4e0e}
+  .vacio{color:var(--gris);text-align:center;padding:22px 10px;font-size:14.5px}
+  .historial-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f0ead9}
+  .historial-item:last-child{border-bottom:none}
+  .historial-item .info{flex:1;min-width:0}
+  .historial-item strong{display:block}
+  .historial-item small{color:var(--gris)}
+  footer{max-width:960px;margin:0 auto;padding:0 14px 40px;color:var(--gris);font-size:12.5px;text-align:center}
+  .firma-linea{border-bottom:1.5px solid var(--tinta);height:34px}
+  /* ===== Acta imprimible ===== */
+  #acta-imprimible{display:none}
+  @media print{
+    body{background:#fff}
+    header.hero,nav.tabs,main,footer,.no-imprimir{display:none !important}
+    #acta-imprimible{display:block !important;color:#000;padding:10px 6px}
+    #acta-imprimible h1{font-size:24px;text-align:center}
+    #acta-imprimible .acta-sub{text-align:center;font-size:13px;margin:4px 0 18px}
+    #acta-imprimible table{font-size:13.5px}
+    #acta-imprimible th,#acta-imprimible td{border-bottom:1px solid #999}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="marca">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+        <circle cx="26" cy="26" r="25" fill="#c9972b"/>
+        <circle cx="26" cy="26" r="20.5" fill="none" stroke="#0d3b2e" stroke-width="1.6"/>
+        <path d="M26 12v6M26 34v6M14 26h6M32 26h6" stroke="#0d3b2e" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="26" cy="26" r="7.5" fill="#0d3b2e"/>
+        <text x="26" y="29.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#f3dfae" font-family="Georgia,serif">$</text>
+      </svg>
+      <div>
+        <h1>Tronco <span>· reparto de propinas</span></h1>
+        <p>Las propinas son parte del salario (art. 346 LFT) y el patrón no puede quedarse con nada. Aquí se registra, se reparte con una regla clara y queda el acta.</p>
+        <p class="negocio-nombre" id="hero-negocio"></p>
+      </div>
+    </div>
+    <div class="hero-datos">
+      <div class="hero-dato"><small>Propinas del periodo</small><strong id="hero-total">$0.00</strong></div>
+      <div class="hero-dato"><small>Equipo activo</small><strong id="hero-equipo">0 personas</strong></div>
+      <div class="hero-dato"><small>Regla vigente</small><strong id="hero-regla" style="font-size:16px">Por puntos</strong></div>
+      <div class="hero-dato"><small>Periodo</small><strong id="hero-periodo" style="font-size:16px">—</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button data-pagina="equipo" class="activo" role="tab">Equipo</button>
+  <button data-pagina="propinas" role="tab">Propinas</button>
+  <button data-pagina="reparto" role="tab">Reparto</button>
+  <button data-pagina="acta" role="tab">Acta</button>
+  <button data-pagina="historial" role="tab">Historial</button>
+  <button data-pagina="privacidad" role="tab">Privacidad</button>
+</nav>
+
+<main>
+  <!-- ============ EQUIPO ============ -->
+  <section id="pagina-equipo" class="pagina activa">
+    <div class="tarjeta">
+      <h2>Equipo del turno</h2>
+      <p class="sub">Cada persona tiene un puesto y puntos. Los puntos valen cuando el reparto es por puntos: mesero 5, barra 4, garrotero 3, cocina 3. Puedes cambiarlos.</p>
+      <label for="t-negocio">Nombre del negocio (sale en el acta)</label>
+      <input id="t-negocio" type="text" placeholder="Ej. Restaurante El Faro" maxlength="80">
+      <form id="form-persona">
+        <div class="fila">
+          <div>
+            <label for="p-nombre">Nombre completo</label>
+            <input id="p-nombre" type="text" placeholder="Ej. Ana Ruiz" required maxlength="60">
+          </div>
+          <div>
+            <label for="p-puesto">Puesto</label>
+            <select id="p-puesto">
+              <option value="mesero">Mesero · 5 pts</option>
+              <option value="barra">Barra · 4 pts</option>
+              <option value="garrotero">Garrotero · 3 pts</option>
+              <option value="cocina">Cocina · 3 pts</option>
+            </select>
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="p-puntos">Puntos del puesto</label>
+            <input id="p-puntos" type="number" min="1" max="10" step="1" value="5">
+          </div>
+          <div>
+            <label for="p-telefono">WhatsApp (10 dígitos, opcional)</label>
+            <input id="p-telefono" type="tel" inputmode="numeric" placeholder="Ej. 3312345678" maxlength="12">
+          </div>
+        </div>
+        <button class="btn btn-primario btn-block" type="submit">Agregar persona</button>
+      </form>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Puntos por puesto</h3>
+      <p class="sub">Cambia los puntos y se aplican a todo el equipo con ese puesto.</p>
+      <div class="fila3" id="puntos-puestos"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Personas registradas</h3>
+      <div id="lista-equipo"></div>
+    </div>
+  </section>
+
+  <!-- ============ PROPINAS ============ -->
+  <section id="pagina-propinas" class="pagina">
+    <div class="kpis">
+      <div class="kpi"><small>Efectivo</small><strong id="kpi-efectivo">$0</strong><span>del periodo</span></div>
+      <div class="kpi"><small>Tarjeta</small><strong id="kpi-tarjeta">$0</strong><span>del periodo</span></div>
+      <div class="kpi"><small>Digital / QR</small><strong id="kpi-digital">$0</strong><span>del periodo</span></div>
+      <div class="kpi"><small>Total</small><strong id="kpi-total">$0</strong><span id="kpi-turnos">0 turnos</span></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Registrar propinas del turno</h2>
+      <p class="sub">Anota lo que se juntó en el turno. Si sabes quién las generó, regístralo; si no, déjalo en “No se sabe”.</p>
+      <div class="fila">
+        <div>
+          <label for="t-periodo">Periodo (sale en el acta)</label>
+          <input id="t-periodo" type="text" maxlength="60">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn btn-claro" id="btn-nuevo-periodo" type="button" style="width:100%">Iniciar nuevo periodo</button>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:8px">“Iniciar nuevo periodo” borra los turnos de este periodo y pone las horas en 0. El equipo y el historial se conservan. Solo se puede iniciar cuando el periodo está liquidado (reparto guardado) y con el respaldo exportado.</p>
+      <div class="acciones">
+        <button class="btn btn-claro" id="btn-exportar-respaldo" type="button">Exportar respaldo (JSON)</button>
+        <button class="btn btn-claro" id="btn-restaurar-respaldo" type="button">Restaurar respaldo (JSON)</button>
+        <input id="archivo-respaldo" type="file" accept="application/json,.json" style="display:none">
+      </div>
+      <p class="sub" id="respaldo-estado" style="margin-top:8px">Sin respaldo exportado de este periodo.</p>
+      <form id="form-propina">
+        <div class="fila">
+          <div>
+            <label for="t-fecha">Fecha</label>
+            <input id="t-fecha" type="date" required>
+          </div>
+          <div>
+            <label for="t-turno">Turno</label>
+            <select id="t-turno">
+              <option value="Matutino">Matutino</option>
+              <option value="Vespertino">Vespertino</option>
+              <option value="Nocturno">Nocturno</option>
+            </select>
+          </div>
+        </div>
+        <div class="fila3">
+          <div>
+            <label for="t-efectivo">Efectivo ($)</label>
+            <input id="t-efectivo" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div>
+            <label for="t-tarjeta">Tarjeta ($)</label>
+            <input id="t-tarjeta" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div>
+            <label for="t-digital">Digital / QR ($)</label>
+            <input id="t-digital" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+        </div>
+        <label for="t-genero">¿Quién las generó? (opcional)</label>
+        <select id="t-genero"></select>
+        <button class="btn btn-primario btn-block" type="submit">Guardar propinas del turno</button>
+      </form>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Turnos registrados</h3>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Fecha</th><th>Turno</th><th>Generó</th><th class="num">Efectivo</th><th class="num">Tarjeta</th><th class="num">Digital</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody id="tabla-propinas"></tbody>
+          <tfoot><tr><td colspan="3">Total del periodo</td><td class="num" id="tot-efectivo">$0.00</td><td class="num" id="tot-tarjeta">$0.00</td><td class="num" id="tot-digital">$0.00</td><td class="num" id="tot-general">$0.00</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div id="vacio-propinas" class="vacio">Aún no hay turnos registrados en este periodo.</div>
+    </div>
+  </section>
+
+  <!-- ============ REPARTO ============ -->
+  <section id="pagina-reparto" class="pagina">
+    <div class="tarjeta">
+      <h2>Regla de reparto</h2>
+      <p class="sub">Elige una. La regla queda escrita en el acta para que todos sepan cómo se repartió.</p>
+      <div id="reglas">
+        <label class="regla" data-regla="iguales">
+          <input type="radio" name="regla" value="iguales">
+          <span><b>Partes iguales</b><p>El total se divide entre todas las personas del equipo, sin importar horas ni puesto.</p></span>
+        </label>
+        <label class="regla" data-regla="horas">
+          <input type="radio" name="regla" value="horas">
+          <span><b>Por horas trabajadas</b><p>Cada quien recibe en proporción a las horas que trabajó en el periodo.</p></span>
+        </label>
+        <label class="regla" data-regla="puntos">
+          <input type="radio" name="regla" value="puntos">
+          <span><b>Por puntos (puesto × horas)</b><p>Se multiplica los puntos del puesto por las horas trabajadas. Es la regla más usada en restaurantes.</p></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Horas trabajadas en el periodo</h3>
+      <p class="sub">Ajusta las horas de cada persona. Se usan para las reglas por horas y por puntos.</p>
+      <div id="lista-horas"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Resultado del reparto</h2>
+      <p class="sub" id="reparto-resumen">—</p>
+      <p class="sub" id="reparto-liquidado" style="display:none"></p>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Persona</th><th>Puesto</th><th class="num">Horas</th><th>Detalle del cálculo</th><th class="num">Le toca</th></tr></thead>
+          <tbody id="tabla-reparto"></tbody>
+          <tfoot><tr><td colspan="4">Total repartido</td><td class="num" id="reparto-total">$0.00</td></tr></tfoot>
+        </table>
+      </div>
+      <div id="reparto-vacio" class="vacio">Registra propinas para calcular el reparto.</div>
+      <div class="acciones">
+        <button class="btn btn-dorado" id="btn-guardar-reparto" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 2h9l3 3v9H2V2z" stroke="#fff" stroke-width="1.5"/><path d="M5 2v4h5V2M5 14v-5h6v5" stroke="#fff" stroke-width="1.5"/></svg>
+          Guardar reparto en historial
+        </button>
+        <button class="btn btn-claro" id="btn-ver-acta" type="button">Ver acta para imprimir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTA ============ -->
+  <section id="pagina-acta" class="pagina">
+    <div class="tarjeta">
+      <h2>Acta de reparto</h2>
+      <p class="sub">Registro interno del reparto del periodo. Al imprimir sale solo el acta, limpia, lista para que el equipo la firme.</p>
+      <div id="acta-vista"></div>
+      <div class="acciones">
+        <button class="btn btn-primario" id="btn-imprimir" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 5V2h8v3M4 13H2V6h12v7h-2M4 11h8v3H4v-3z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          Imprimir acta
+        </button>
+        <button class="btn btn-claro" id="btn-compartir-acta" type="button">Compartir por WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORIAL ============ -->
+  <section id="pagina-historial" class="pagina">
+    <div class="tarjeta">
+      <h2>Historial de repartos</h2>
+      <p class="sub">Cada reparto guardado queda aquí. Se guarda en este dispositivo (localStorage).</p>
+      <div id="lista-historial"></div>
+      <div class="acciones">
+        <button class="btn btn-peligro" id="btn-limpiar-historial" type="button">Borrar historial</button>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Enlace de propina por mesero</h3>
+      <p class="sub">Cada mesero tiene su enlace de WhatsApp con un mensaje listo para que el cliente le deje propina digital directo. Agrega el número de WhatsApp de cada mesero en Equipo.</p>
+      <div id="lista-enlaces"></div>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACIDAD ============ -->
+  <section id="pagina-privacidad" class="pagina">
+    <div class="tarjeta">
+      <h2>Privacidad</h2>
+      <p class="sub">Tus datos viven solo en tu dispositivo, y tú tienes el control.</p>
+      <p style="margin-bottom:10px">Esta aplicación guarda tus datos <b>solo en tu propio dispositivo</b>, en el almacenamiento local del navegador (localStorage). <b>No se envía ningún dato a ningún servidor ni a terceros.</b></p>
+      <p style="margin-bottom:10px"><b>Servicio externo al tocar un botón:</b> al tocar un botón de WhatsApp (compartir el acta, compartir un reparto del historial o abrir el enlace de propina de un mesero), tu navegador abre WhatsApp (wa.me) con los datos que tú elegiste compartir en ese momento (nombres del equipo, montos del reparto y, en el enlace de propina, el número de WhatsApp del mesero). Fuera de esos botones que tú tocas, la aplicación no llama a ningún servicio externo.</p>
+      <p style="margin-bottom:6px"><b>Qué datos se guardan:</b></p>
+      <ul style="margin:0 0 10px 20px">
+        <li>Negocio y periodo: nombre del negocio y nombre del periodo.</li>
+        <li>Equipo: nombre completo, puesto, puntos, horas trabajadas y número de WhatsApp (opcional) de cada persona.</li>
+        <li>Turnos de propinas: fecha, turno, montos en efectivo, tarjeta y digital/QR, y quién las generó.</li>
+        <li>Repartos e historial: regla aplicada, montos que le tocan a cada persona y actas de reparto con nombres, puestos, horas, puntos y montos.</li>
+        <li>Respaldos por periodo (claves <code>tronco_respaldo_&lt;periodo&gt;</code>): una copia del periodo vigente guardada en este navegador al exportar el respaldo.</li>
+      </ul>
+      <p style="margin-bottom:10px"><b>Para qué se usan:</b> únicamente para que la aplicación funcione (mostrar tus registros, calcular el reparto y recordarte tus datos cuando vuelvas a abrirla).</p>
+      <p style="margin-bottom:10px"><b>Tú tienes el control:</b> puedes borrar todos tus datos cuando quieras con el botón “Borrar mis datos” de esta misma sección. Al borrarlos se eliminan también todos los respaldos por periodo y las actas, y la aplicación vuelve a su estado inicial, como recién instalada (con los datos de ejemplo que trae por diseño en la primera ejecución).</p>
+      <p class="sub">Aviso: los datos viven sin cifrar en el almacenamiento local de este dispositivo; cualquier persona con acceso a este dispositivo y a este navegador puede leerlos. No compartas este dispositivo sin cerrar tu sesión ni guardes en la app datos que no quieras que se vean en él.</p>
+      <p><b>Contacto:</b> Miguel Ángel González — miguelg75@hotmail.com</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Borrar mis datos</h3>
+      <p class="sub">Borra <b>todos</b> los datos de esta aplicación guardados en este dispositivo: la clave principal (<code>tronco_reparto_v1</code>), <b>todos</b> los respaldos por periodo (<code>tronco_respaldo_…</code>), con sus actas, equipo, turnos e historial, y la copia de seguridad guardada antes de la última restauración (<code>tronco_antes_de_restaurar</code>). Después, la aplicación vuelve a su estado inicial.</p>
+      <div class="acciones">
+        <button class="btn btn-peligro" id="btn-borrar-datos" type="button">Borrar mis datos</button>
+      </div>
+      <p class="sub">Se te pedirá confirmación antes de borrar. Esta acción no se puede deshacer. Si antes quieres conservar una copia, expórtala desde Propinas (“Exportar respaldo (JSON)”).</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Tronco · Reparto de propinas — Las propinas son parte del salario (art. 346 LFT). El patrón no puede quedarse con ninguna parte. Los datos se guardan solo en este dispositivo. RFC GOGM750802BP7 · <a href="https://wa.me/523333150748">WhatsApp 33 3315 0748</a>
+</footer>
+
+<!-- Acta que se imprime -->
+<div id="acta-imprimible" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ================= Datos ================= */
+var CLAVE = "tronco_reparto_v1";
+var PUNTOS_DEFECTO = { mesero: 5, barra: 4, garrotero: 3, cocina: 3 };
+var ETIQUETAS_PUESTO = { mesero: "Mesero", barra: "Barra", garrotero: "Garrotero", cocina: "Cocina" };
+var ETIQUETAS_REGLA = { iguales: "Partes iguales", horas: "Por horas trabajadas", puntos: "Por puntos (puesto × horas)" };
+
+function datosEjemplo() {
+  return {
+    negocio: "Restaurante El Faro",
+    periodo: "Semana 30 nov – 6 dic 2026",
+    periodoId: "per-demo",
+    regla: "puntos",
+    puntos: { mesero: 5, barra: 4, garrotero: 3, cocina: 3 },
+    equipo: [
+      { id: "p1", nombre: "Ana Ruiz", puesto: "mesero", puntos: 5, horas: 42, telefono: "3312345678" },
+      { id: "p2", nombre: "Carlos Méndez", puesto: "mesero", puntos: 5, horas: 40, telefono: "3323456789" },
+      { id: "p3", nombre: "Luis Torres", puesto: "barra", puntos: 4, horas: 38, telefono: "" },
+      { id: "p4", nombre: "Sofía Herrera", puesto: "garrotero", puntos: 3, horas: 36, telefono: "" },
+      { id: "p5", nombre: "Diego Ramírez", puesto: "cocina", puntos: 3, horas: 40, telefono: "" },
+      { id: "p6", nombre: "Mariana López", puesto: "mesero", puntos: 5, horas: 44, telefono: "3334567890" }
+    ],
+    propinas: [
+      { id: "t1", fecha: "2026-11-30", turno: "Matutino", efectivo: 820, tarjeta: 640, digital: 180, genero: "p1" },
+      { id: "t2", fecha: "2026-11-30", turno: "Vespertino", efectivo: 1150, tarjeta: 900, digital: 320, genero: "p2" },
+      { id: "t3", fecha: "2026-12-01", turno: "Matutino", efectivo: 760, tarjeta: 540, digital: 150, genero: "p6" },
+      { id: "t4", fecha: "2026-12-01", turno: "Vespertino", efectivo: 1280, tarjeta: 1020, digital: 410, genero: "p1" },
+      { id: "t5", fecha: "2026-12-02", turno: "Matutino", efectivo: 690, tarjeta: 480, digital: 120, genero: "p2" },
+      { id: "t6", fecha: "2026-12-02", turno: "Vespertino", efectivo: 1420, tarjeta: 1100, digital: 380, genero: "p6" },
+      { id: "t7", fecha: "2026-12-03", turno: "Matutino", efectivo: 880, tarjeta: 610, digital: 210, genero: "p1" },
+      { id: "t8", fecha: "2026-12-03", turno: "Vespertino", efectivo: 1560, tarjeta: 1240, digital: 460, genero: "p2" },
+      { id: "t9", fecha: "2026-12-04", turno: "Matutino", efectivo: 1040, tarjeta: 820, digital: 290, genero: "p6" },
+      { id: "t10", fecha: "2026-12-04", turno: "Vespertino", efectivo: 1980, tarjeta: 1650, digital: 620, genero: "p1" },
+      { id: "t11", fecha: "2026-12-05", turno: "Matutino", efectivo: 1320, tarjeta: 980, digital: 350, genero: "p2" },
+      { id: "t12", fecha: "2026-12-05", turno: "Vespertino", efectivo: 2140, tarjeta: 1780, digital: 690, genero: "p6" }
+    ],
+    historial: [],
+    // TRON-001/002/003: liquidación del periodo vigente, acta congelada y respaldo.
+    liquidacion: null,
+    actaCongelada: null,
+    respaldo: null
+  };
+}
+
+/* ============ Privacidad y seguridad (2026-12-06) ============
+   Los datos de localStorage pueden venir manipulados (tipos incorrectos,
+   JSON roto, texto con HTML en cualquier campo, puntos como texto con
+   código). cargar() nunca confía en lo guardado: sanitizarEstado()
+   reconstruye cada registro con tipos y rangos válidos; lo que no pasa
+   se descarta o se acota. Así ningún dato guardado puede romper la app,
+   alterar el reparto ni inyectar HTML al mostrarse. */
+function numSeguro(v, min, max, def) {
+  var n = Number(v);
+  if (!isFinite(n)) return def;
+  if (n < min) return min;
+  if (n > max) return max;
+  return n;
+}
+function txtSeguro(v) { return (typeof v === "string") ? v : ""; }
+function idSeguro(v) { return (typeof v === "string" && v.trim()) ? v : uid("x"); }
+var PUESTOS = ["mesero", "barra", "garrotero", "cocina"];
+function sanitizarActa(a) {
+  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+  var filas = [];
+  if (Array.isArray(a.filas)) a.filas.forEach(function (f) {
+    if (!f || typeof f !== "object") return;
+    filas.push({
+      nombre: txtSeguro(f.nombre),
+      puesto: PUESTOS.indexOf(f.puesto) >= 0 ? f.puesto : "mesero",
+      puntos: numSeguro(f.puntos, 0, 10, 0), horas: numSeguro(f.horas, 0, 80, 0),
+      detalle: txtSeguro(f.detalle), monto: numSeguro(f.monto, 0, 1e12, 0)
+    });
+  });
+  var tot = (a.totales && typeof a.totales === "object") ? a.totales : {};
+  return {
+    actaId: txtSeguro(a.actaId), fechaCierre: txtSeguro(a.fechaCierre),
+    fechaCierreISO: txtSeguro(a.fechaCierreISO), negocio: txtSeguro(a.negocio),
+    periodo: txtSeguro(a.periodo), periodoId: txtSeguro(a.periodoId),
+    regla: (["iguales", "horas", "puntos"].indexOf(a.regla) >= 0) ? a.regla : "puntos",
+    reglaTexto: txtSeguro(a.reglaTexto),
+    totales: {
+      efectivo: numSeguro(tot.efectivo, 0, 1e12, 0), tarjeta: numSeguro(tot.tarjeta, 0, 1e12, 0),
+      digital: numSeguro(tot.digital, 0, 1e12, 0), total: numSeguro(tot.total, 0, 1e12, 0)
+    },
+    filas: filas, total: numSeguro(a.total, 0, 1e12, 0)
+  };
+}
+function sanitizarEstado(e) {
+  if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+  if (!Array.isArray(e.equipo) || !Array.isArray(e.propinas) || !Array.isArray(e.historial)) return null;
+  var out = {
+    negocio: txtSeguro(e.negocio) || "Mi negocio",
+    periodo: txtSeguro(e.periodo) || "Semana actual",
+    periodoId: (typeof e.periodoId === "string" && e.periodoId) ? e.periodoId : uid("per"),
+    regla: (["iguales", "horas", "puntos"].indexOf(e.regla) >= 0) ? e.regla : "puntos",
+    puntos: {}, equipo: [], propinas: [], historial: [],
+    liquidacion: null, actaCongelada: null, respaldo: null
+  };
+  PUESTOS.forEach(function (pu) {
+    out.puntos[pu] = numSeguro(e.puntos && e.puntos[pu], 1, 10, PUNTOS_DEFECTO[pu]);
+  });
+  var ids = {};
+  e.equipo.forEach(function (p) {
+    if (!p || typeof p !== "object") return;
+    var id = idSeguro(p.id); if (ids[id]) return; ids[id] = true;
+    var puesto = PUESTOS.indexOf(p.puesto) >= 0 ? p.puesto : "mesero";
+    out.equipo.push({
+      id: id, nombre: txtSeguro(p.nombre), puesto: puesto,
+      puntos: numSeguro(p.puntos, 1, 10, out.puntos[puesto]),
+      horas: numSeguro(p.horas, 0, 80, 0),
+      telefono: String(p.telefono == null ? "" : p.telefono).replace(/\D/g, "").slice(-10)
+    });
+  });
+  e.propinas.forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    out.propinas.push({
+      id: idSeguro(r.id),
+      fecha: (typeof r.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.fecha)) ? r.fecha : "",
+      turno: txtSeguro(r.turno),
+      efectivo: numSeguro(r.efectivo, 0, 999999999.99, 0),
+      tarjeta: numSeguro(r.tarjeta, 0, 999999999.99, 0),
+      digital: numSeguro(r.digital, 0, 999999999.99, 0),
+      genero: txtSeguro(r.genero)
+    });
+  });
+  e.historial.forEach(function (h) {
+    if (!h || typeof h !== "object") return;
+    var det = [];
+    if (Array.isArray(h.detalle)) h.detalle.forEach(function (d) {
+      if (!d || typeof d !== "object") return;
+      det.push({ nombre: txtSeguro(d.nombre), monto: numSeguro(d.monto, 0, 1e12, 0) });
+    });
+    out.historial.push({
+      id: idSeguro(h.id), actaId: txtSeguro(h.actaId), fechaGuardado: txtSeguro(h.fechaGuardado),
+      periodo: txtSeguro(h.periodo), reglaTexto: txtSeguro(h.reglaTexto),
+      total: numSeguro(h.total, 0, 1e12, 0), detalle: det, acta: sanitizarActa(h.acta)
+    });
+  });
+  if (e.liquidacion && typeof e.liquidacion === "object") out.liquidacion = {
+    periodoId: txtSeguro(e.liquidacion.periodoId), periodo: txtSeguro(e.liquidacion.periodo),
+    actaId: txtSeguro(e.liquidacion.actaId), fecha: txtSeguro(e.liquidacion.fecha)
+  };
+  out.actaCongelada = sanitizarActa(e.actaCongelada);
+  if (e.respaldo && typeof e.respaldo === "object") out.respaldo = {
+    periodoId: txtSeguro(e.respaldo.periodoId), actaId: txtSeguro(e.respaldo.actaId),
+    fecha: txtSeguro(e.respaldo.fecha), tamanoBytes: numSeguro(e.respaldo.tamanoBytes, 0, 1e9, 0),
+    copiaClave: txtSeguro(e.respaldo.copiaClave), descargaArchivo: e.respaldo.descargaArchivo === true
+  };
+  return out;
+}
+
+/* Ayudantes de Claude (auditoría): etiquetaPuesto() es la consulta de
+   puesto por lista cerrada que usan los renders; sObj() valida objetos
+   en restaurarRespaldoTexto(). El saneamiento en sí sigue siendo el del
+   pase de privacidad (sanitizarEstado de arriba): devuelve null si la
+   estructura es inválida para que cargar() reponga el ejemplo. */
+function etiquetaPuesto(v) {
+  return Object.prototype.hasOwnProperty.call(ETIQUETAS_PUESTO, v) ? ETIQUETAS_PUESTO[v] : "—";
+}
+function sObj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : null; }
+var estado = null;
+function cargar() {
+  try {
+    var raw = localStorage.getItem(CLAVE);
+    if (raw) {
+      var s = sanitizarEstado(JSON.parse(raw));
+      if (s) { estado = s; guardar(); return; }
+    }
+  } catch (e) { /* datos corruptos: se reponen con el ejemplo */ }
+  estado = datosEjemplo();
+  guardar();
+}
+/* Borra TODAS las claves de localStorage de esta app: la principal
+   (tronco_reparto_v1), TODOS los respaldos por periodo
+   (tronco_respaldo_<periodoId>, de cualquier periodo), con sus actas, y la
+   copia de seguridad guardada antes de la última restauración
+   (tronco_antes_de_restaurar, FUS-TRON-01: antes quedaba conservada y el
+   botón prometía borrar todos los datos). Deja la app en su estado
+   inicial, como recién instalada. */
+function borrarMisDatos() {
+  try {
+    localStorage.removeItem(CLAVE);
+    localStorage.removeItem("tronco_antes_de_restaurar");
+    var claves = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("tronco_respaldo_") === 0) claves.push(k);
+    }
+    claves.forEach(function (k) { localStorage.removeItem(k); });
+  } catch (e) { /* almacenamiento no disponible */ }
+  estado = datosEjemplo();
+  guardar();
+  renderTodo();
+}
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* almacenamiento no disponible */ }
+}
+// Fecha de HOY en la zona horaria del dispositivo (no UTC): a las 20:00 en CDMX
+// toISOString() ya devuelve el día siguiente.
+function hoyLocalISO() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function uid(prefijo) { return prefijo + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+
+/* ================= Utilidades ================= */
+function $(id) { return document.getElementById(id); }
+function dinero(n) {
+  return "$" + Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fechaCorta(iso) {
+  if (!iso || typeof iso !== "string") return "—";
+  var partes = iso.split("-");
+  if (partes.length !== 3) return "—";
+  var meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  var mes = meses[parseInt(partes[1], 10) - 1];
+  if (!mes) return "—";
+  return parseInt(partes[2], 10) + " " + mes + " " + partes[0];
+}
+function escapar(texto) {
+  return String(texto == null ? "" : texto).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function nombrePersona(id) {
+  var p = estado.equipo.find(function (x) { return x.id === id; });
+  return p ? p.nombre : "No se sabe";
+}
+function totalesPropinas() {
+  var t = { efectivo: 0, tarjeta: 0, digital: 0, total: 0 };
+  estado.propinas.forEach(function (r) {
+    t.efectivo += Number(r.efectivo) || 0;
+    t.tarjeta += Number(r.tarjeta) || 0;
+    t.digital += Number(r.digital) || 0;
+  });
+  t.total = t.efectivo + t.tarjeta + t.digital;
+  return t;
+}
+
+/* ================= Cálculo del reparto ================= */
+function calcularReparto() {
+  var total = totalesPropinas().total;
+  var equipo = estado.equipo;
+  if (!equipo.length || total <= 0) return { total: total, filas: [] };
+  var pesos = equipo.map(function (p) {
+    if (estado.regla === "iguales") return { persona: p, peso: 1, detalle: "1 parte de " + equipo.length };
+    if (estado.regla === "horas") return { persona: p, peso: Number(p.horas) || 0, detalle: (Number(p.horas) || 0) + " h trabajadas" };
+    var pts = Number(p.puntos) || 0, hrs = Number(p.horas) || 0;
+    return { persona: p, peso: pts * hrs, detalle: pts + " pts × " + hrs + " h = " + (pts * hrs) + " puntos" };
+  });
+  var sumaPesos = pesos.reduce(function (a, b) { return a + b.peso; }, 0);
+  if (sumaPesos <= 0) return { total: total, filas: [] };
+  // Reparto en centavos: piso por persona y el resto se asigna por mayor fracción,
+  // para que la suma cuadre exactamente con el total.
+  var filas = pesos.map(function (w) {
+    var exacto = total * w.peso / sumaPesos;
+    var centavos = Math.floor(exacto * 100);
+    return { persona: w.persona, detalle: w.detalle, centavos: centavos, fraccion: exacto * 100 - centavos };
+  });
+  var asignado = filas.reduce(function (a, f) { return a + f.centavos; }, 0);
+  var resto = Math.round(total * 100) - asignado;
+  var orden = filas.slice().sort(function (a, b) { return b.fraccion - a.fraccion; });
+  var i = 0;
+  while (resto > 0 && orden.length) { orden[i % orden.length].centavos += 1; resto--; i++; }
+  filas.forEach(function (f) { f.monto = f.centavos / 100; });
+  return { total: total, filas: filas };
+}
+
+/* ================= Acta congelada (TRON-001) ================= */
+// Folio único del acta: ACTA-AAAAMMDD-XXXX (4 caracteres sin ambigüedad).
+function generarActaId() {
+  var f = new Date();
+  var ymd = f.getFullYear() + String(f.getMonth() + 1).padStart(2, "0") + String(f.getDate()).padStart(2, "0");
+  var alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var id;
+  do {
+    var azar = "";
+    for (var i = 0; i < 4; i++) azar += alfabeto[Math.floor(Math.random() * alfabeto.length)];
+    id = "ACTA-" + ymd + "-" + azar;
+  } while (estado.historial.some(function (h) { return h.actaId === id; }));
+  return id;
+}
+
+// Construye la instantánea del acta: solo valores planos copiados del momento
+// del cierre (o del borrador en vivo). Nada de referencias al estado vivo.
+function construirActa(res, actaId) {
+  var t = totalesPropinas();
+  var ahora = new Date();
+  return {
+    actaId: actaId || "BORRADOR — sin cerrar",
+    fechaCierre: ahora.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) +
+      " " + ahora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+    fechaCierreISO: ahora.toISOString(),
+    negocio: estado.negocio || "—",
+    periodo: estado.periodo,
+    periodoId: estado.periodoId,
+    regla: estado.regla,
+    reglaTexto: ETIQUETAS_REGLA[estado.regla],
+    totales: { efectivo: t.efectivo, tarjeta: t.tarjeta, digital: t.digital, total: t.total },
+    filas: res.filas.map(function (f) {
+      return {
+        nombre: f.persona.nombre, puesto: f.persona.puesto,
+        puntos: Number(f.persona.puntos) || 0, horas: Number(f.persona.horas) || 0,
+        detalle: f.detalle, monto: f.monto
+      };
+    }),
+    total: res.total
+  };
+}
+
+// Congela el reparto en el momento del cierre y guarda la instantánea.
+function congelarActa(res) {
+  var acta = construirActa(res, generarActaId());
+  estado.actaCongelada = acta;
+  return acta;
+}
+
+// TRON-002: el periodo vigente ya fue liquidado (guardado con su acta).
+function periodoLiquidado() {
+  return !!(estado.liquidacion && estado.liquidacion.periodoId === estado.periodoId);
+}
+// TRON-003: ya se exportó un respaldo del periodo vigente.
+function periodoRespaldado() {
+  return !!(estado.respaldo && estado.respaldo.periodoId === estado.periodoId);
+}
+// TRON-003: hay datos que se perderían al iniciar un nuevo periodo.
+function periodoTieneDatos() {
+  return estado.propinas.length > 0 ||
+    estado.equipo.some(function (p) { return (Number(p.horas) || 0) > 0; });
+}
+
+/* ================= Render ================= */
+function mostrarPagina(nombre) {
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.classList.toggle("activo", b.dataset.pagina === nombre);
+  });
+  document.querySelectorAll("section.pagina").forEach(function (s) {
+    s.classList.toggle("activa", s.id === "pagina-" + nombre);
+  });
+}
+
+function renderHero() {
+  var t = totalesPropinas();
+  $("hero-total").textContent = dinero(t.total);
+  $("hero-equipo").textContent = estado.equipo.length + (estado.equipo.length === 1 ? " persona" : " personas");
+  $("hero-regla").textContent = ETIQUETAS_REGLA[estado.regla] || "—";
+  $("hero-periodo").textContent = estado.periodo;
+  $("hero-negocio").textContent = estado.negocio || "";
+}
+
+function renderPuntosPuestos() {
+  var cont = $("puntos-puestos");
+  cont.innerHTML = "";
+  Object.keys(PUNTOS_DEFECTO).forEach(function (puesto) {
+    var div = document.createElement("div");
+    div.innerHTML = '<label for="pts-' + puesto + '">' + ETIQUETAS_PUESTO[puesto] + '</label>' +
+      '<input id="pts-' + puesto + '" type="number" min="1" max="10" step="1" value="' + estado.puntos[puesto] + '">';
+    cont.appendChild(div);
+    div.querySelector("input").addEventListener("change", function (e) {
+      var v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
+      estado.puntos[puesto] = v;
+      estado.equipo.forEach(function (p) { if (p.puesto === puesto) p.puntos = v; });
+      guardar(); renderTodo();
+    });
+  });
+}
+
+function renderEquipo() {
+  var cont = $("lista-equipo");
+  cont.innerHTML = "";
+  if (!estado.equipo.length) { cont.innerHTML = '<div class="vacio">Sin equipo todavía. Agrega a la primera persona arriba.</div>'; return; }
+  estado.equipo.forEach(function (p) {
+    var div = document.createElement("div");
+    div.className = "persona";
+    var iniciales = p.nombre.split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+    div.innerHTML =
+      '<div class="avatar ' + escapar(p.puesto) + '">' + escapar(iniciales) + '</div>' +
+      '<div class="persona-info"><strong>' + escapar(p.nombre) + '</strong>' +
+      '<small>' + etiquetaPuesto(p.puesto) + ' · ' + (Number(p.puntos) || 0) + ' pts · ' + (Number(p.horas) || 0) + ' h/semana' +
+      (p.telefono ? ' · WhatsApp ' + escapar(p.telefono) : ' · sin WhatsApp') + '</small></div>' +
+      '<div class="persona-acciones">' +
+      '<button class="mini" data-accion="enlace" data-id="' + escapar(p.id) + '">Enlace de propina</button>' +
+      '<button class="mini rojo" data-accion="quitar" data-id="' + escapar(p.id) + '">Quitar</button></div>';
+    cont.appendChild(div);
+  });
+  cont.querySelectorAll("button[data-accion]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.id;
+      if (b.dataset.accion === "quitar") {
+        estado.equipo = estado.equipo.filter(function (p) { return p.id !== id; });
+        guardar(); renderTodo();
+      } else {
+        mostrarEnlacePropina(id);
+      }
+    });
+  });
+}
+
+function renderPropinas() {
+  var t = totalesPropinas();
+  if (document.activeElement !== $("t-periodo")) $("t-periodo").value = estado.periodo;
+  if (document.activeElement !== $("t-negocio")) $("t-negocio").value = estado.negocio || "";
+  $("kpi-efectivo").textContent = dinero(t.efectivo);
+  $("kpi-tarjeta").textContent = dinero(t.tarjeta);
+  $("kpi-digital").textContent = dinero(t.digital);
+  $("kpi-total").textContent = dinero(t.total);
+  $("kpi-turnos").textContent = estado.propinas.length + (estado.propinas.length === 1 ? " turno" : " turnos");
+  $("tot-efectivo").textContent = dinero(t.efectivo);
+  $("tot-tarjeta").textContent = dinero(t.tarjeta);
+  $("tot-digital").textContent = dinero(t.digital);
+  $("tot-general").textContent = dinero(t.total);
+
+  var sel = $("t-genero");
+  sel.innerHTML = '<option value="">No se sabe</option>';
+  estado.equipo.forEach(function (p) {
+    var o = document.createElement("option");
+    o.value = p.id; o.textContent = p.nombre + " (" + ETIQUETAS_PUESTO[p.puesto] + ")";
+    sel.appendChild(o);
+  });
+
+  var cuerpo = $("tabla-propinas");
+  cuerpo.innerHTML = "";
+  var ordenadas = estado.propinas.slice().sort(function (a, b) {
+    return (a.fecha + a.turno) < (b.fecha + b.turno) ? 1 : -1;
+  });
+  ordenadas.forEach(function (r) {
+    var tr = document.createElement("tr");
+    var total = (Number(r.efectivo) || 0) + (Number(r.tarjeta) || 0) + (Number(r.digital) || 0);
+    tr.innerHTML = "<td>" + fechaCorta(r.fecha) + "</td><td>" + escapar(r.turno) + "</td><td>" +
+      escapar(nombrePersona(r.genero)) + "</td><td class='num'>" + dinero(r.efectivo) + "</td><td class='num'>" +
+      dinero(r.tarjeta) + "</td><td class='num'>" + dinero(r.digital) + "</td><td class='num'><strong>" +
+      dinero(total) + "</strong></td>" +
+      "<td><button class='mini rojo' data-borrar='" + escapar(r.id) + "'>Borrar</button></td>";
+    cuerpo.appendChild(tr);
+  });
+  $("vacio-propinas").style.display = estado.propinas.length ? "none" : "block";
+  cuerpo.querySelectorAll("button[data-borrar]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      estado.propinas = estado.propinas.filter(function (r) { return r.id !== b.dataset.borrar; });
+      guardar(); renderTodo();
+    });
+  });
+}
+
+function renderHoras() {
+  var cont = $("lista-horas");
+  cont.innerHTML = "";
+  estado.equipo.forEach(function (p) {
+    var div = document.createElement("div");
+    div.className = "persona";
+    div.innerHTML = '<div class="persona-info"><strong>' + escapar(p.nombre) + '</strong>' +
+      '<small>' + etiquetaPuesto(p.puesto) + ' · ' + (Number(p.puntos) || 0) + ' pts</small></div>' +
+      '<div style="display:flex;align-items:center;gap:6px"><input type="number" min="0" max="80" step="1" ' +
+      'value="' + (Number(p.horas) || 0) + '" data-horas="' + escapar(p.id) + '" style="width:90px;text-align:right" aria-label="Horas de ' +
+      escapar(p.nombre) + '"><span style="color:var(--gris);font-size:13px">h</span></div>';
+    cont.appendChild(div);
+    div.querySelector("input").addEventListener("change", function (e) {
+      p.horas = Math.max(0, Math.min(80, parseInt(e.target.value, 10) || 0));
+      guardar(); renderTodo();
+    });
+  });
+}
+
+function renderReglas() {
+  document.querySelectorAll("#reglas .regla").forEach(function (el) {
+    var es = el.dataset.regla === estado.regla;
+    el.classList.toggle("seleccionada", es);
+    el.querySelector("input").checked = es;
+  });
+}
+
+function renderReparto() {
+  renderReglas();
+  var res = calcularReparto();
+  var cuerpo = $("tabla-reparto");
+  cuerpo.innerHTML = "";
+  var t = totalesPropinas();
+  // TRON-002: aviso visible de que el periodo ya está liquidado.
+  var liq = $("reparto-liquidado");
+  if (periodoLiquidado()) {
+    liq.style.display = "block";
+    liq.innerHTML = "<b>Periodo liquidado con el acta " + escapar(estado.liquidacion.actaId) + ".</b> " +
+      "No se puede guardar dos veces; el acta quedó congelada.";
+  } else {
+    liq.style.display = "none";
+    liq.textContent = "";
+  }
+  if (res.filas.length) {
+    $("reparto-resumen").textContent = "Total a repartir: " + dinero(res.total) + " · Regla: " +
+      ETIQUETAS_REGLA[estado.regla] + " · " + estado.equipo.length + " personas.";
+    res.filas.forEach(function (f) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td><strong>" + escapar(f.persona.nombre) + "</strong></td><td>" +
+        etiquetaPuesto(f.persona.puesto) + " · " + (Number(f.persona.puntos) || 0) + " pts</td><td class='num'>" +
+        (Number(f.persona.horas) || 0) + "</td><td style='font-size:13.5px;color:var(--gris)'>" +
+        escapar(f.detalle) + "</td><td class='num'><strong>" + dinero(f.monto) + "</strong></td>";
+      cuerpo.appendChild(tr);
+    });
+    $("reparto-total").textContent = dinero(res.total);
+    $("reparto-vacio").style.display = "none";
+    $("btn-guardar-reparto").disabled = false;
+  } else {
+    $("reparto-resumen").textContent = t.total <= 0
+      ? "Aún no hay propinas registradas en el periodo."
+      : "Agrega personas al equipo para calcular el reparto.";
+    $("reparto-total").textContent = dinero(0);
+    $("reparto-vacio").style.display = "block";
+    $("btn-guardar-reparto").disabled = true;
+  }
+}
+
+function htmlActa(acta) {
+  // TRON-001: el acta se renderiza SOLO desde el objeto acta (instantánea
+  // congelada al cierre). Nunca lee el estado vivo: ni horas, ni puntos,
+  // ni negocio, ni periodo, ni totales actuales.
+  var t = acta.totales;
+  var filas = acta.filas.map(function (f) {
+    return "<tr><td>" + escapar(f.nombre) + "</td><td>" + etiquetaPuesto(f.puesto) +
+      "</td><td class='num'>" + (Number(f.horas) || 0) + "</td><td>" + escapar(f.detalle) +
+      "</td><td class='num'>" + dinero(f.monto) + "</td></tr>";
+  }).join("");
+  var firmas = acta.filas.map(function (f) {
+    return "<tr><td>" + escapar(f.nombre) + "</td><td>" + etiquetaPuesto(f.puesto) +
+      "</td><td><div class='firma-linea'></div></td></tr>";
+  }).join("");
+  return "<h2 style='color:var(--verde)'>Acta de reparto de propinas</h2>" +
+    "<p><strong>Acta:</strong> " + escapar(acta.actaId) + " &nbsp;·&nbsp; <strong>Fecha de cierre:</strong> " +
+    escapar(acta.fechaCierre) + "</p>" +
+    "<p><strong>Negocio:</strong> " + escapar(acta.negocio) + "</p>" +
+    "<p><strong>Periodo:</strong> " + escapar(acta.periodo) + "</p>" +
+    "<p><strong>Regla aplicada:</strong> " + escapar(acta.reglaTexto) + "</p>" +
+    "<p><strong>Total de propinas:</strong> " + dinero(t.total) + " (efectivo " + dinero(t.efectivo) +
+    " · tarjeta " + dinero(t.tarjeta) + " · digital/QR " + dinero(t.digital) + ")</p>" +
+    "<p>Registro interno del reparto de propinas con la regla acordada por el equipo. Referencia: el art. 346 de la LFT establece que " +
+    "los patrones no pueden reservarse ni tener participación alguna en las propinas. Este documento no sustituye recibos de nómina " +
+    "ni asesoría laboral.</p>" +
+    "<div class='tabla-scroll'><table><thead><tr><th>Persona</th><th>Puesto</th><th class='num'>Horas</th>" +
+    "<th>Detalle</th><th class='num'>Le toca</th></tr></thead><tbody>" + filas +
+    "</tbody><tfoot><tr><td colspan='4'>Total repartido</td><td class='num'>" + dinero(acta.total) +
+    "</td></tr></tfoot></table></div>" +
+    "<h3 style='margin-top:20px'>Firmas de conformidad</h3>" +
+    "<table><thead><tr><th>Nombre</th><th>Puesto</th><th>Firma</th></tr></thead><tbody>" + firmas + "</tbody></table>";
+}
+
+function renderActa() {
+  var vista = $("acta-vista");
+  // TRON-001: si hay un acta cerrada, se muestra la instantánea congelada.
+  var acta = estado.actaCongelada;
+  if (acta) {
+    vista.innerHTML = '<div class="nota"><b>Acta cerrada ' + escapar(acta.actaId) + '.</b> ' +
+      'Este documento está congelado: ya no cambia aunque se modifiquen horas, puntos o el nombre del negocio.</div>' +
+      htmlActa(acta);
+    $("acta-imprimible").innerHTML =
+      "<h1>Acta de reparto de propinas</h1>" +
+      "<p class='acta-sub'>" + escapar(acta.negocio) + " · " + escapar(acta.periodo) + " · " + escapar(acta.actaId) + "</p>" +
+      htmlActa(acta).replace(/<h2[^>]*>Acta de reparto de propinas<\/h2>/, "");
+    return;
+  }
+  // Sin cierre todavía: vista previa en vivo, marcada como borrador.
+  var res = calcularReparto();
+  if (!res.filas.length) {
+    vista.innerHTML = '<div class="vacio">No hay reparto que mostrar todavía. Registra propinas y revisa el reparto.</div>';
+    $("acta-imprimible").innerHTML = "";
+    return;
+  }
+  var borrador = construirActa(res, null);
+  vista.innerHTML = '<div class="nota"><b>Borrador sin cerrar.</b> Esta vista previa cambia si se modifican horas, puntos o propinas. ' +
+    'Al guardar el reparto se congela el acta con su folio y ya no cambia.</div>' + htmlActa(borrador);
+  $("acta-imprimible").innerHTML =
+    "<h1>Acta de reparto de propinas</h1>" +
+    "<p class='acta-sub'>" + escapar(borrador.negocio) + " · " + escapar(borrador.periodo) + "</p>" +
+    htmlActa(borrador).replace(/<h2[^>]*>Acta de reparto de propinas<\/h2>/, "");
+}
+
+// El texto que se comparte sale del ACTA CONGELADA cuando el periodo ya se cerró
+// (mismos montos, folio y fecha que el documento firmado). Si todavía no hay
+// cierre, se marca como BORRADOR y no afirma que esté firmado.
+function textoResumenWhatsApp(res) {
+  var a = estado.actaCongelada;
+  var lineas;
+  if (a) {
+    lineas = ["*Reparto de propinas — Tronco*",
+      "Acta: " + a.actaId + " (cerrada " + a.fechaCierre + ")",
+      "Negocio: " + (a.negocio || "—"),
+      "Periodo: " + a.periodo,
+      "Regla: " + a.reglaTexto,
+      "Total: " + dinero(a.totales.total) + " (efectivo " + dinero(a.totales.efectivo) + " · tarjeta " + dinero(a.totales.tarjeta) + " · digital " + dinero(a.totales.digital) + ")",
+      ""];
+    a.filas.forEach(function (f) { lineas.push("• " + f.nombre + ": " + dinero(f.monto)); });
+    lineas.push("", "Montos tomados del acta cerrada " + a.actaId + ". Registro interno de reparto acordado por el equipo.");
+    return lineas.join("\n");
+  }
+  var t = totalesPropinas();
+  lineas = ["*BORRADOR — reparto de propinas sin cerrar (Tronco)*",
+    "Negocio: " + (estado.negocio || "—"),
+    "Periodo: " + estado.periodo,
+    "Regla: " + ETIQUETAS_REGLA[estado.regla],
+    "Total: " + dinero(t.total) + " (efectivo " + dinero(t.efectivo) + " · tarjeta " + dinero(t.tarjeta) + " · digital " + dinero(t.digital) + ")",
+    ""];
+  res.filas.forEach(function (f) { lineas.push("• " + f.persona.nombre + ": " + dinero(f.monto)); });
+  lineas.push("", "Borrador: los montos pueden cambiar hasta que se guarde y cierre el acta.");
+  return lineas.join("\n");
+}
+
+function renderHistorial() {
+  var cont = $("lista-historial");
+  cont.innerHTML = "";
+  if (!estado.historial.length) {
+    cont.innerHTML = '<div class="vacio">Aún no hay repartos guardados. Calcula un reparto y guárdalo para que quede aquí.</div>';
+  } else {
+    estado.historial.slice().reverse().forEach(function (h) {
+      var div = document.createElement("div");
+      div.className = "historial-item";
+      div.innerHTML = '<div class="info"><strong>' + escapar(h.periodo) + ' · ' + dinero(h.total) + '</strong>' +
+        '<small>' + escapar(h.fechaGuardado) + ' · ' + escapar(h.reglaTexto) + ' · ' + (Array.isArray(h.detalle) ? h.detalle.length : 0) + ' personas' +
+        (h.actaId ? ' · ' + escapar(h.actaId) : '') + '</small></div>' +
+        '<button class="mini" data-wa="' + escapar(h.id) + '">WhatsApp</button>';
+      cont.appendChild(div);
+      div.querySelector("button").addEventListener("click", function () {
+        var texto = ["*Reparto de propinas — Tronco*", (h.actaId ? "Acta: " + h.actaId : "Sin folio"), "Periodo: " + h.periodo,
+          "Regla: " + h.reglaTexto, "Total: " + dinero(h.total), ""]
+          .concat(h.detalle.map(function (d) { return "• " + d.nombre + ": " + dinero(d.monto); }))
+          .join("\n");
+        window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+      });
+    });
+  }
+}
+
+function enlacePropinaMesero(p) {
+  var mensaje = "Hola, soy " + p.nombre + ". Gracias por tu visita. Si quieres dejarme una propina digital, " +
+    "puedes hacérmela llegar por aquí. ¡Gracias!";
+  if (!p.telefono) return { url: "", mensaje: mensaje };
+  var tel = "52" + p.telefono.replace(/\D/g, "").replace(/^52/, "");
+  return { url: "https://wa.me/" + tel + "?text=" + encodeURIComponent(mensaje), mensaje: mensaje };
+}
+
+function renderEnlaces() {
+  var cont = $("lista-enlaces");
+  cont.innerHTML = "";
+  var meseros = estado.equipo.filter(function (p) { return p.puesto === "mesero"; });
+  if (!meseros.length) { cont.innerHTML = '<div class="vacio">No hay meseros en el equipo todavía.</div>'; return; }
+  meseros.forEach(function (p) {
+    var link = enlacePropinaMesero(p);
+    var div = document.createElement("div");
+    div.className = "persona";
+    div.innerHTML = '<div class="persona-info"><strong>' + escapar(p.nombre) + '</strong><small>' +
+      (p.telefono ? "wa.me/" + escapar("52" + p.telefono.replace(/\D/g, "").replace(/^52/, "")) : "Sin número de WhatsApp — agrégalo en Equipo") +
+      '</small></div><div class="persona-acciones">' +
+      (link.url
+        ? '<a class="mini" href="' + escapar(link.url) + '" target="_blank" rel="noopener" style="text-decoration:none">Abrir enlace</a>' +
+          '<button class="mini" data-copiar="' + escapar(p.id) + '">Copiar enlace</button>'
+        : '<span class="etiqueta gris">Pendiente de número</span>') +
+      '</div>';
+    cont.appendChild(div);
+    var btn = div.querySelector("button[data-copiar]");
+    if (btn) btn.addEventListener("click", function () {
+      var url = enlacePropinaMesero(p).url;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = "Copiar enlace"; }, 2000); }, function () { window.prompt("Copia el enlace de propina:", url); });
+      } else {
+        window.prompt("Copia el enlace de propina:", url);
+      }
+    });
+  });
+}
+
+function mostrarEnlacePropina(id) {
+  var p = estado.equipo.find(function (x) { return x.id === id; });
+  if (!p) return;
+  var link = enlacePropinaMesero(p);
+  if (!link.url) {
+    alert("Agrega el número de WhatsApp de " + p.nombre + " en el formulario de Equipo para generar su enlace de propina.");
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link.url).then(function () {
+      alert("Enlace de propina de " + p.nombre + " copiado:\n" + link.url);
+    }, function () { window.prompt("Copia el enlace de propina:", link.url); });
+  } else {
+    window.prompt("Copia el enlace de propina:", link.url);
+  }
+}
+
+function renderRespaldoEstado() {
+  var el = $("respaldo-estado");
+  if (!el) return;
+  if (periodoRespaldado()) {
+    el.textContent = "Respaldo exportado el " + estado.respaldo.fecha +
+      (estado.respaldo.actaId ? " · acta " + estado.respaldo.actaId : "") +
+      (estado.respaldo.copiaClave ? " · copia guardada en este navegador." : ".");
+  } else {
+    el.textContent = "Sin respaldo exportado de este periodo.";
+  }
+}
+
+function renderTodo() {
+  renderHero(); renderPuntosPuestos(); renderEquipo();
+  renderPropinas(); renderHoras(); renderReparto(); renderActa();
+  renderHistorial(); renderEnlaces(); renderRespaldoEstado();
+}
+
+/* ================= Eventos ================= */
+document.querySelectorAll("nav.tabs button").forEach(function (b) {
+  b.addEventListener("click", function () { mostrarPagina(b.dataset.pagina); });
+});
+
+$("form-persona").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var nombre = $("p-nombre").value.trim();
+  var puesto = $("p-puesto").value;
+  var puntos = Math.max(1, Math.min(10, parseInt($("p-puntos").value, 10) || estado.puntos[puesto]));
+  var telefono = $("p-telefono").value.replace(/\D/g, "").slice(-10);
+  if (!nombre) return;
+  estado.equipo.push({ id: uid("p"), nombre: nombre, puesto: puesto, puntos: puntos, horas: 40, telefono: telefono });
+  guardar(); renderTodo();
+  e.target.reset();
+  $("p-puntos").value = estado.puntos.mesero;
+  $("p-puesto").value = "mesero";
+});
+$("p-puesto").addEventListener("change", function (e) {
+  $("p-puntos").value = estado.puntos[e.target.value];
+});
+
+$("t-negocio").addEventListener("change", function (e) {
+  estado.negocio = e.target.value.trim() || "Mi negocio";
+  guardar(); renderTodo();
+});
+$("t-periodo").addEventListener("change", function (e) {
+  estado.periodo = e.target.value.trim() || "Semana actual";
+  guardar(); renderTodo();
+});
+$("btn-nuevo-periodo").addEventListener("click", function () {
+  // TRON-003: no borrar datos sin cerrar el periodo y sin respaldo.
+  // Si el periodo no tiene datos (ni turnos ni horas), no hay nada que perder.
+  if (periodoTieneDatos()) {
+    var faltan = [];
+    if (!periodoLiquidado()) faltan.push("cerrar el periodo (guardar el reparto para liquidarlo)");
+    if (!periodoRespaldado()) faltan.push("exportar el respaldo (JSON)");
+    if (faltan.length) {
+      alert("No se puede iniciar un nuevo periodo todavía. Falta: " + faltan.join(" y ") + ". No se borró nada.");
+      return;
+    }
+  }
+  if (!confirm("¿Iniciar un nuevo periodo? Se borran los " + estado.propinas.length +
+      " turnos de propinas de este periodo y las horas vuelven a 0. El equipo y el historial se conservan.")) return;
+  estado.propinas = [];
+  estado.equipo.forEach(function (p) { p.horas = 0; });
+  estado.periodoId = uid("per");
+  estado.liquidacion = null;
+  estado.actaCongelada = null;
+  estado.respaldo = null;
+  guardar(); renderTodo();
+  $("t-periodo").focus();
+});
+
+// TRON-003: exporta un respaldo JSON del periodo vigente (equipo, turnos,
+// acta congelada e historial) y lo marca como exportado para este periodo.
+// Orden correcto (antes se marcaba el respaldo ANTES de crear el archivo
+// y un fallo de descarga se tragaba en silencio: 12 turnos borrados a 0
+// con el respaldo "hecho"):
+//   1) generar el JSON;
+//   2) guardar una copia verificada en localStorage como respaldo
+//      (tronco_respaldo_<periodoId>) y comprobarla por relectura;
+//   3) crear el Blob y descargar el archivo (si el navegador lo permite);
+//   4) SOLO entonces marcar estado.respaldo, persistirlo y verificarlo
+//      por relectura.
+// Si cualquier paso falla: NO se marca el respaldo, NO se permite el
+// nuevo periodo, se conservan todos los datos y se muestra el error.
+// Devuelve {ok:true} o {ok:false, error}.
+function exportarRespaldo() {
+  var datos = {
+    app: "Tronco · Reparto de propinas",
+    version: 1,
+    exportadoISO: new Date().toISOString(),
+    negocio: estado.negocio,
+    periodo: estado.periodo,
+    periodoId: estado.periodoId,
+    regla: estado.regla, /* FUS-TRON-02: la regla general y los puntos por
+      puesto también se respaldan; antes no se exportaban y al restaurar se
+      perdían (se conservaban los valores actuales en su lugar). */
+    puntos: estado.puntos,
+    liquidacion: estado.liquidacion,
+    actaCongelada: estado.actaCongelada,
+    equipo: estado.equipo,
+    propinas: estado.propinas,
+    historial: estado.historial
+  };
+  var json;
+  try {
+    json = JSON.stringify(datos, null, 2);
+  } catch (e) {
+    alert("No se pudo generar el respaldo: " + (e && e.message ? e.message : e) + ". No se marcó nada como exportado; tus datos siguen intactos.");
+    return { ok: false, error: "No se pudo generar el respaldo." };
+  }
+  var copiaClave = "tronco_respaldo_" + estado.periodoId;
+  try {
+    localStorage.setItem(copiaClave, json);
+    if (localStorage.getItem(copiaClave) !== json) throw new Error("la copia guardada no coincide con lo generado");
+  } catch (e) {
+    alert("No se pudo guardar la copia del respaldo: " + (e && e.message ? e.message : e) + ". No se marcó nada como exportado; tus datos siguen intactos.");
+    return { ok: false, error: "No se pudo guardar la copia del respaldo." };
+  }
+  var descargaArchivo = false;
+  if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+    try {
+      var blob = new Blob([json], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      if (typeof url !== "string" || !url) throw new Error("el navegador no generó la URL de descarga");
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "tronco-respaldo-" + estado.periodoId + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      descargaArchivo = true;
+    } catch (e) {
+      alert("No se pudo descargar el archivo de respaldo: " + (e && e.message ? e.message : e) + ". La copia quedó guardada en este navegador, pero el respaldo NO se marcó como exportado: inténtalo de nuevo antes de iniciar un nuevo periodo. No se borró nada.");
+      return { ok: false, error: "No se pudo descargar el archivo de respaldo." };
+    }
+  }
+  estado.respaldo = {
+    periodoId: estado.periodoId,
+    actaId: estado.liquidacion ? estado.liquidacion.actaId : null,
+    fecha: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) +
+      " " + new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+    tamanoBytes: json.length,
+    copiaClave: copiaClave,
+    descargaArchivo: descargaArchivo
+  };
+  guardar();
+  var persistido = null;
+  try { persistido = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { persistido = null; }
+  if (!persistido || !persistido.respaldo || persistido.respaldo.periodoId !== estado.periodoId) {
+    estado.respaldo = null;
+    alert("El respaldo no se pudo registrar: no se pudo guardar el estado. La copia quedó guardada en este navegador, pero el respaldo NO se marcó como exportado. No se borró nada.");
+    return { ok: false, error: "No se pudo registrar el respaldo." };
+  }
+  renderTodo();
+  alert("Respaldo exportado (" + json.length + " bytes)" + (descargaArchivo ? "" : " — copia guardada en este navegador") + ". Ya puedes iniciar un nuevo periodo cuando el periodo esté liquidado.");
+  return { ok: true };
+}
+$("btn-exportar-respaldo").addEventListener("click", exportarRespaldo);
+
+// Restaurar un respaldo exportado por esta misma app. Valida la estructura,
+// normaliza TODO con sanitizarEstado, guarda antes una copia de seguridad del
+// estado actual y pide confirmación mostrando qué se va a reemplazar.
+function restaurarRespaldoTexto(texto) {
+  var d;
+  try { d = JSON.parse(texto); } catch (e) { return { ok: false, error: "El archivo no es un JSON válido." }; }
+  if (!sObj(d) || typeof d.app !== "string" || d.app.indexOf("Tronco") !== 0 || d.version !== 1 ||
+      !Array.isArray(d.equipo) || !Array.isArray(d.propinas) || !Array.isArray(d.historial)) {
+    return { ok: false, error: "El archivo no es un respaldo de Tronco (versión 1)." };
+  }
+  var candidato = sanitizarEstado({
+    negocio: d.negocio, periodo: d.periodo, periodoId: d.periodoId,
+    regla: d.regla, puntos: d.puntos, /* FUS-TRON-02: se restauran la regla y
+      los puntos del respaldo (validados por sanitizarEstado: regla de lista
+      cerrada, puntos 1–10 por puesto con valores por defecto). Antes se
+      usaban estado.regla/estado.puntos y el respaldo no los cambiaba. Los
+      respaldos viejos sin estos campos restauran con los valores por
+      defecto de sanitizarEstado. */
+    equipo: d.equipo, propinas: d.propinas, historial: d.historial,
+    liquidacion: d.liquidacion, actaCongelada: d.actaCongelada, respaldo: null
+  });
+  var resumen = candidato.equipo.length + " personas, " + candidato.propinas.length + " turnos de propinas, " +
+    candidato.historial.length + " repartos en el historial" + (candidato.actaCongelada ? ", acta " + candidato.actaCongelada.actaId : "");
+  if (!confirm("Vas a REEMPLAZAR los datos actuales por el respaldo (" + resumen + "). Antes se guardará una copia de lo actual en este navegador. ¿Continuar?")) {
+    return { ok: false, cancelado: true };
+  }
+  try {
+    localStorage.setItem("tronco_antes_de_restaurar", JSON.stringify(estado));
+  } catch (e) {
+    return { ok: false, error: "No se pudo guardar la copia de seguridad previa; no se restauró nada." };
+  }
+  candidato.respaldo = { periodoId: candidato.periodoId, actaId: candidato.liquidacion ? candidato.liquidacion.actaId : null,
+    fecha: "restaurado " + new Date().toLocaleDateString("es-MX"), tamanoBytes: texto.length, copiaClave: "", descargaArchivo: true };
+  estado = candidato;
+  guardar();
+  renderTodo();
+  return { ok: true, resumen: resumen };
+}
+$("btn-restaurar-respaldo").addEventListener("click", function () { $("archivo-respaldo").click(); });
+$("archivo-respaldo").addEventListener("change", function (ev) {
+  var f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { alert("El archivo es demasiado grande para ser un respaldo de Tronco."); return; }
+  var lector = new FileReader();
+  lector.onload = function () {
+    var r = restaurarRespaldoTexto(String(lector.result));
+    if (r.ok) alert("Respaldo restaurado: " + r.resumen + ".");
+    else if (!r.cancelado) alert("No se restauró nada. " + r.error);
+  };
+  lector.onerror = function () { alert("No se pudo leer el archivo."); };
+  lector.readAsText(f);
+});
+
+
+$("form-propina").addEventListener("submit", function (e) {
+  e.preventDefault();
+  /* Seguridad: montos acotados a 0–999,999,999.99. Antes un negativo se
+     aceptaba (restaba del total) y un gigante daba totales absurdos. */
+  var efectivo = numSeguro(parseFloat($("t-efectivo").value), 0, 999999999.99, 0);
+  var tarjeta = numSeguro(parseFloat($("t-tarjeta").value), 0, 999999999.99, 0);
+  var digital = numSeguro(parseFloat($("t-digital").value), 0, 999999999.99, 0);
+  if (efectivo + tarjeta + digital <= 0) { alert("Anota al menos un monto mayor a cero."); return; }
+  estado.propinas.push({
+    id: uid("t"), fecha: $("t-fecha").value, turno: $("t-turno").value,
+    efectivo: efectivo, tarjeta: tarjeta, digital: digital, genero: $("t-genero").value || ""
+  });
+  guardar(); renderTodo();
+  e.target.reset();
+  $("t-fecha").value = hoyLocalISO();
+});
+
+document.querySelectorAll("#reglas .regla").forEach(function (el) {
+  el.addEventListener("click", function () {
+    estado.regla = el.dataset.regla;
+    guardar(); renderTodo();
+  });
+});
+
+$("btn-guardar-reparto").addEventListener("click", function () {
+  var res = calcularReparto();
+  if (!res.filas.length) return;
+  // TRON-002: guardado idempotente — un periodo liquidado no se vuelve a guardar.
+  if (periodoLiquidado()) {
+    alert("Este periodo ya fue liquidado con el acta " + estado.liquidacion.actaId + ". No se puede guardar dos veces.");
+    return;
+  }
+  // TRON-001: el acta se congela en el momento del cierre.
+  var acta = congelarActa(res);
+  estado.liquidacion = {
+    periodoId: estado.periodoId,
+    periodo: estado.periodo,
+    actaId: acta.actaId,
+    fecha: acta.fechaCierre
+  };
+  estado.historial.push({
+    id: uid("h"),
+    actaId: acta.actaId,
+    fechaGuardado: acta.fechaCierre,
+    periodo: estado.periodo,
+    reglaTexto: ETIQUETAS_REGLA[estado.regla],
+    total: res.total,
+    detalle: res.filas.map(function (f) { return { nombre: f.persona.nombre, monto: f.monto }; }),
+    acta: acta
+  });
+  guardar(); renderTodo();
+  mostrarPagina("historial");
+  alert("Reparto guardado en el historial. Acta " + acta.actaId + " cerrada y congelada.");
+});
+
+$("btn-ver-acta").addEventListener("click", function () { mostrarPagina("acta"); });
+$("btn-imprimir").addEventListener("click", function () { window.print(); });
+$("btn-compartir-acta").addEventListener("click", function () {
+  var res = calcularReparto();
+  if (!res.filas.length) { alert("No hay reparto que compartir todavía."); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(textoResumenWhatsApp(res)), "_blank");
+});
+$("btn-limpiar-historial").addEventListener("click", function () {
+  if (!estado.historial.length) return;
+  if (confirm("¿Borrar todo el historial de repartos?")) {
+    estado.historial = [];
+    guardar(); renderTodo();
+  }
+});
+
+/* ================= Privacidad: borrar mis datos ================= */
+$("btn-borrar-datos").addEventListener("click", function () {
+  if (!confirm("¿Seguro que quieres borrar TODOS tus datos? Se borran el equipo, los turnos, los repartos, las actas y todos los respaldos por periodo. Esta acción no se puede deshacer.")) return;
+  borrarMisDatos();
+  alert("Tus datos fueron borrados. La aplicación volvió a su estado inicial.");
+});
+
+/* ================= Inicio ================= */
+cargar();
+$("t-fecha").value = hoyLocalISO();
+renderTodo();
+window.TRONCO = {
+  get estado() { return estado; },
+  borrarMisDatos: borrarMisDatos,
+  sanitizarEstado: sanitizarEstado,
+  calcularReparto: calcularReparto,
+  exportarRespaldo: exportarRespaldo
+};
+</script>
+</body>
+</html>
