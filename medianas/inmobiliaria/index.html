@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inmobiliaria — CRM de Ventas</title>
+<style>
+:root{
+  --navy:#0e2a47; --navy2:#143a63; --navy3:#1b4a7d;
+  --gold:#c9a227; --gold2:#e3c565; --gold-soft:#f7efcf;
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1c2b3a; --muted:#6b7a8a;
+  --line:#e3e8ef; --green:#1e7d4f; --green-bg:#e6f4ec; --amber:#9a6b00; --amber-bg:#fdf3d7;
+  --red:#b3261e; --red-bg:#fdecea; --shadow:0 6px 24px rgba(14,42,71,.10); --shadow-sm:0 2px 10px rgba(14,42,71,.08);
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+header{background:linear-gradient(135deg,#0a1f36 0%,#143a63 55%,#1b4a7d 100%);color:#fff;padding:22px 18px 0;position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(10,31,54,.35)}
+.brandrow{display:flex;align-items:center;gap:12px;max-width:1060px;margin:0 auto}
+.logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#a8841a);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.logo svg{width:26px;height:26px}
+.brandrow h1{font-size:1.45rem;letter-spacing:.3px;line-height:1.15}
+.brandrow p{font-size:.82rem;color:#c8d6e5;margin-top:2px}
+.kpis{display:flex;gap:10px;max-width:1060px;margin:16px auto 0;padding-bottom:14px;overflow-x:auto}
+.kpi{flex:1;min-width:105px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;backdrop-filter:blur(4px)}
+.kpi b{display:block;font-family:Georgia,serif;font-size:1.25rem;color:var(--gold2)}
+.kpi span{font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:#c8d6e5}
+nav.tabs{display:flex;gap:4px;max-width:1060px;margin:0 auto;overflow-x:auto;padding:0 0 0;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;background:transparent;border:0;color:#b9c9db;font:600 .86rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 13px 11px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.active{color:#fff;border-bottom-color:var(--gold)}
+main{max-width:1060px;margin:0 auto;padding:18px 14px 90px}
+section.view{display:none}
+section.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.viewhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.viewhead h2{font-size:1.5rem;color:var(--navy)}
+.viewhead p{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:16px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+label{display:block;font-size:.8rem;font-weight:600;color:#41546a;margin:0 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #d5dde6;border-radius:10px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.formrow{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:11px;padding:11px 16px;font:700 .9rem/1 inherit;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#231a00;box-shadow:0 4px 12px rgba(201,162,39,.35)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:#eef2f6;color:var(--navy);border:1px solid var(--line)}
+.btn-green{background:var(--green);color:#fff}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid #f3c1bd}
+.btn-sm{padding:8px 11px;font-size:.82rem;border-radius:9px}
+.btn-block{width:100%;justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:4px 9px;border-radius:999px}
+.b-disponible{background:var(--green-bg);color:var(--green)}
+.b-apartado{background:var(--amber-bg);color:var(--amber)}
+.b-vendida,.b-cierre{background:#e8eef7;color:var(--navy)}
+.b-venta{background:#e8eef7;color:var(--navy)}
+.b-renta{background:#f3eafd;color:#6b3fa0}
+.b-nuevo{background:#e8eef7;color:var(--navy)}
+.b-contactado{background:#e6f0fb;color:#1b5fa8}
+.b-visita{background:var(--amber-bg);color:var(--amber)}
+.b-negociacion{background:#fdeeda;color:#8a4b00}
+.price{font-family:Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--navy)}
+.muted{color:var(--muted);font-size:.88rem}
+.prop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.prop-head h3{font-size:1.12rem;color:var(--navy);line-height:1.25}
+.prop-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;color:#41546a;font-size:.88rem}
+.prop-meta span{display:inline-flex;align-items:center;gap:5px}
+.prop-meta svg{width:15px;height:15px;stroke:var(--gold);flex:0 0 15px}
+.prop-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.checkline{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--navy)}
+.checkline input{width:18px;height:18px;accent-color:var(--gold)}
+.wa-bar{position:sticky;bottom:0;background:linear-gradient(135deg,#0e2a47,#1b4a7d);border-radius:16px;padding:14px;color:#fff;box-shadow:0 8px 24px rgba(14,42,71,.4);margin-top:16px;display:none}
+.wa-bar.show{display:block}
+.wa-bar p{font-size:.9rem;color:#dbe7f3;margin-bottom:10px}
+.kanban{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.kanban{grid-template-columns:repeat(5,1fr)}}
+.kcol{background:#e9edf2;border-radius:14px;padding:10px;min-height:120px}
+.kcol h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.7px;color:var(--navy);margin:2px 4px 10px;display:flex;justify-content:space-between}
+.kcol h4 i{font-style:normal;background:#fff;border-radius:999px;padding:1px 8px;font-size:.72rem}
+.kcard{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--shadow-sm);border-left:4px solid var(--gold)}
+.kcard b{font-size:.92rem;color:var(--navy);display:block}
+.kcard small{color:var(--muted);font-size:.8rem}
+.kcard .mv{display:flex;gap:6px;margin-top:9px}
+.kcard .mv button{flex:1;border:1px solid var(--line);background:#f4f6f9;border-radius:8px;padding:6px 4px;font-size:.75rem;font-weight:700;color:var(--navy);cursor:pointer}
+.kcard .mv button:hover{background:var(--gold-soft)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.stat b{font-family:Georgia,serif;font-size:1.15rem;color:var(--navy)}
+.bar{height:9px;background:#e9edf2;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 14px 26px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:.9rem}
+.hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+nav.tabs button svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.prop-arte{margin:-16px -16px 14px;border-radius:16px 16px 0 0;overflow:hidden}
+.prop-arte svg{display:block;width:100%;height:112px}
+.sim-hero{background:linear-gradient(135deg,#0e2a47,#1b4a7d);color:#fff;border:0}
+.sim-hero .price{color:var(--gold2);font-size:2rem}
+.sim-hero .muted{color:#dbe7f3}
+.sim-stat{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.92rem}
+.sim-stat:last-child{border-bottom:0}
+.sim-stat b{font-family:Georgia,serif;color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brandrow">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0e2a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></div>
+    <div><h1 id="brandTitle">Inmobiliaria del Valle</h1><p>CRM de ventas · propiedades, prospectos y comisiones</p></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="kpiProps">0</b><span>Propiedades</span></div>
+    <div class="kpi"><b id="kpiPros">0</b><span>Prospectos activos</span></div>
+    <div class="kpi"><b id="kpiVisitas">0</b><span>Visitas hoy</span></div>
+    <div class="kpi"><b id="kpiVentasMes">$0</b><span>Ventas del mes</span></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="propiedades" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Propiedades</button>
+    <button data-view="prospectos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6.3 4.7 1.9 5.5 4.4"/></svg>Prospectos</button>
+    <button data-view="tablero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="5" height="13" rx="1.5"/></svg>Tablero</button>
+    <button data-view="visitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Visitas</button>
+    <button data-view="simulador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h4M6 12h.01M10 12h.01M14 12h.01M18 12h.01M6 16h12"/></svg>Simulador</button>
+    <button data-view="comisiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.5c0-1.2-1.5-1.8-3.5-1.8s-3.5.8-3.5 2.2c0 3 7 1.6 7 4.6 0 1.4-1.5 2.3-3.5 2.3s-3.5-.9-3.5-2"/></svg>Comisiones</button>
+    <button data-view="reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-6M11 20V6M17 20v-9"/><path d="M3 20h18"/></svg>Reportes</button>
+    <button data-view="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Ajustes</button>
+    <button data-view="privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad</button>
+  </nav>
+</header>
+<main>
+
+  <!-- PROPIEDADES -->
+  <section class="view active" id="view-propiedades">
+    <div class="viewhead"><div><h2>Propiedades</h2><p>Tu inventario: casas, departamentos, terrenos y locales.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="filtroOperacion" style="width:auto"><option value="">Venta y renta</option><option value="venta">Venta</option><option value="renta">Renta</option></select>
+        <select id="filtroEstado" style="width:auto"><option value="">Todos los estados</option><option value="disponible">Disponible</option><option value="apartado">Apartado</option><option value="vendida">Vendida</option></select>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:12px">＋ Agregar propiedad</h3>
+        <form id="formProp">
+          <div class="field"><label>Título</label><input id="pTitulo" required placeholder="Ej. Casa en Jardines del Bosque"></div>
+          <div class="formrow">
+            <div class="field"><label>Tipo</label><select id="pTipo"><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Local</option><option>Oficina</option></select></div>
+            <div class="field"><label>Operación</label><select id="pOperacion"><option value="venta">Venta</option><option value="renta">Renta</option></select></div>
+          </div>
+          <div class="formrow">
+            <div class="field"><label>Precio (MXN)</label><input id="pPrecio" type="number" min="0" required placeholder="1450000"></div>
+            <div class="field"><label>Superficie (m²)</label><input id="pM2" type="number" min="0" placeholder="180"></div>
+          </div>
+          <div class="formrow">
+            <div class="field"><label>Ubicación</label><input id="pUbicacion" required placeholder="Colonia, ciudad"></div>
+            <div class="field"><label>Recámaras / Baños</label><input id="pRec" placeholder="3 rec · 2 baños"></div>
+          </div>
+          <div class="field"><label>Estado</label><select id="pEstado"><option value="disponible">Disponible</option><option value="apartado">Apartado</option><option value="vendida">Vendida</option></select></div>
+          <button class="btn btn-gold btn-block" type="submit">Guardar propiedad</button>
+        </form>
+      </div>
+      <div>
+        <div class="grid" id="listaProps" style="gap:12px"></div>
+        <div class="wa-bar" id="waBar">
+          <p><b id="waCount">0 propiedades seleccionadas</b> para enviar por WhatsApp.</p>
+          <div class="formrow" style="margin-bottom:10px">
+            <input id="waTelefono" placeholder="Tel. del cliente (10 dígitos)" inputmode="tel">
+            <input id="waNombre" placeholder="Nombre del cliente">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-gold" id="btnWa" type="button">Enviar selección por WhatsApp</button>
+            <button class="btn btn-ghost" id="btnWaClear" type="button">Limpiar selección</button>
+          </div>
+          <p class="hint" style="color:#c8d6e5" id="waPreview"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROSPECTOS -->
+  <section class="view" id="view-prospectos">
+    <div class="viewhead"><div><h2>Prospectos</h2><p>Quien pregunta, quien visita y quien está por cerrar.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:12px">＋ Nuevo prospecto</h3>
+        <form id="formPros">
+          <div class="field"><label>Nombre completo</label><input id="prNombre" required placeholder="Ej. Mariana López"></div>
+          <div class="formrow">
+            <div class="field"><label>Teléfono / WhatsApp</label><input id="prTel" required placeholder="33 1234 5678" inputmode="tel"></div>
+            <div class="field"><label>Correo (opcional)</label><input id="prMail" type="email" placeholder="correo@ejemplo.com"></div>
+          </div>
+          <div class="formrow">
+            <div class="field"><label>Propiedad de interés</label><select id="prProp"></select></div>
+            <div class="field"><label>Presupuesto (MXN)</label><input id="prPresupuesto" type="number" min="0" placeholder="1500000"></div>
+          </div>
+          <div class="field"><label>Origen</label><select id="prOrigen"><option>WhatsApp</option><option>Facebook</option><option>Recomendación</option><option>Portales</option><option>Lona / calle</option></select></div>
+          <div class="field"><label>Notas</label><textarea id="prNotas" rows="2" placeholder="Qué busca, cuándo quiere mudarse…"></textarea></div>
+          <button class="btn btn-gold btn-block" type="submit">Guardar prospecto</button>
+        </form>
+      </div>
+      <div class="grid" id="listaPros" style="gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- TABLERO -->
+  <section class="view" id="view-tablero">
+    <div class="viewhead"><div><h2>Tablero de ventas</h2><p>Arrastra con los botones: de nuevo prospecto a cierre.</p></div></div>
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <!-- VISITAS -->
+  <section class="view" id="view-visitas">
+    <div class="viewhead"><div><h2>Visitas agendadas</h2><p>Quién, dónde y con qué asesor.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:12px">＋ Agendar visita</h3>
+        <form id="formVisita">
+          <div class="field"><label>Prospecto</label><select id="vProspecto"></select></div>
+          <div class="field"><label>Propiedad</label><select id="vPropiedad"></select></div>
+          <div class="formrow">
+            <div class="field"><label>Fecha</label><input id="vFecha" type="date" required></div>
+            <div class="field"><label>Hora</label><input id="vHora" type="time" required></div>
+          </div>
+          <div class="field"><label>Asesor</label><input id="vAsesor" required placeholder="Ej. Miguel González"></div>
+          <button class="btn btn-gold btn-block" type="submit">Agendar visita</button>
+        </form>
+      </div>
+      <div class="grid" id="listaVisitas" style="gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- SIMULADOR DE CRÉDITO (PLUS) -->
+  <section class="view" id="view-simulador">
+    <div class="viewhead"><div><h2>Simulador de crédito hipotecario</h2><p>Responde en segundos cuánto pagaría al mes este cliente. <span class="badge b-nuevo">Plus</span></p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:12px">Datos del crédito</h3>
+        <div class="field"><label>Propiedad</label><select id="simPropiedad"></select></div>
+        <div class="formrow">
+          <div class="field"><label>Precio (MXN)</label><input id="simPrecio" type="number" min="0" placeholder="1450000"></div>
+          <div class="field"><label>Enganche (%)</label><input id="simEnganche" type="number" min="0" max="90" value="20"></div>
+        </div>
+        <div class="formrow">
+          <div class="field"><label>Tasa anual (%)</label><input id="simTasa" type="number" min="0" max="30" step="0.1" value="10.5"></div>
+          <div class="field"><label>Plazo (años)</label><input id="simPlazo" type="number" min="1" max="30" value="20"></div>
+        </div>
+        <p class="hint">Tasas de referencia: Infonavit ~10–12%, banco ~10–13%. Ajusta los valores según el banco del cliente; la mensualidad es una estimación.</p>
+        <p class="hint" id="simAviso"><b>Estimación informativa, no es una oferta de crédito.</b> No incluye seguros de vida y daños, avalúo, comisión por apertura, gastos de escrituración, notario ni impuestos (ISAI), y no calcula el CAT. La mensualidad, la tasa y la aprobación las define únicamente la institución financiera; pide al cliente su simulación oficial.</p>
+        <p class="hint" id="simAvisoRecorte" style="display:none;background:var(--amber-bg);color:var(--amber);font-weight:700;padding:8px 10px;border-radius:8px"></p>
+      </div>
+      <div>
+        <div class="card sim-hero" style="margin-bottom:12px">
+          <div class="muted">Mensualidad estimada</div>
+          <div class="price" id="simMensualidad">$0</div>
+          <div class="muted" id="simResumen"></div>
+        </div>
+        <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Desglose</h3><div id="simDesglose"></div></div>
+      </div>
+    </div>
+    <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Tabla de amortización por año</h3>
+      <div class="tblwrap"><table><thead><tr><th>Año</th><th>Intereses</th><th>Capital</th><th>Pagado en el año</th><th>Saldo</th></tr></thead><tbody id="simTabla"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- COMISIONES -->
+  <section class="view" id="view-comisiones">
+    <div class="viewhead"><div><h2>Comisiones</h2><p>Cada cierre genera su comisión automáticamente.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:12px">＋ Cerrar una venta</h3>
+        <form id="formVenta">
+          <div class="field"><label>Prospecto</label><select id="cvProspecto"></select></div>
+          <div class="field"><label>Propiedad</label><select id="cvPropiedad"></select></div>
+          <div class="formrow">
+            <div class="field"><label>Precio de cierre (MXN)</label><input id="cvPrecio" type="number" min="0" required placeholder="1450000"></div>
+            <div class="field"><label>% Comisión</label><input id="cvTasa" type="number" min="0" max="20" step="0.5" value="3"></div>
+          </div>
+          <div class="card" style="background:var(--gold-soft);border-color:#e8d98a;margin-bottom:12px">
+            <div class="muted">Comisión calculada</div>
+            <div class="price" id="cvComisionPreview">$0</div>
+            <div class="muted" id="cvComisionDetalle"></div>
+            <div class="muted" id="cvAvisoRecorte" style="display:none;background:var(--amber-bg);color:var(--amber);font-weight:700;padding:8px 10px;border-radius:8px;margin-top:6px"></div>
+            <div class="muted" style="font-size:12px;margin-top:4px">Comisión bruta de referencia: no incluye IVA ni el reparto con otros asesores, y los impuestos o retenciones aplicables dependen de tu esquema fiscal.</div>
+          </div>
+          <button class="btn btn-green btn-block" type="submit">✓ Cerrar venta y registrar comisión</button>
+        </form>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="stat"><span>Total en comisiones</span><b id="totalComisiones">$0</b></div>
+          <div class="stat"><span>Ventas cerradas</span><b id="totalVentas">0</b></div>
+        </div>
+        <div class="grid" id="listaVentas" style="gap:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTES -->
+  <section class="view" id="view-reportes">
+    <div class="viewhead"><div><h2>Reportes</h2><p>Cómo va el mes, de un vistazo.</p></div></div>
+    <div class="grid two">
+      <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Prospectos por etapa</h3><div id="repEtapas"></div></div>
+      <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Ventas del mes</h3><div id="repVentas"></div></div>
+      <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Comisiones del mes</h3><div id="repComisiones"></div></div>
+      <div class="card"><h3 style="color:var(--navy);margin-bottom:8px">Propiedades por estado</h3><div id="repEstados"></div></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="view" id="view-ajustes">
+    <div class="viewhead"><div><h2>Ajustes</h2><p>El nombre de tu inmobiliaria y tus reglas de comisión.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <div class="field"><label>Nombre de la inmobiliaria</label><input id="ajBrand" placeholder="Inmobiliaria del Valle"></div>
+        <div class="field"><label>% Comisión por defecto</label><input id="ajTasa" type="number" min="0" max="20" step="0.5" value="3"></div>
+        <button class="btn btn-navy btn-block" id="btnGuardarAjustes" type="button">Guardar ajustes</button>
+        <p class="hint">El nombre aparece en el encabezado y en los mensajes de WhatsApp.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:10px">Datos</h3>
+        <p class="muted" style="margin-bottom:12px">Todo se guarda en este dispositivo (localStorage). Puedes respaldar o restaurar tus datos en JSON.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="btnExportar" type="button">Exportar respaldo</button>
+          <button class="btn btn-ghost" id="btnImportar" type="button">Importar respaldo</button>
+          <input type="file" id="fileImportar" accept="application/json" style="display:none">
+          <button class="btn btn-danger" id="btnReset" type="button">Restablecer datos de ejemplo</button>
+        </div>
+        <p class="hint">Para borrar todos tus datos, ve a la pestaña <a href="#" id="linkPrivacidad">Privacidad</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACIDAD -->
+  <section class="view" id="view-privacidad">
+    <div class="viewhead"><div><h2>Privacidad</h2><p>Tus datos viven solo en tu dispositivo, y tú tienes el control.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:10px">Política de privacidad</h3>
+        <p style="margin-bottom:10px">Esta aplicación guarda tus datos <b>solo en tu propio dispositivo</b>, en el almacenamiento local del navegador (localStorage). <b>No se envía ningún dato a ningún servidor ni a terceros.</b></p>
+        <p style="margin-bottom:10px"><b>Servicios externos al tocar un botón:</b> al tocar un botón de WhatsApp, tu navegador abre WhatsApp (wa.me) con los datos que tú elegiste compartir en ese momento (nombre del cliente, teléfono y la selección de propiedades). Al tocar “Ver en Maps”, tu navegador abre Google Maps con la ubicación de la propiedad que tú elegiste. Fuera de esos dos botones que tú tocas, la aplicación no llama a ningún servicio externo.</p>
+        <p style="margin-bottom:6px"><b>Qué datos se guardan:</b></p>
+        <ul style="margin:0 0 10px 20px">
+          <li>Propiedades: título, tipo, operación (venta/renta), precio, superficie, ubicación, recámaras/baños y estado.</li>
+          <li>Prospectos (clientes): nombre completo, teléfono/WhatsApp, correo, propiedad de interés, presupuesto, origen, etapa de venta y notas.</li>
+          <li>Visitas agendadas: prospecto, propiedad, fecha, hora y asesor.</li>
+          <li>Ventas cerradas y comisiones: prospecto, propiedad, precio de cierre, % de comisión, comisión calculada y fecha.</li>
+          <li>Ajustes: nombre de tu inmobiliaria y % de comisión por defecto, y las propiedades seleccionadas para enviar por WhatsApp.</li>
+        </ul>
+        <p style="margin-bottom:10px"><b>Para qué se usan:</b> únicamente para que la aplicación funcione (mostrar tus registros, hacer sus cálculos y recordarte tus datos cuando vuelvas a abrirla).</p>
+        <p style="margin-bottom:10px"><b>Tú tienes el control:</b> puedes borrar todos tus datos cuando quieras con el botón “Borrar mis datos” de esta misma sección. Al borrarlos, la aplicación vuelve a su estado inicial, como recién instalada (con los datos de ejemplo que trae por diseño en la primera ejecución).</p>
+        <p class="muted">Aviso: los datos viven sin cifrar en el almacenamiento local de este dispositivo; cualquier persona con acceso a este dispositivo y a este navegador puede leerlos. No compartas este dispositivo sin cerrar tu sesión ni guardes en la app datos que no quieras que se vean en él.</p>
+        <p style="margin-top:10px"><b>Contacto:</b> Miguel Ángel González — miguelg75@hotmail.com</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:10px">Borrar mis datos</h3>
+        <p class="muted" style="margin-bottom:12px">Borra <b>todos</b> los datos de esta aplicación guardados en este dispositivo (clave <code>app5_inmobiliaria_v1</code>): propiedades, prospectos, visitas, ventas, comisiones y ajustes. Después, la aplicación vuelve a su estado inicial.</p>
+        <button class="btn btn-danger btn-block" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+        <p class="hint">Se te pedirá confirmación antes de borrar. Esta acción no se puede deshacer. Si antes quieres conservar una copia, expórtala desde Ajustes.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Hecho para pequeños negocios en México · Los datos viven en tu dispositivo · Precios en MXN ($)</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ Datos ============ */
+var KEY = "app5_inmobiliaria_v1";
+var ETAPAS = ["nuevo","contactado","visita","negociacion","cierre"];
+var ETAPA_LABEL = {nuevo:"Nuevo", contactado:"Contactado", visita:"Visita", negociacion:"Negociación", cierre:"Cierre"};
+var ESTADOS = ["disponible","apartado","vendida"];
+
+function seed(){
+  return {
+    brand:"Inmobiliaria del Valle",
+    tasa:3,
+    selected:[],
+    properties:[
+      {id:"p1",titulo:"Casa en Jardines del Bosque",tipo:"Casa",operacion:"venta",precio:1850000,ubicacion:"Jardines del Bosque, Guadalajara",m2:210,rec:"4 rec · 3 baños",estado:"disponible"},
+      {id:"p2",titulo:"Departamento en Providencia",tipo:"Departamento",operacion:"venta",precio:1450000,ubicacion:"Providencia, Guadalajara",m2:95,rec:"2 rec · 2 baños",estado:"disponible"},
+      {id:"p3",titulo:"Terreno en Atemajac de Brizuela",tipo:"Terreno",operacion:"venta",precio:1420000,ubicacion:"Atemajac de Brizuela, Jalisco",m2:1010,rec:"—",estado:"disponible"},
+      {id:"p4",titulo:"Casa en Chapalita",tipo:"Casa",operacion:"renta",precio:18000,ubicacion:"Chapalita, Zapopan",m2:160,rec:"3 rec · 2 baños",estado:"disponible"},
+      {id:"p5",titulo:"Local comercial en Av. Patria",tipo:"Local",operacion:"renta",precio:25000,ubicacion:"Av. Patria, Zapopan",m2:120,rec:"—",estado:"apartado"},
+      {id:"p6",titulo:"Departamento en Col. Americana",tipo:"Departamento",operacion:"venta",precio:980000,ubicacion:"Col. Americana, Guadalajara",m2:70,rec:"2 rec · 1 baño",estado:"vendida"}
+    ],
+    prospects:[
+      {id:"r1",nombre:"Mariana López",tel:"33 1234 5678",mail:"mariana@mail.com",propId:"p2",presupuesto:1500000,origen:"WhatsApp",etapa:"visita",notas:"Busca depa cerca de su trabajo, quiere mudarse en 2 meses."},
+      {id:"r2",nombre:"Carlos Ramírez",tel:"33 8765 4321",mail:"",propId:"p1",presupuesto:2000000,origen:"Facebook",etapa:"contactado",notas:"Le interesa la casa con jardín para sus hijos."},
+      {id:"r3",nombre:"Ana Torres",tel:"33 5555 1212",mail:"ana@mail.com",propId:"p3",presupuesto:1500000,origen:"Recomendación",etapa:"negociacion",notas:"Terreno para construir casa de fin de semana."},
+      {id:"r4",nombre:"Jorge Peña",tel:"33 9999 8888",mail:"",propId:"p4",presupuesto:20000,origen:"Portales",etapa:"nuevo",notas:"Renta, busca algo cerca de Chapalita."},
+      {id:"r5",nombre:"Lucía Mendoza",tel:"33 7777 6666",mail:"lucia@mail.com",propId:"p6",presupuesto:1000000,origen:"WhatsApp",etapa:"cierre",notas:"Ya apartó el depa de Col. Americana."}
+    ],
+    visits:[
+      {id:"v1",prospectId:"r1",propId:"p2",fecha:hoyISO(),hora:"11:00",asesor:"Miguel González",hecha:false},
+      {id:"v2",prospectId:"r3",propId:"p3",fecha:hoyISO(),hora:"16:30",asesor:"Miguel González",hecha:false},
+      {id:"v3",prospectId:"r2",propId:"p1",fecha:mananaISO(),hora:"10:00",asesor:"Maggy González",hecha:false}
+    ],
+    sales:[
+      {id:"s1",prospectId:"r5",propId:"p6",precio:980000,tasa:3,comision:29400,fecha:hoyISO()}
+    ]
+  };
+}
+function hoyISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function mananaISO(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+/* ============ Privacidad y seguridad (2026-12-06) ============
+   Los datos de localStorage pueden venir manipulados (tipos incorrectos,
+   JSON roto, texto con HTML en cualquier campo). load() nunca confía en
+   lo guardado: sanitizarDb() reconstruye cada registro con tipos y
+   rangos válidos; lo que no pasa se descarta o se acota. Así ningún
+   dato guardado puede romper la app ni inyectar HTML al mostrarse. */
+function numSeguro(v,min,max,def){
+  var n=Number(v);
+  if(!isFinite(n))return def;
+  if(n<min)return min;
+  if(n>max)return max;
+  return n;
+}
+function txtSeguro(v){return (typeof v==="string")?v:"";}
+function idSeguro(v){return (typeof v==="string"&&v.trim())?v:uid("x");}
+function enLista(v,lista,def){return lista.indexOf(v)>=0?v:def;}
+function sanitizarDb(d){
+  if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  if(!Array.isArray(d.properties))return null;
+  var idsProp={},idsPros={};
+  var out={brand:txtSeguro(d.brand)||"Inmobiliaria del Valle",tasa:numSeguro(d.tasa,0,20,3),selected:[],properties:[],prospects:[],visits:[],sales:[]};
+  d.properties.forEach(function(p){
+    if(!p||typeof p!=="object")return;
+    var id=idSeguro(p.id);if(idsProp[id])return;idsProp[id]=true;
+    out.properties.push({id:id,titulo:txtSeguro(p.titulo),tipo:enLista(p.tipo,["Casa","Departamento","Terreno","Local","Oficina"],"Casa"),
+      operacion:enLista(p.operacion,["venta","renta"],"venta"),precio:numSeguro(p.precio,0,1e12,0),
+      ubicacion:txtSeguro(p.ubicacion),m2:numSeguro(p.m2,0,1000000,0),rec:txtSeguro(p.rec)||"—",
+      estado:enLista(p.estado,ESTADOS,"disponible")});
+  });
+  if(Array.isArray(d.prospects))d.prospects.forEach(function(r){
+    if(!r||typeof r!=="object")return;
+    var id=idSeguro(r.id);if(idsPros[id])return;idsPros[id]=true;
+    out.prospects.push({id:id,nombre:txtSeguro(r.nombre),tel:txtSeguro(r.tel),mail:txtSeguro(r.mail),
+      propId:txtSeguro(r.propId),presupuesto:numSeguro(r.presupuesto,0,1e12,0),origen:txtSeguro(r.origen)||"WhatsApp",
+      etapa:enLista(r.etapa,ETAPAS,"nuevo"),notas:txtSeguro(r.notas)});
+  });
+  if(Array.isArray(d.visits))d.visits.forEach(function(v){
+    if(!v||typeof v!=="object")return;
+    out.visits.push({id:idSeguro(v.id),prospectId:txtSeguro(v.prospectId),propId:txtSeguro(v.propId),
+      fecha:(typeof v.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.fecha))?v.fecha:hoyISO(),
+      hora:(typeof v.hora==="string"&&/^\d{2}:\d{2}$/.test(v.hora))?v.hora:"10:00",
+      asesor:txtSeguro(v.asesor),hecha:v.hecha===true});
+  });
+  if(Array.isArray(d.sales))d.sales.forEach(function(s){
+    if(!s||typeof s!=="object")return;
+    out.sales.push({id:idSeguro(s.id),prospectId:txtSeguro(s.prospectId),propId:txtSeguro(s.propId),
+      precio:numSeguro(s.precio,0,1e12,0),tasa:numSeguro(s.tasa,0,20,0),comision:numSeguro(s.comision,0,1e12,0),
+      fecha:(typeof s.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.fecha))?s.fecha:hoyISO()});
+  });
+  if(Array.isArray(d.selected))d.selected.forEach(function(id){if(idsProp[id]&&out.selected.indexOf(id)<0)out.selected.push(id);});
+  return out;
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var d=sanitizarDb(JSON.parse(raw));if(d)return d;}}catch(e){}
+  return seed();
+}
+/* Borra TODAS las claves de localStorage de esta app (solo KEY) y la deja
+   en su estado inicial, como recién instalada (siembra los datos de
+   ejemplo por diseño, igual que la primera ejecución). */
+function borrarMisDatos(){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  db=seed();save();renderAll();
+  toast("Tus datos fueron borrados. La aplicación volvió a su estado inicial.");
+}
+var db = load();
+save(); // persiste el seed en la primera carga
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+function uid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*999);}
+function mxn(n){return "$"+Number(n||0).toLocaleString("es-MX");}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function propById(id){for(var i=0;i<db.properties.length;i++)if(db.properties[i].id===id)return db.properties[i];return null;}
+function prosById(id){for(var i=0;i<db.prospects.length;i++)if(db.prospects[i].id===id)return db.prospects[i];return null;}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2600);}
+function $(id){return document.getElementById(id);}
+
+/* ============ Navegación ============ */
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-view]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("active",x===b);});
+  document.querySelectorAll("section.view").forEach(function(s){s.classList.toggle("active",s.id==="view-"+b.dataset.view);});
+  renderAll();
+});
+
+/* ============ Arte SVG propio por tipo de propiedad ============ */
+function artePropiedad(tipo){
+  var sky = '<defs><linearGradient id="pg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe7f3"/><stop offset="1" stop-color="#f7efcf"/></linearGradient></defs>'
+    + '<rect width="320" height="120" fill="url(#pg-sky)"/>'
+    + '<circle cx="272" cy="26" r="14" fill="#e3c565"/><circle cx="272" cy="26" r="20" fill="#e3c565" opacity=".25"/>';
+  var ground = '<rect y="96" width="320" height="24" fill="#c9d8c2"/>';
+  var art = {
+    "Casa": sky + ground
+      + '<rect x="110" y="52" width="100" height="46" fill="#ffffff" stroke="#143a63" stroke-width="2"/>'
+      + '<path d="M100 54 160 22l60 32z" fill="#c9a227" stroke="#a8841a" stroke-width="2" stroke-linejoin="round"/>'
+      + '<rect x="148" y="70" width="24" height="28" fill="#143a63"/>'
+      + '<rect x="122" y="62" width="18" height="16" fill="#9fc3e8" stroke="#143a63"/>'
+      + '<rect x="180" y="62" width="18" height="16" fill="#9fc3e8" stroke="#143a63"/>'
+      + '<circle cx="52" cy="80" r="14" fill="#3f7a4a"/><rect x="49" y="92" width="6" height="8" fill="#7a5230"/>',
+    "Departamento": sky + ground
+      + '<rect x="118" y="18" width="84" height="80" fill="#143a63"/>'
+      + '<rect x="202" y="46" width="52" height="52" fill="#1b4a7d"/>'
+      + '<rect x="66" y="62" width="44" height="36" fill="#0e2a47"/>'
+      + '<g fill="#e3c565"><rect x="130" y="28" width="12" height="10"/><rect x="152" y="28" width="12" height="10"/><rect x="174" y="28" width="12" height="10"/><rect x="130" y="48" width="12" height="10"/><rect x="152" y="48" width="12" height="10"/><rect x="174" y="48" width="12" height="10"/><rect x="130" y="68" width="12" height="10"/><rect x="152" y="68" width="12" height="10"/><rect x="212" y="56" width="10" height="9"/><rect x="230" y="56" width="10" height="9"/><rect x="212" y="74" width="10" height="9"/><rect x="230" y="74" width="10" height="9"/></g>'
+      + '<rect x="152" y="86" width="16" height="12" fill="#e3c565"/>',
+    "Terreno": sky + ground
+      + '<path d="M40 96 90 52l90 10 80-6-30 40z" fill="#d9e4c8" stroke="#c9a227" stroke-width="2" stroke-dasharray="7 5"/>'
+      + '<circle cx="255" cy="66" r="16" fill="#3f7a4a"/><rect x="252" y="80" width="6" height="16" fill="#7a5230"/>'
+      + '<g stroke="#8a6d2b" stroke-width="2"><line x1="60" y1="96" x2="60" y2="80"/><line x1="110" y1="96" x2="110" y2="80"/><line x1="160" y1="96" x2="160" y2="80"/><line x1="210" y1="96" x2="210" y2="80"/><line x1="56" y1="86" x2="214" y2="86"/></g>',
+    "Local": sky + ground
+      + '<rect x="86" y="44" width="148" height="54" fill="#ffffff" stroke="#143a63" stroke-width="2"/>'
+      + '<path d="M80 44h160l-10-16H90l-10 16z" fill="#c9a227"/>'
+      + '<g fill="#143a63"><rect x="80" y="44" width="22" height="12"/><rect x="110" y="44" width="22" height="12"/><rect x="140" y="44" width="22" height="12"/><rect x="170" y="44" width="22" height="12"/><rect x="200" y="44" width="22" height="12"/></g>'
+      + '<rect x="98" y="64" width="56" height="34" fill="#9fc3e8" stroke="#143a63"/>'
+      + '<rect x="170" y="64" width="28" height="34" fill="#143a63"/>'
+      + '<rect x="96" y="30" width="128" height="0" fill="none"/>',
+    "Oficina": sky + ground
+      + '<rect x="128" y="10" width="64" height="88" fill="#0e2a47"/>'
+      + '<rect x="196" y="38" width="44" height="60" fill="#143a63"/>'
+      + '<rect x="80" y="58" width="40" height="40" fill="#1b4a7d"/>'
+      + '<g fill="#c8d6e5"><rect x="138" y="20" width="12" height="9"/><rect x="156" y="20" width="12" height="9"/><rect x="174" y="20" width="12" height="9"/><rect x="138" y="38" width="12" height="9"/><rect x="156" y="38" width="12" height="9"/><rect x="174" y="38" width="12" height="9"/><rect x="138" y="56" width="12" height="9"/><rect x="156" y="56" width="12" height="9"/><rect x="174" y="56" width="12" height="9"/><rect x="204" y="48" width="10" height="8"/><rect x="220" y="48" width="10" height="8"/><rect x="204" y="64" width="10" height="8"/><rect x="220" y="64" width="10" height="8"/></g>'
+      + '<line x1="160" y1="10" x2="160" y2="2" stroke="#0e2a47" stroke-width="2"/><circle cx="160" cy="2" r="2.5" fill="#c9a227"/>'
+  };
+  var inner = art[tipo] || art["Casa"];
+  return '<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración de ' + esc(tipo) + '">' + inner + '</svg>';
+}
+/* ============ Simulador de crédito hipotecario (PLUS) ============ */
+function simularCredito(precio, enganchePct, tasaAnual, plazoAnos){
+  /* Seguridad: acotar entradas (precio, enganche 0–90%, tasa 0–30%,
+     plazo 1–30 años). Sin acotar, un plazo gigante colgaba la tabla de
+     amortización (bucle por año) y montos absurdos daban totales absurdos.
+     FUS-INM-02: cada recorte se avisa explícitamente (valor original y
+     valor aplicado) para que el usuario no crea que se usó lo que escribió. */
+  var avisos = [];
+  var p0 = Number(precio), e0 = Number(enganchePct), t0 = Number(tasaAnual), z0 = Number(plazoAnos);
+  precio = numSeguro(precio, 0, 1e12, 0);
+  var engPct = numSeguro(enganchePct, 0, 90, 0);
+  var tasaPct = numSeguro(tasaAnual, 0, 30, 0);
+  var plazo = numSeguro(plazoAnos, 1, 30, 1);
+  if(isFinite(p0) && p0 !== precio) avisos.push("Aviso: tu precio de " + mxn(p0) + " se ajustó al " + (p0 > precio ? "máximo" : "mínimo") + " de " + mxn(precio) + ".");
+  if(isFinite(e0) && e0 !== engPct) avisos.push("Aviso: tu enganche de " + e0 + "% se ajustó al " + (e0 > engPct ? "máximo" : "mínimo") + " de " + engPct + "%.");
+  if(isFinite(t0) && t0 !== tasaPct) avisos.push("Aviso: tu tasa de " + t0 + "% se ajustó al " + (t0 > tasaPct ? "máximo" : "mínimo") + " de " + tasaPct + "%.");
+  if(isFinite(z0) && z0 !== plazo) avisos.push("Aviso: tu plazo de " + z0 + " años se ajustó al " + (z0 > plazo ? "máximo" : "mínimo") + " de " + plazo + " año" + (plazo === 1 ? "" : "s") + ".");
+  var enganche = Math.round(precio * (engPct / 100));
+  var monto = Math.max(0, precio - enganche);
+  var r = tasaPct / 100 / 12;
+  var n = Math.max(1, Math.round(plazo * 12));
+  var mensualidad = r > 0 ? monto * r / (1 - Math.pow(1 + r, -n)) : monto / n;
+  mensualidad = Math.round(mensualidad * 100) / 100;
+  return {precio: precio, enganche: enganche, monto: monto, mensualidad: mensualidad,
+    totalPagado: Math.round(mensualidad * n), intereses: Math.round(mensualidad * n - monto), meses: n, tasa: r, avisos: avisos};
+}
+function tablaAmortizacion(monto, r, n, mensualidad){
+  var saldo = monto, filas = [];
+  for(var y = 1; y <= Math.ceil(n / 12); y++){
+    var inter = 0, cap = 0, pagos = 0;
+    for(var m = 0; m < 12 && (y - 1) * 12 + m < n; m++){
+      var i = saldo * r;
+      var c = Math.min(mensualidad - i, saldo);
+      inter += i; cap += c; pagos += i + c; saldo -= c;
+    }
+    filas.push({anio: y, intereses: Math.round(inter), capital: Math.round(cap), pagado: Math.round(pagos), saldo: Math.max(0, Math.round(saldo))});
+    if(saldo <= 0.01) break;
+  }
+  return filas;
+}
+function renderSimulador(){
+  var sel = $("simPropiedad");
+  if(!sel) return;
+  var actual = sel.value;
+  sel.innerHTML = db.properties.filter(function(p){ return p.operacion === "venta"; })
+    .map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.titulo) + ' — ' + mxn(p.precio) + '</option>'; }).join("");
+  if(actual && propById(actual)) sel.value = actual;
+  var pSel = propById(sel.value);
+  if(pSel && !$("simPrecio").value) $("simPrecio").value = pSel.precio;
+  var res = simularCredito($("simPrecio").value, $("simEnganche").value, $("simTasa").value, $("simPlazo").value);
+  var avRec = $("simAvisoRecorte");
+  if(avRec){ avRec.textContent = res.avisos.join(" "); avRec.style.display = res.avisos.length ? "block" : "none"; }
+  $("simMensualidad").textContent = mxn(Math.round(res.mensualidad));
+  $("simResumen").textContent = res.monto ? ("Financia " + mxn(res.monto) + " · enganche " + mxn(res.enganche) + " · " + res.meses + " pagos mensuales") : "Pon el precio de la propiedad.";
+  $("simDesglose").innerHTML =
+    '<div class="sim-stat"><span>Precio de la propiedad</span><b>' + mxn(res.precio) + '</b></div>' +
+    '<div class="sim-stat"><span>Enganche</span><b>' + mxn(res.enganche) + '</b></div>' +
+    '<div class="sim-stat"><span>Monto a financiar</span><b>' + mxn(res.monto) + '</b></div>' +
+    '<div class="sim-stat"><span>Total de intereses</span><b>' + mxn(res.intereses) + '</b></div>' +
+    '<div class="sim-stat"><span>Total a pagar</span><b>' + mxn(res.totalPagado) + '</b></div>';
+  var filas = tablaAmortizacion(res.monto, res.tasa, res.meses, res.mensualidad);
+  $("simTabla").innerHTML = filas.length ? filas.map(function(f){
+    return '<tr><td>' + f.anio + '</td><td>' + mxn(f.intereses) + '</td><td>' + mxn(f.capital) + '</td><td>' + mxn(f.pagado) + '</td><td>' + mxn(f.saldo) + '</td></tr>';
+  }).join("") : '<tr><td colspan="5">Pon el precio para ver la tabla.</td></tr>';
+}
+$("simPropiedad").addEventListener("change", function(){
+  var p = propById($("simPropiedad").value);
+  if(p){ $("simPrecio").value = p.precio; renderSimulador(); }
+});
+["simPrecio","simEnganche","simTasa","simPlazo"].forEach(function(id){
+  $(id).addEventListener("input", renderSimulador);
+});
+
+/* ============ Propiedades ============ */
+function renderProps(){
+  var fo=$("filtroOperacion").value, fe=$("filtroEstado").value;
+  var list=db.properties.filter(function(p){return (!fo||p.operacion===fo)&&(!fe||p.estado===fe);});
+  var box=$("listaProps");
+  if(!list.length){box.innerHTML='<div class="card empty">No hay propiedades con ese filtro.</div>';return;}
+  box.innerHTML=list.map(function(p){
+    var sel=db.selected.indexOf(p.id)>=0;
+    var maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.ubicacion);
+    return '<article class="card"><div class="prop-arte">'+artePropiedad(p.tipo)+'</div><div class="prop-head"><div><h3>'+esc(p.titulo)+'</h3>'+
+      '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-'+esc(p.operacion)+'">'+(p.operacion==="venta"?"Venta":"Renta")+'</span>'+
+      '<span class="badge b-'+esc(p.estado)+'">'+esc(p.estado)+'</span></div></div>'+
+      '<label class="checkline"><input type="checkbox" data-sel="'+esc(p.id)+'" '+(sel?"checked":"")+(p.estado==="vendida"?" disabled":"")+'> Enviar</label></div>'+
+      '<div class="price">'+mxn(p.precio)+(p.operacion==="renta"?'<span class="muted" style="font-size:.85rem"> /mes</span>':"")+'</div>'+
+      '<div class="prop-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'+esc(p.ubicacion)+'</span>'+
+      '<span>▦ '+esc(p.m2)+' m²</span><span>▤ '+esc(p.rec)+'</span><span>▣ '+esc(p.tipo)+'</span></div>'+
+      '<div class="prop-foot"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+maps+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Ver en Maps</a>'+
+      '<select data-estado="'+esc(p.id)+'" style="width:auto;padding:8px 10px;font-size:.85rem">'+
+      ESTADOS.map(function(e){return '<option value="'+e+'"'+(p.estado===e?" selected":"")+'>'+e.charAt(0).toUpperCase()+e.slice(1)+'</option>';}).join("")+'</select>'+
+      '<button class="btn btn-danger btn-sm" data-del-prop="'+esc(p.id)+'">Eliminar</button></div></article>';
+  }).join("");
+}
+$("listaProps").addEventListener("change",function(e){
+  var c=e.target.closest("[data-sel]");if(c){var id=c.dataset.sel;
+    if(c.checked){if(db.selected.indexOf(id)<0)db.selected.push(id);}else{db.selected=db.selected.filter(function(x){return x!==id;});}
+    save();renderWaBar();return;}
+  var s=e.target.closest("[data-estado]");if(s){var p=propById(s.dataset.estado);if(p){p.estado=s.value;save();renderAll();toast("Estado actualizado: "+p.titulo);}}
+});
+$("listaProps").addEventListener("click",function(e){
+  var b=e.target.closest("[data-del-prop]");if(!b)return;
+  if(!confirm("¿Eliminar esta propiedad?"))return;
+  db.properties=db.properties.filter(function(p){return p.id!==b.dataset.delProp;});
+  db.selected=db.selected.filter(function(x){return x!==b.dataset.delProp;});
+  save();renderAll();toast("Propiedad eliminada");
+});
+$("filtroOperacion").addEventListener("change",renderProps);
+$("filtroEstado").addEventListener("change",renderProps);
+$("formProp").addEventListener("submit",function(e){
+  e.preventDefault();
+  db.properties.unshift({id:uid("p"),titulo:$("pTitulo").value.trim(),tipo:$("pTipo").value,operacion:$("pOperacion").value,
+    precio:numSeguro($("pPrecio").value,0,1e12,0),m2:numSeguro($("pM2").value,0,1000000,0),ubicacion:$("pUbicacion").value.trim(),
+    rec:$("pRec").value.trim()||"—",estado:$("pEstado").value});
+  save();e.target.reset();renderAll();toast("Propiedad guardada ✓");
+});
+
+/* ============ WhatsApp: selección ============ */
+function buildWaMessage(){
+  var nombre=$("waNombre").value.trim()||"Hola";
+  var lines=["Hola "+nombre+", te comparto una selección de "+db.brand+":"];
+  db.selected.forEach(function(id,i){
+    var p=propById(id);if(!p)return;
+    lines.push("");
+    lines.push((i+1)+". "+p.titulo+" — "+mxn(p.precio)+(p.operacion==="renta"?" /mes":""));
+    lines.push("   "+p.tipo+" · "+p.m2+" m² · "+p.rec);
+    lines.push("   "+p.ubicacion);
+  });
+  lines.push("");lines.push("¿Te gustaría agendar una visita? Quedo atento.");
+  return lines.join("\n");
+}
+function renderWaBar(){
+  var bar=$("waBar");
+  if(!db.selected.length){bar.classList.remove("show");return;}
+  bar.classList.add("show");
+  $("waCount").textContent=db.selected.length+(db.selected.length===1?" propiedad seleccionada":" propiedades seleccionadas");
+  $("waPreview").textContent="Vista previa: "+buildWaMessage().split("\n").slice(0,3).join(" · ")+"…";
+}
+$("btnWa").addEventListener("click",function(){
+  if(!db.selected.length){toast("Selecciona al menos una propiedad");return;}
+  var tel=$("waTelefono").value.replace(/\D/g,"");
+  if(tel.length<10){toast("Escribe el teléfono del cliente (10 dígitos)");$("waTelefono").focus();return;}
+  if(tel.length===10)tel="52"+tel;
+  var url="https://wa.me/"+tel+"?text="+encodeURIComponent(buildWaMessage());
+  window.open(url,"_blank");
+  toast("Abriendo WhatsApp con "+db.selected.length+" propiedades");
+});
+$("btnWaClear").addEventListener("click",function(){db.selected=[];save();renderProps();renderWaBar();});
+$("waNombre").addEventListener("input",renderWaBar);
+
+/* ============ Prospectos ============ */
+function fillSelects(){
+  var opts=db.properties.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.titulo)+' — '+mxn(p.precio)+'</option>';}).join("");
+  $("prProp").innerHTML=opts;$("vPropiedad").innerHTML=opts;$("cvPropiedad").innerHTML=opts;
+  var po=db.prospects.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.nombre)+'</option>';}).join("");
+  $("vProspecto").innerHTML=po;$("cvProspecto").innerHTML=po;
+}
+function renderPros(){
+  var box=$("listaPros");
+  if(!db.prospects.length){box.innerHTML='<div class="card empty">Aún no hay prospectos.</div>';return;}
+  box.innerHTML=db.prospects.map(function(r){
+    var p=propById(r.propId);
+    return '<article class="card"><div class="prop-head"><div><h3>'+esc(r.nombre)+'</h3>'+
+      '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-'+esc(r.etapa)+'">'+ETAPA_LABEL[r.etapa]+'</span><span class="badge">'+esc(r.origen)+'</span></div></div>'+
+      '<a class="btn btn-green btn-sm" target="_blank" rel="noopener" href="https://wa.me/52'+String(r.tel).replace(/\D/g,"")+'">WhatsApp</a></div>'+
+      '<div class="prop-meta"><span>Tel. '+esc(r.tel)+'</span>'+(r.mail?'<span>'+esc(r.mail)+'</span>':"")+
+      '<span>Presupuesto: '+mxn(r.presupuesto)+'</span></div>'+
+      '<p class="muted">Interés: <b style="color:var(--navy)">'+(p?esc(p.titulo):"—")+'</b></p>'+
+      (r.notas?'<p class="muted" style="margin-top:6px">“'+esc(r.notas)+'”</p>':"")+
+      '<div class="prop-foot"><button class="btn btn-navy btn-sm" data-avance="'+esc(r.id)+'">Avanzar etapa →</button>'+
+      '<button class="btn btn-ghost btn-sm" data-visita-de="'+esc(r.id)+'">Agendar visita</button>'+
+      '<button class="btn btn-danger btn-sm" data-del-pros="'+esc(r.id)+'">Eliminar</button></div></article>';
+  }).join("");
+}
+$("formPros").addEventListener("submit",function(e){
+  e.preventDefault();
+  db.prospects.unshift({id:uid("r"),nombre:$("prNombre").value.trim(),tel:$("prTel").value.trim(),mail:$("prMail").value.trim(),
+    propId:$("prProp").value,presupuesto:numSeguro($("prPresupuesto").value,0,1e12,0),origen:$("prOrigen").value,etapa:"nuevo",notas:$("prNotas").value.trim()});
+  save();e.target.reset();renderAll();toast("Prospecto guardado ✓");
+});
+$("listaPros").addEventListener("click",function(e){
+  var av=e.target.closest("[data-avance]");
+  if(av){moveStage(av.dataset.avance,1);return;}
+  var vd=e.target.closest("[data-visita-de]");
+  if(vd){$("vProspecto").value=vd.dataset.visitaDe;var r=prosById(vd.dataset.visitaDe);if(r)$("vPropiedad").value=r.propId;showView("visitas");return;}
+  var del=e.target.closest("[data-del-pros]");
+  if(del){if(!confirm("¿Eliminar este prospecto?"))return;db.prospects=db.prospects.filter(function(x){return x.id!==del.dataset.delPros;});save();renderAll();}
+});
+function moveStage(id,dir){
+  var r=prosById(id);if(!r)return;
+  var i=ETAPAS.indexOf(r.etapa);
+  var ni=Math.min(ETAPAS.length-1,Math.max(0,i+dir));
+  if(ni===i){toast(r.nombre+" ya está en "+ETAPA_LABEL[r.etapa]);return;}
+  r.etapa=ETAPAS[ni];save();renderAll();toast(r.nombre+" → "+ETAPA_LABEL[r.etapa]);
+}
+
+/* ============ Tablero kanban ============ */
+function renderKanban(){
+  $("kanban").innerHTML=ETAPAS.map(function(et){
+    var items=db.prospects.filter(function(r){return r.etapa===et;});
+    return '<div class="kcol"><h4>'+ETAPA_LABEL[et]+' <i>'+items.length+'</i></h4>'+
+      (items.length?items.map(function(r){
+        var p=propById(r.propId);
+        return '<div class="kcard"><b>'+esc(r.nombre)+'</b><small>'+(p?esc(p.titulo):"—")+'<br>'+mxn(r.presupuesto)+' · '+esc(r.tel)+'</small>'+
+        '<div class="mv"><button data-kanban="'+esc(r.id)+'" data-dir="-1" '+(et==="nuevo"?"disabled":"")+'>← Atrás</button>'+
+        '<button data-kanban="'+esc(r.id)+'" data-dir="1" '+(et==="cierre"?"disabled":"")+'>Adelante →</button></div></div>';
+      }).join(""):'<div class="empty" style="padding:12px">Sin prospectos</div>')+'</div>';
+  }).join("");
+}
+$("kanban").addEventListener("click",function(e){
+  var b=e.target.closest("[data-kanban]");if(!b||b.disabled)return;
+  moveStage(b.dataset.kanban,Number(b.dataset.dir));
+});
+
+/* ============ Visitas ============ */
+function renderVisitas(){
+  var box=$("listaVisitas");
+  var orden=db.visits.slice().sort(function(a,b){return (a.fecha+a.hora).localeCompare(b.fecha+b.hora);});
+  if(!orden.length){box.innerHTML='<div class="card empty">No hay visitas agendadas.</div>';return;}
+  box.innerHTML=orden.map(function(v){
+    var r=prosById(v.prospectId),p=propById(v.propId);
+    return '<article class="card" style="'+(v.hecha?"opacity:.65":"")+'"><div class="prop-head"><div><h3>'+(r?esc(r.nombre):"—")+'</h3>'+
+      '<span class="badge '+(v.hecha?"b-cierre":"b-visita")+'">'+(v.hecha?"Realizada":"Pendiente")+'</span></div>'+
+      '<div class="price" style="font-size:1.05rem">'+esc(v.fecha)+'<br><span class="muted" style="font-size:.85rem">'+esc(v.hora)+'</span></div></div>'+
+      '<p class="muted" style="margin-top:8px">'+(p?esc(p.titulo):"—")+'<br>Asesor: '+esc(v.asesor)+'</p>'+
+      '<div class="prop-foot">'+(v.hecha?"":'<button class="btn btn-green btn-sm" data-hecha="'+esc(v.id)+'">✓ Marcar realizada</button>')+
+      '<button class="btn btn-danger btn-sm" data-del-visita="'+esc(v.id)+'">Cancelar</button></div></article>';
+  }).join("");
+}
+$("formVisita").addEventListener("submit",function(e){
+  e.preventDefault();
+  db.visits.push({id:uid("v"),prospectId:$("vProspecto").value,propId:$("vPropiedad").value,
+    fecha:$("vFecha").value,hora:$("vHora").value,asesor:$("vAsesor").value.trim(),hecha:false});
+  var r=prosById($("vProspecto").value);
+  if(r&&ETAPAS.indexOf(r.etapa)<2)r.etapa="visita";
+  save();e.target.reset();renderAll();toast("Visita agendada ✓");
+});
+$("listaVisitas").addEventListener("click",function(e){
+  var h=e.target.closest("[data-hecha]");
+  if(h){var v=db.visits.find(function(x){return x.id===h.dataset.hecha;});if(v){v.hecha=true;save();renderAll();toast("Visita marcada como realizada");}return;}
+  var d=e.target.closest("[data-del-visita]");
+  if(d){if(!confirm("¿Cancelar esta visita?"))return;db.visits=db.visits.filter(function(x){return x.id!==d.dataset.delVisita;});save();renderAll();}
+});
+
+/* ============ Comisiones / cierre ============ */
+function calcComision(precio,tasa){return Math.round(numSeguro(precio,0,1e12,0)*numSeguro(tasa,0,20,0)/100);}
+function renderComisionPreview(){
+  var precioRaw = Number($("cvPrecio").value), tasaRaw = Number($("cvTasa").value);
+  var precio=numSeguro($("cvPrecio").value,0,1e12,0), tasa=numSeguro($("cvTasa").value,0,20,0);
+  var c=calcComision(precio,tasa);
+  $("cvComisionPreview").textContent=mxn(c);
+  $("cvComisionDetalle").textContent=precio?mxn(precio)+" × "+tasa+"% = "+mxn(c):"Escribe el precio de cierre para ver la comisión.";
+  /* FUS-INM-02: avisar cuando la tasa o el precio se recortan al máximo. */
+  var avisos=[];
+  if(isFinite(tasaRaw) && tasaRaw !== tasa) avisos.push("Aviso: tu comisión de " + tasaRaw + "% se ajustó al " + (tasaRaw > tasa ? "máximo" : "mínimo") + " de " + tasa + "%.");
+  if(isFinite(precioRaw) && precioRaw !== precio) avisos.push("Aviso: tu precio de cierre de " + mxn(precioRaw) + " se ajustó al " + (precioRaw > precio ? "máximo" : "mínimo") + " de " + mxn(precio) + ".");
+  var avC = $("cvAvisoRecorte");
+  if(avC){ avC.textContent = avisos.join(" "); avC.style.display = avisos.length ? "block" : "none"; }
+}
+$("cvPrecio").addEventListener("input",renderComisionPreview);
+$("cvTasa").addEventListener("input",renderComisionPreview);
+$("cvPropiedad").addEventListener("change",function(){var p=propById($("cvPropiedad").value);if(p){$("cvPrecio").value=p.precio;renderComisionPreview();}});
+/* INM-001: la disponibilidad se re-verifica en el momento del cierre contra
+   db.properties (única fuente de verdad). El estado que tenía la propiedad
+   cuando se abrió el formulario no basta: pudo venderse/apartarse entre
+   tanto (otro cierre, cambio manual de estado). */
+function propiedadDisponibleParaVenta(propId){
+  var p=propById(propId);
+  return !!p && p.estado==="disponible";
+}
+$("formVenta").addEventListener("submit",function(e){
+  e.preventDefault();
+  var propId=$("cvPropiedad").value, prosId=$("cvProspecto").value;
+  var p=propById(propId);
+  if(!p){toast("No se puede cerrar la venta: la propiedad seleccionada ya no existe.");return;}
+  if(p.estado!=="disponible"){
+    toast("No se puede cerrar la venta: “"+p.titulo+"” ya no está disponible (estado actual: "+p.estado+"). Elige otra propiedad.");
+    return;
+  }
+  var precio=numSeguro($("cvPrecio").value,0,1e12,0), tasa=numSeguro($("cvTasa").value,0,20,db.tasa);
+  var comision=calcComision(precio,tasa);
+  db.sales.unshift({id:uid("s"),prospectId:prosId,propId:propId,precio:precio,tasa:tasa,comision:comision,fecha:hoyISO()});
+  p.estado="vendida";
+  var r=prosById(prosId);if(r)r.etapa="cierre";
+  save();e.target.reset();$("cvTasa").value=db.tasa;renderComisionPreview();renderAll();
+  toast("¡Venta cerrada! Comisión: "+mxn(comision));
+});
+function renderVentas(){
+  var total=db.sales.reduce(function(a,s){return a+s.comision;},0);
+  $("totalComisiones").textContent=mxn(total);
+  $("totalVentas").textContent=db.sales.length;
+  var box=$("listaVentas");
+  if(!db.sales.length){box.innerHTML='<div class="card empty">Aún no hay ventas cerradas.</div>';return;}
+  box.innerHTML=db.sales.map(function(s){
+    var r=prosById(s.prospectId),p=propById(s.propId);
+    return '<article class="card"><div class="prop-head"><div><h3>'+(p?esc(p.titulo):"—")+'</h3><p class="muted">'+esc(s.fecha)+' · Cliente: '+(r?esc(r.nombre):"—")+'</p></div>'+
+      '<div style="text-align:right"><div class="price">'+mxn(s.precio)+'</div><div class="muted">'+numSeguro(s.tasa,0,20,0)+'% comisión</div></div></div>'+
+      '<div class="stat" style="margin-top:8px"><span>Comisión ganada</span><b style="color:var(--green)">'+mxn(s.comision)+'</b></div></article>';
+  }).join("");
+}
+
+/* ============ Reportes ============ */
+function renderReportes(){
+  var max=Math.max(1,db.prospects.length);
+  $("repEtapas").innerHTML=ETAPAS.map(function(et){
+    var n=db.prospects.filter(function(r){return r.etapa===et;}).length;
+    return '<div style="margin-bottom:12px"><div class="stat" style="padding:0;border:0"><span>'+ETAPA_LABEL[et]+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+Math.round(n/max*100)+'%"></i></div></div>';
+  }).join("");
+  var mes=hoyISO().slice(0,7);
+  var ventasMes=db.sales.filter(function(s){return s.fecha.slice(0,7)===mes;});
+  var totalV=ventasMes.reduce(function(a,s){return a+s.precio;},0);
+  var totalC=ventasMes.reduce(function(a,s){return a+s.comision;},0);
+  $("repVentas").innerHTML='<div class="stat"><span>Ventas cerradas este mes</span><b>'+ventasMes.length+'</b></div><div class="stat"><span>Monto total vendido</span><b>'+mxn(totalV)+'</b></div><div class="stat"><span>Ticket promedio</span><b>'+mxn(ventasMes.length?Math.round(totalV/ventasMes.length):0)+'</b></div>';
+  $("repComisiones").innerHTML='<div class="stat"><span>Comisiones del mes</span><b style="color:var(--green)">'+mxn(totalC)+'</b></div><div class="stat"><span>Comisiones acumuladas</span><b>'+mxn(db.sales.reduce(function(a,s){return a+s.comision;},0))+'</b></div>';
+  var maxP=Math.max(1,db.properties.length);
+  $("repEstados").innerHTML=ESTADOS.map(function(es){
+    var n=db.properties.filter(function(p){return p.estado===es;}).length;
+    return '<div style="margin-bottom:12px"><div class="stat" style="padding:0;border:0"><span style="text-transform:capitalize">'+es+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+Math.round(n/maxP*100)+'%"></i></div></div>';
+  }).join("");
+}
+
+/* ============ KPIs ============ */
+function renderKpis(){
+  $("kpiProps").textContent=db.properties.length;
+  $("kpiPros").textContent=db.prospects.filter(function(r){return r.etapa!=="cierre";}).length;
+  $("kpiVisitas").textContent=db.visits.filter(function(v){return v.fecha===hoyISO()&&!v.hecha;}).length;
+  var mes=hoyISO().slice(0,7);
+  $("kpiVentasMes").textContent=mxn(db.sales.filter(function(s){return s.fecha.slice(0,7)===mes;}).reduce(function(a,s){return a+s.precio;},0));
+  $("brandTitle").textContent=db.brand;
+  document.title=db.brand+" — CRM de Ventas";
+}
+
+/* ============ Ajustes ============ */
+$("btnGuardarAjustes").addEventListener("click",function(){
+  db.brand=$("ajBrand").value.trim()||"Inmobiliaria del Valle";
+  db.tasa=numSeguro($("ajTasa").value,0,20,3);
+  $("cvTasa").value=db.tasa;
+  save();renderAll();toast("Ajustes guardados ✓");
+});
+/* ============ Privacidad: borrar mis datos ============ */
+$("btnBorrarDatos").addEventListener("click",function(){
+  if(!confirm("¿Seguro que quieres borrar TODOS tus datos? Esta acción no se puede deshacer."))return;
+  borrarMisDatos();
+});
+$("linkPrivacidad").addEventListener("click",function(e){e.preventDefault();showView("privacidad");});
+$("btnExportar").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="respaldo-inmobiliaria.json";a.click();
+  toast("Respaldo descargado");
+});
+$("btnImportar").addEventListener("click",function(){$("fileImportar").click();});
+/* INM-002: un respaldo solo se importa si está COMPLETO y es consistente.
+   La validación corre ANTES de tocar db: si falla, se rechaza el archivo
+   entero y los datos actuales quedan intactos (sin reemplazo parcial). */
+function validarRespaldo(d){
+  var errores=[];
+  function esObj(x){return x!==null&&typeof x==="object"&&!Array.isArray(x);}
+  function esTexto(x){return typeof x==="string"&&x.trim().length>0;}
+  function esNum(x){return typeof x==="number"&&isFinite(x);}
+  function esId(x){return esTexto(x);}
+  if(!esObj(d)){return {ok:false,errores:["El respaldo no es un objeto JSON válido."]};}
+  ["properties","prospects","visits","sales"].forEach(function(c){
+    if(!Array.isArray(d[c]))errores.push("Falta la colección obligatoria: "+c+".");
+  });
+  if(!esTexto(d.brand))errores.push("Falta el nombre de la inmobiliaria (brand).");
+  if(!esNum(d.tasa)||d.tasa<0||d.tasa>20)errores.push("La tasa de comisión (tasa) falta o no es válida (0–20).");
+  if(d.selected!==undefined&&!Array.isArray(d.selected))errores.push("La selección (selected) debe ser una lista.");
+  if(errores.length)return {ok:false,errores:errores};
+  function sinDuplicados(arr,etiqueta){
+    var vistos={};
+    arr.forEach(function(r){
+      if(r&&esId(r.id)){if(vistos[r.id])errores.push(etiqueta+": id duplicado “"+r.id+"”.");vistos[r.id]=true;}
+    });
+  }
+  var idsProp={},idsPros={};
+  d.properties.forEach(function(p,i){
+    var donde="Propiedad #"+(i+1);
+    if(!esObj(p)){errores.push(donde+": no es un objeto.");return;}
+    if(!esId(p.id))errores.push(donde+": falta id.");
+    else idsProp[p.id]=true;
+    if(!esTexto(p.titulo))errores.push(donde+": falta título.");
+    if(!esTexto(p.tipo))errores.push(donde+": falta tipo.");
+    if(p.operacion!=="venta"&&p.operacion!=="renta")errores.push(donde+": operación debe ser venta o renta.");
+    if(!esNum(p.precio)||p.precio<0)errores.push(donde+": precio falta o no es válido.");
+    if(!esTexto(p.ubicacion))errores.push(donde+": falta ubicación.");
+    if(!esNum(p.m2)||p.m2<0)errores.push(donde+": superficie (m2) falta o no es válida.");
+    if(typeof p.rec!=="string")errores.push(donde+": falta recámaras/baños (rec).");
+    if(ESTADOS.indexOf(p.estado)<0)errores.push(donde+": estado debe ser disponible, apartado o vendida.");
+  });
+  d.prospects.forEach(function(r,i){
+    var donde="Prospecto #"+(i+1);
+    if(!esObj(r)){errores.push(donde+": no es un objeto.");return;}
+    if(!esId(r.id))errores.push(donde+": falta id.");
+    else idsPros[r.id]=true;
+    if(!esTexto(r.nombre))errores.push(donde+": falta nombre.");
+    if(!esTexto(r.tel))errores.push(donde+": falta teléfono.");
+    if(typeof r.mail!=="string")errores.push(donde+": falta correo (mail).");
+    if(!esId(r.propId)||!idsProp[r.propId])errores.push(donde+": la propiedad de interés (“"+r.propId+"”) no existe en el respaldo.");
+    if(!esNum(r.presupuesto)||r.presupuesto<0)errores.push(donde+": presupuesto falta o no es válido.");
+    if(!esTexto(r.origen))errores.push(donde+": falta origen.");
+    if(ETAPAS.indexOf(r.etapa)<0)errores.push(donde+": etapa no válida.");
+    if(typeof r.notas!=="string")errores.push(donde+": faltan notas.");
+  });
+  d.visits.forEach(function(v,i){
+    var donde="Visita #"+(i+1);
+    if(!esObj(v)){errores.push(donde+": no es un objeto.");return;}
+    if(!esId(v.id))errores.push(donde+": falta id.");
+    if(!esId(v.prospectId)||!idsPros[v.prospectId])errores.push(donde+": el prospecto (“"+v.prospectId+"”) no existe en el respaldo.");
+    if(!esId(v.propId)||!idsProp[v.propId])errores.push(donde+": la propiedad (“"+v.propId+"”) no existe en el respaldo.");
+    if(typeof v.fecha!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha))errores.push(donde+": fecha falta o no tiene formato AAAA-MM-DD.");
+    if(typeof v.hora!=="string"||!/^\d{2}:\d{2}$/.test(v.hora))errores.push(donde+": hora falta o no tiene formato HH:MM.");
+    if(!esTexto(v.asesor))errores.push(donde+": falta asesor.");
+    if(typeof v.hecha!=="boolean")errores.push(donde+": falta el campo hecha (sí/no).");
+  });
+  d.sales.forEach(function(s,i){
+    var donde="Venta #"+(i+1);
+    if(!esObj(s)){errores.push(donde+": no es un objeto.");return;}
+    if(!esId(s.id))errores.push(donde+": falta id.");
+    if(!esId(s.prospectId)||!idsPros[s.prospectId])errores.push(donde+": el prospecto (“"+s.prospectId+"”) no existe en el respaldo.");
+    if(!esId(s.propId)||!idsProp[s.propId])errores.push(donde+": la propiedad (“"+s.propId+"”) no existe en el respaldo.");
+    if(!esNum(s.precio)||s.precio<0)errores.push(donde+": precio falta o no es válido.");
+    if(!esNum(s.tasa)||s.tasa<0||s.tasa>20)errores.push(donde+": tasa de comisión falta o no es válida.");
+    if(!esNum(s.comision)||s.comision<0)errores.push(donde+": comisión falta o no es válida.");
+    if(typeof s.fecha!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s.fecha))errores.push(donde+": fecha falta o no tiene formato AAAA-MM-DD.");
+  });
+  ["properties","prospects","visits","sales"].forEach(function(c){sinDuplicados(d[c],c);});
+  if(Array.isArray(d.selected)){
+    d.selected.forEach(function(id){
+      if(!esId(id)||!idsProp[id])errores.push("Selección: la propiedad (“"+id+"”) no existe en el respaldo.");
+    });
+  }
+  return {ok:errores.length===0,errores:errores};
+}
+/* Reemplaza los datos solo si el respaldo pasó la validación completa.
+   Devuelve true si se importó, false si se rechazó (datos intactos). */
+function importarRespaldo(d){
+  var v=validarRespaldo(d);
+  if(!v.ok)return false;
+  db=d;save();renderAll();
+  return true;
+}
+$("fileImportar").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var d=JSON.parse(rd.result);
+      var v=validarRespaldo(d);
+      if(v.ok){db=d;save();renderAll();toast("Respaldo importado ✓");}
+      else{toast("Respaldo no válido: "+v.errores[0]+" No se importó nada; tus datos siguen intactos.");}
+    }catch(err){toast("Archivo no válido: no es un JSON correcto. No se importó nada.");}
+  };
+  rd.readAsText(f);
+});
+$("btnReset").addEventListener("click",function(){
+  if(!confirm("¿Restablecer los datos de ejemplo? Se borran tus cambios."))return;
+  db=seed();save();renderAll();toast("Datos de ejemplo restablecidos");
+});
+
+/* ============ Render general ============ */
+function showView(name){
+  document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.view===name);});
+  document.querySelectorAll("section.view").forEach(function(s){s.classList.toggle("active",s.id==="view-"+name);});
+  renderAll();
+}
+function renderAll(){
+  fillSelects();renderProps();renderWaBar();renderPros();renderKanban();renderVisitas();renderVentas();renderReportes();renderKpis();renderSimulador();
+}
+$("ajBrand").value=db.brand;$("ajTasa").value=db.tasa;$("cvTasa").value=db.tasa;
+renderAll();renderComisionPreview();
+window.INMO = { get db(){ return db; }, simularCredito: simularCredito, tablaAmortizacion: tablaAmortizacion, calcComision: calcComision, renderSimulador: renderSimulador, artePropiedad: artePropiedad, buildWaMessage: buildWaMessage, propiedadDisponibleParaVenta: propiedadDisponibleParaVenta, validarRespaldo: validarRespaldo, importarRespaldo: importarRespaldo, sanitizarDb: sanitizarDb, borrarMisDatos: borrarMisDatos };
+</script>
+</body>
+</html>
