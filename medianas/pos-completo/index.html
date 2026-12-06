@@ -127,7 +127,7 @@ td.num,th.num{text-align:right}
 .kpi.orange b{color:var(--orange2)}
 /* ---------- Bottom nav ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,76,92,.08);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
-nav .nav-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav .nav-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .nav-btn{border:none;background:none;padding:9px 2px 8px;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav-btn svg{width:22px;height:22px}
 .nav-btn.active{color:var(--orange2)}
@@ -270,6 +270,7 @@ header::before{content:"";position:absolute;inset:0;background-image:radial-grad
         <div><label for="pfCost">Costo</label><input type="number" id="pfCost" min="0" step="0.5" placeholder="0.00"></div>
         <div><label for="pfStock">Stock inicial</label><input type="number" id="pfStock" min="0" step="1" placeholder="0"></div>
         <div><label for="pfSku">Código / SKU</label><input type="text" id="pfSku" placeholder="Opcional"></div>
+        <div><label for="pfIva">Tasa de IVA</label><select id="pfIva"><option value="">General (la de Ajustes)</option><option value="16">16 %</option><option value="8">8 % (franja fronteriza)</option><option value="0">0 % (tasa cero / exento)</option></select></div>
       </div>
       <div class="alert hidden" id="prodAlert"></div>
       <div class="row mt16">
@@ -411,7 +412,27 @@ header::before{content:"";position:absolute;inset:0;background-image:radial-grad
     </div>
   </section>
 
-  <p class="footer-note">Hecho para pequeños negocios en México · Tus datos se guardan en este dispositivo</p>
+  <!-- ============ PRIVACIDAD ============ -->
+  <section class="view" id="view-privacidad">
+    <div class="card">
+      <h2>Privacidad</h2>
+      <p class="sub">Tus datos son tuyos. Esta aplicación los guarda <b>solo en tu propio dispositivo</b>, en el almacenamiento local del navegador (localStorage). <b>No se envía ningún dato a ningún servidor ni a terceros.</b></p>
+      <p class="small">Al tocar un botón de WhatsApp (avisar a un cliente, enviar un ticket o enviar un cierre), tu navegador abre WhatsApp con los datos que tú elegiste compartir en ese momento. Fuera de eso, nada sale de tu equipo.</p>
+      <h3 class="mt16">Qué datos se guardan</h3>
+      <p class="small">Nombre del negocio, IVA, WhatsApp del negocio y dirección; productos (nombre, categoría, precio, costo, stock y código/SKU); clientes frecuentes (nombre, teléfono de WhatsApp y notas); ventas (folio, fecha, productos, totales, método de pago y cliente); y caja (fondo inicial, movimientos con concepto y monto, arqueo y cierres de turno).</p>
+      <h3 class="mt16">Para qué se usan</h3>
+      <p class="small">Únicamente para que la aplicación funcione: mostrar tus registros, hacer sus cálculos y recordarte tus datos cuando vuelvas a abrirla.</p>
+      <h3 class="mt16">Tú tienes el control</h3>
+      <p class="small">Puedes borrar todos tus datos cuando quieras con el botón "Borrar mis datos" de esta misma sección. Al borrarlos, la aplicación vuelve a su estado inicial, como recién instalada (con los datos de ejemplo).</p>
+      <p class="small mt8"><b>Importante:</b> tus datos se guardan sin cifrar en este dispositivo. Quien tenga acceso a tu celular o a tu navegador puede verlos. No guardes aquí contraseñas ni datos bancarios, y protege tu dispositivo con bloqueo de pantalla.</p>
+      <h3 class="mt16">Contacto</h3>
+      <p class="small">Miguel Ángel González — miguelg75@hotmail.com</p>
+      <button class="btn btn-danger btn-block mt16" id="btnBorrarDatos">Borrar mis datos</button>
+      <p class="small mt12">Borra todos los productos, clientes, ventas y datos de caja guardados en este dispositivo. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+
+  <p class="footer-note">Hecho para pequeños negocios en México · Tus datos se guardan en este dispositivo · <a href="#" id="linkPrivacidad" style="color:var(--petrol);font-weight:700">Privacidad</a></p>
 </main>
 
 <nav>
@@ -422,6 +443,7 @@ header::before{content:"";position:absolute;inset:0;background-image:radial-grad
     <button class="nav-btn" data-view="caja"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7f88" stroke-width="2"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M2 11h20M6 15h4"/></svg>Caja</button>
     <button class="nav-btn" data-view="reportes"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7f88" stroke-width="2"><line x1="4" y1="20" x2="4" y2="10"/><line x1="10" y1="20" x2="10" y2="4"/><line x1="16" y1="20" x2="16" y2="13"/><line x1="22" y1="20" x2="22" y2="8"/></svg>Reportes</button>
     <button class="nav-btn" data-view="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7f88" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.06-.4.1-.8.1-1.2z"/></svg>Ajustes</button>
+    <button class="nav-btn" data-view="privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7f88" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad</button>
   </div>
 </nav>
 
@@ -469,7 +491,102 @@ var lastClose = null;
 
 function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function $(id){ return document.getElementById(id); }
-function money(n){ return '$' + Number(n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+/* ---------- Privacidad y seguridad (estándar 2026-12-06) ----------
+   MAX_MONTO: ningún precio, monto o total puede superarlo; los montos
+   negativos o gigantes se rechazan. MAX_TEXTO: largo máximo de los campos
+   de texto libre. La salida a pantalla ya se escapa con esc() en todos
+   los innerHTML que muestran datos del usuario. */
+var MAX_MONTO = 99999999;
+var MAX_TEXTO = 200;
+var MAX_STOCK = 1000000;
+var MAX_ARQUEO_QTY = 10000;
+function esNum(n){ return typeof n === 'number' && isFinite(n); }
+function numRango(n, min, max, def){ return esNum(n) ? Math.min(max, Math.max(min, n)) : def; }
+function txtSeguro(s, def){ return typeof s === 'string' ? s.slice(0, MAX_TEXTO) : (def == null ? '' : def); }
+function esId(s){ return typeof s === 'string' && s.length > 0 && s.length <= 64; }
+/* Valida y limpia el estado leído de localStorage. Si la estructura no es
+   válida (tipos incorrectos, JSON con forma distinta, valores nulos),
+   devuelve null y load() regenera los datos de ejemplo: la app nunca se
+   rompe ni ejecuta contenido de datos. Los registros individuales
+   inválidos se descartan; los válidos se conservan con sus números
+   acotados a rangos sanos. */
+function sanitizarEstado(s){
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  if (!Array.isArray(s.products) || !Array.isArray(s.clients) || !Array.isArray(s.sales)) return null;
+  if (!s.settings || typeof s.settings !== 'object') return null;
+  if (!s.cash || typeof s.cash !== 'object' || !Array.isArray(s.cash.movements)) return null;
+  var out = {
+    settings: {
+      name: txtSeguro(s.settings.name, 'Mi Negocio') || 'Mi Negocio',
+      iva: numRango(s.settings.iva, 0, 30, 16),
+      whatsapp: txtSeguro(s.settings.whatsapp, '').replace(/\D/g, '').slice(0, 15),
+      address: txtSeguro(s.settings.address, '')
+    },
+    products: [], clients: [], sales: [],
+    nextFolio: 1,
+    cash: {open: false, initial: 0, openedAt: null, shiftId: null, movements: [], lastClose: null}
+  };
+  s.products.forEach(function(p){
+    if (!p || typeof p !== 'object' || !esId(p.id) || typeof p.name !== 'string' || !p.name.trim() || typeof p.category !== 'string') return;
+    out.products.push({id: p.id, name: p.name.slice(0, MAX_TEXTO), category: p.category.slice(0, MAX_TEXTO),
+      price: numRango(p.price, 0, MAX_MONTO, 0), cost: numRango(p.cost, 0, MAX_MONTO, 0),
+      stock: Math.floor(numRango(p.stock, 0, MAX_STOCK, 0)), sku: txtSeguro(p.sku, '')});
+  });
+  s.clients.forEach(function(c){
+    if (!c || typeof c !== 'object' || !esId(c.id) || typeof c.name !== 'string' || !c.name.trim()) return;
+    out.clients.push({id: c.id, name: c.name.slice(0, MAX_TEXTO),
+      phone: txtSeguro(c.phone, '').slice(0, 30), notes: txtSeguro(c.notes, '')});
+  });
+  s.sales.forEach(function(v){
+    if (!v || typeof v !== 'object' || !esId(v.id) || !Array.isArray(v.items)) return;
+    if (typeof v.date !== 'string' || isNaN(Date.parse(v.date))) return;
+    if (['efectivo', 'tarjeta', 'transferencia'].indexOf(v.pay) === -1) return;
+    var items = [];
+    var okItems = true;
+    v.items.forEach(function(it){
+      if (!it || typeof it !== 'object' || !esId(it.pid) || typeof it.name !== 'string') { okItems = false; return; }
+      items.push({pid: it.pid, name: it.name.slice(0, MAX_TEXTO), category: txtSeguro(it.category, ''),
+        price: numRango(it.price, 0, MAX_MONTO, 0), cost: numRango(it.cost, 0, MAX_MONTO, 0),
+        qty: Math.max(1, Math.floor(numRango(it.qty, 1, MAX_STOCK, 1)))});
+    });
+    if (!okItems || !items.length) return;
+    out.sales.push({id: v.id, folio: Math.max(1, Math.floor(numRango(v.folio, 1, 1e9, 1))), date: v.date,
+      clientId: (typeof v.clientId === 'string' ? v.clientId : null),
+      turno: (typeof v.turno === 'string' ? v.turno : null), items: items,
+      subtotal: numRango(v.subtotal, 0, MAX_MONTO, 0), iva: numRango(v.iva, 0, MAX_MONTO, 0),
+      total: numRango(v.total, 0, MAX_MONTO, 0), pay: v.pay,
+      received: (v.received == null ? null : numRango(v.received, 0, MAX_MONTO, 0)),
+      change: numRango(v.change, 0, MAX_MONTO, 0)});
+  });
+  out.nextFolio = Math.max(1, Math.floor(numRango(s.nextFolio, 1, 1e9, 1)));
+  out.sales.forEach(function(v){ if (v.folio >= out.nextFolio) out.nextFolio = v.folio + 1; });
+  var c = s.cash;
+  out.cash.open = c.open === true;
+  out.cash.initial = numRango(c.initial, 0, MAX_MONTO, 0);
+  out.cash.openedAt = (typeof c.openedAt === 'string' && !isNaN(Date.parse(c.openedAt))) ? c.openedAt : null;
+  out.cash.shiftId = (typeof c.shiftId === 'string' ? c.shiftId : null);
+  c.movements.forEach(function(m){
+    if (!m || typeof m !== 'object' || !esId(m.id)) return;
+    if (m.type !== 'ingreso' && m.type !== 'egreso') return;
+    if (typeof m.date !== 'string' || isNaN(Date.parse(m.date))) return;
+    out.cash.movements.push({id: m.id, type: m.type, amount: numRango(m.amount, 0, MAX_MONTO, 0),
+      concept: txtSeguro(m.concept, ''), date: m.date});
+  });
+  if (c.lastClose && typeof c.lastClose === 'object' && typeof c.lastClose.date === 'string' && !isNaN(Date.parse(c.lastClose.date))) {
+    out.cash.lastClose = {date: c.lastClose.date, initial: numRango(c.lastClose.initial, 0, MAX_MONTO, 0),
+      shiftId: (typeof c.lastClose.shiftId === 'string' ? c.lastClose.shiftId : null),
+      byPay: {efectivo: numRango(c.lastClose.byPay && c.lastClose.byPay.efectivo, 0, MAX_MONTO, 0),
+        tarjeta: numRango(c.lastClose.byPay && c.lastClose.byPay.tarjeta, 0, MAX_MONTO, 0),
+        transferencia: numRango(c.lastClose.byPay && c.lastClose.byPay.transferencia, 0, MAX_MONTO, 0)},
+      totalSales: numRango(c.lastClose.totalSales, 0, MAX_MONTO, 0),
+      tickets: Math.max(0, Math.floor(numRango(c.lastClose.tickets, 0, 1e9, 0))),
+      movesIn: numRango(c.lastClose.movesIn, 0, MAX_MONTO, 0), movesOut: numRango(c.lastClose.movesOut, 0, MAX_MONTO, 0),
+      expected: numRango(c.lastClose.expected, 0, MAX_MONTO, 0), counted: numRango(c.lastClose.counted, 0, MAX_MONTO, 0),
+      diff: numRango(c.lastClose.diff, -MAX_MONTO, MAX_MONTO, 0)};
+  }
+  return out;
+}
+function money(n){ var v = Number(n); if (!isFinite(v)) v = 0; return '$' + v.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function dayKey(d){ var x = d instanceof Date ? d : new Date(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); }
 function todayKey(){ return dayKey(new Date()); }
@@ -482,6 +599,7 @@ function scrollTop(){ try { if (typeof window.scrollTo === 'function') window.sc
 /* ---------- Datos de ejemplo ---------- */
 function seed(){
   var now = Date.now();
+  var shiftId = uid(); /* turno vigente de la caja abierta en el ejemplo */
   var d = function(daysAgo, h, m){ var x = new Date(now - daysAgo*86400000); x.setHours(h, m, 0, 0); return x.toISOString(); };
   var P = function(name, cat, price, cost, stock, sku){ return {id: uid(), name: name, category: cat, price: price, cost: cost, stock: stock, sku: sku || ''}; };
   var products = [
@@ -503,18 +621,18 @@ function seed(){
     {id: uid(), name: 'Carlos Mendoza', phone: '3323456789', notes: 'Compra café cada semana'},
     {id: uid(), name: 'Ana Torres', phone: '3334567890', notes: 'Paga con tarjeta'}
   ];
-  function mkSale(pid, qty, pay, when, clientId){
+  function mkSale(pid, qty, pay, when, clientId, turno){
     var p = products.filter(function(x){ return x.id === pid; })[0];
     var sub = p.price * qty;
     var iva = +(sub * 0.16).toFixed(2);
-    return {id: uid(), folio: 0, date: when, clientId: clientId || null,
+    return {id: uid(), folio: 0, date: when, clientId: clientId || null, turno: turno || null,
       items: [{pid: p.id, name: p.name, category: p.category, price: p.price, cost: p.cost, qty: qty}],
       subtotal: sub, iva: iva, total: +(sub + iva).toFixed(2), pay: pay, received: pay === 'efectivo' ? +(sub + iva).toFixed(2) : null, change: 0};
   }
   var sales = [
-    mkSale(products[0].id, 3, 'efectivo', d(0, 9, 12), clients[0].id),
-    mkSale(products[6].id, 1, 'tarjeta', d(0, 10, 5), clients[2].id),
-    mkSale(products[2].id, 2, 'efectivo', d(0, 11, 40), null),
+    mkSale(products[0].id, 3, 'efectivo', d(0, 9, 12), clients[0].id, shiftId),
+    mkSale(products[6].id, 1, 'tarjeta', d(0, 10, 5), clients[2].id, shiftId),
+    mkSale(products[2].id, 2, 'efectivo', d(0, 11, 40), null, shiftId),
     mkSale(products[8].id, 1, 'transferencia', d(1, 12, 20), clients[1].id),
     mkSale(products[4].id, 5, 'efectivo', d(1, 9, 50), clients[0].id),
     mkSale(products[1].id, 4, 'tarjeta', d(2, 13, 15), null),
@@ -527,7 +645,7 @@ function seed(){
     clients: clients,
     sales: sales,
     nextFolio: sales.length + 1,
-    cash: {open: true, initial: 500, openedAt: d(0, 8, 30), movements: [
+    cash: {open: true, initial: 500, openedAt: d(0, 8, 30), shiftId: shiftId, movements: [
       {id: uid(), type: 'egreso', amount: 120, concept: 'Cambio para billete de $500', date: d(0, 9, 5)},
       {id: uid(), type: 'ingreso', amount: 200, concept: 'Venta de garrafón (fuera de sistema)', date: d(0, 10, 20)}
     ], lastClose: null}
@@ -536,10 +654,26 @@ function seed(){
 function load(){
   try {
     var raw = localStorage.getItem(KEY);
-    if (raw) { state = JSON.parse(raw); if (state && state.products) return; }
-  } catch (e) { /* localStorage no disponible: se usa memoria */ }
+    if (raw) {
+      var limpio = sanitizarEstado(JSON.parse(raw));
+      if (limpio) { state = limpio; migrateShiftData(); return; }
+    }
+  } catch (e) { /* localStorage no disponible o datos corruptos: se regeneran */ }
   state = seed();
   save();
+}
+/* Migración P0 (POS-001/003): datos guardados antes del id de turno.
+   - Asegura un shiftId en la caja abierta.
+   - Las ventas sin turno de hoy se atribuyen al turno abierto: ocurrieron
+     durante ese turno. Las de días anteriores quedan sin turno (turnos ya
+     cerrados) y ningún cierre las vuelve a sumar. */
+function migrateShiftData(){
+  if (!state.cash) state.cash = {open: false, initial: 0, openedAt: null, movements: [], lastClose: null};
+  if (state.cash.open && !state.cash.shiftId) state.cash.shiftId = uid();
+  if (state.cash.open && state.cash.shiftId) {
+    var k = todayKey();
+    state.sales.forEach(function(s){ if (!s.turno && dayKey(s.date) === k) s.turno = state.cash.shiftId; });
+  }
 }
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sin almacenamiento */ }
@@ -573,9 +707,17 @@ function cartEntries(){
   }).filter(Boolean);
 }
 function cartSubtotal(){ return cartEntries().reduce(function(a, e){ return a + e.p.price * e.qty; }, 0); }
+/* Tasa de IVA de un producto: la propia si la tiene (incluye 0 %), si no la general. */
+function tasaIvaProducto(p){
+  var v = p && p.iva;
+  return (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 30) ? v : state.settings.iva;
+}
+function ivaDeLineas(lineas){ /* [{price, qty, ivaPct}] → IVA total redondeado por venta */
+  return +lineas.reduce(function(a, l){ return a + l.price * l.qty * (l.ivaPct / 100); }, 0).toFixed(2);
+}
 function cartTotals(){
   var sub = cartSubtotal();
-  var iva = +(sub * (state.settings.iva / 100)).toFixed(2);
+  var iva = ivaDeLineas(cartEntries().map(function(e){ return {price: e.p.price, qty: e.qty, ivaPct: tasaIvaProducto(e.p)}; }));
   return {sub: sub, iva: iva, total: +(sub + iva).toFixed(2)};
 }
 function addToCart(pid){
@@ -616,6 +758,8 @@ function arqueoTotal(){
   DENOMS.forEach(function(d){
     var inp = document.getElementById('arq-' + String(d).replace('.', '_'));
     var qty = inp ? (parseInt(inp.value, 10) || 0) : 0;
+    if (qty < 0) qty = 0;
+    if (qty > MAX_ARQUEO_QTY) qty = MAX_ARQUEO_QTY;
     if (qty > 0) total += d * qty;
   });
   return +total.toFixed(2);
@@ -679,7 +823,8 @@ function renderVenta(){
   }).join('');
   var t = cartTotals();
   $('ctSubtotal').textContent = money(t.sub);
-  $('ctIvaRate').textContent = state.settings.iva;
+  var tasas = Array.from(new Set(cartEntries().map(function(e){ return tasaIvaProducto(e.p); }))).sort(function(a, b){ return a - b; });
+  $('ctIvaRate').textContent = tasas.length ? tasas.join(' / ') : state.settings.iva;
   $('ctIva').textContent = money(t.iva);
   $('ctTotal').textContent = money(t.total);
   $('btnCobrar').textContent = 'Cobrar ' + money(t.total);
@@ -698,6 +843,13 @@ function completeSale(){
   var entries = cartEntries();
   var alertEl = $('saleAlert');
   alertEl.classList.add('hidden');
+  /* POS-002: no se puede cobrar con la caja cerrada. Se rechaza antes de
+     registrar la venta y antes de tocar el stock. */
+  if (!state.cash || !state.cash.open) {
+    alertEl.textContent = 'La caja está cerrada. Abre la caja antes de cobrar.';
+    alertEl.classList.remove('hidden');
+    return null;
+  }
   if (!entries.length) { alertEl.textContent = 'Agrega al menos un producto para cobrar.'; alertEl.classList.remove('hidden'); return null; }
   for (var i = 0; i < entries.length; i++) {
     if (entries[i].qty > entries[i].p.stock) {
@@ -709,6 +861,10 @@ function completeSale(){
   var received = null, change = 0;
   if (payMethod === 'efectivo') {
     received = parseFloat($('cashReceived').value) || 0;
+    if (received > MAX_MONTO) {
+      alertEl.textContent = 'El efectivo recibido es demasiado alto (máximo $99,999,999).';
+      alertEl.classList.remove('hidden'); return null;
+    }
     if (received < t.total) {
       alertEl.textContent = 'El efectivo recibido (' + money(received) + ') es menor que el total (' + money(t.total) + ').';
       alertEl.classList.remove('hidden'); return null;
@@ -717,8 +873,8 @@ function completeSale(){
   }
   var sale = {
     id: uid(), folio: state.nextFolio++, date: new Date().toISOString(),
-    clientId: $('clientSelect').value || null,
-    items: entries.map(function(e){ return {pid: e.p.id, name: e.p.name, category: e.p.category, price: e.p.price, cost: e.p.cost, qty: e.qty}; }),
+    clientId: $('clientSelect').value || null, turno: state.cash.shiftId || null,
+    items: entries.map(function(e){ return {pid: e.p.id, name: e.p.name, category: e.p.category, price: e.p.price, cost: e.p.cost, qty: e.qty, ivaPct: tasaIvaProducto(e.p)}; }),
     subtotal: t.sub, iva: t.iva, total: t.total, pay: payMethod, received: received, change: change
   };
   entries.forEach(function(e){ e.p.stock -= e.qty; });
@@ -734,6 +890,17 @@ function completeSale(){
 }
 
 /* ---------- Ticket (PLUS) ---------- */
+/* Filas de IVA del ticket: por tasa si la venta guardó ivaPct por línea; si es una
+   venta anterior, una sola fila con la tasa de Ajustes. */
+function ivaTicketFilas(sale, s){
+  var conTasa = sale.items.every(function(it){ return typeof it.ivaPct === 'number'; });
+  if (!conTasa) return '<tr><td>IVA (' + s.iva + '%)</td><td style="text-align:right">' + money(sale.iva) + '</td></tr>';
+  var por = {};
+  sale.items.forEach(function(it){ por[it.ivaPct] = (por[it.ivaPct] || 0) + it.price * it.qty * it.ivaPct / 100; });
+  return Object.keys(por).map(Number).sort(function(a, b){ return a - b; }).map(function(r){
+    return '<tr><td>IVA (' + r + '%)</td><td style="text-align:right">' + money(+por[r].toFixed(2)) + '</td></tr>';
+  }).join('');
+}
 function ticketHTML(sale){
   var s = state.settings;
   var initial = (s.name || 'Mi Negocio').trim().charAt(0).toUpperCase() || 'M';
@@ -755,7 +922,7 @@ function ticketHTML(sale){
     '<hr><table style="width:100%">' + rows + '</table><hr>' +
     '<table style="width:100%">' +
     '<tr><td>Subtotal</td><td style="text-align:right">' + money(sale.subtotal) + '</td></tr>' +
-    '<tr><td>IVA (' + s.iva + '%)</td><td style="text-align:right">' + money(sale.iva) + '</td></tr>' +
+    ivaTicketFilas(sale, s) +
     '<tr class="t-total"><td>Total</td><td style="text-align:right">' + money(sale.total) + '</td></tr>' +
     '<tr><td>Pago</td><td style="text-align:right">' + payName + '</td></tr>' + extra +
     '</table><hr>' +
@@ -807,15 +974,19 @@ function saveProduct(){
   var price = parseFloat($('pfPrice').value);
   var cost = parseFloat($('pfCost').value) || 0;
   var stock = parseInt($('pfStock').value, 10); if (isNaN(stock) || stock < 0) stock = 0;
+  if (stock > MAX_STOCK) stock = MAX_STOCK;
   var sku = $('pfSku').value.trim();
+  var ivaSel = $('pfIva').value; var ivaProd = ivaSel === '' ? null : parseFloat(ivaSel);
   var alertEl = $('prodAlert'); alertEl.classList.add('hidden');
-  if (!name || !cat || isNaN(price) || price < 0) { alertEl.textContent = 'Pon nombre, categoría y un precio válido.'; alertEl.classList.remove('hidden'); return; }
+  if (!name || !cat || isNaN(price) || price <= 0 || price > MAX_MONTO) { alertEl.textContent = 'Pon nombre, categoría y un precio válido mayor a $0 (máximo $99,999,999).'; alertEl.classList.remove('hidden'); return; }
+  if (cost < 0 || cost > MAX_MONTO) { alertEl.textContent = 'El costo debe estar entre $0 y $99,999,999.'; alertEl.classList.remove('hidden'); return; }
+  if (name.length > MAX_TEXTO || cat.length > MAX_TEXTO || sku.length > MAX_TEXTO) { alertEl.textContent = 'El nombre, la categoría o el código son demasiado largos (máximo 200 caracteres).'; alertEl.classList.remove('hidden'); return; }
   if (editingProductId) {
     var p = productById(editingProductId);
-    if (p) { p.name = name; p.category = cat; p.price = price; p.cost = cost; p.stock = stock; p.sku = sku; }
+    if (p) { p.name = name; p.category = cat; p.price = price; p.cost = cost; p.stock = stock; p.sku = sku; p.iva = ivaProd; }
     toast('Producto actualizado');
   } else {
-    state.products.push({id: uid(), name: name, category: cat, price: price, cost: cost, stock: stock, sku: sku});
+    state.products.push({id: uid(), name: name, category: cat, price: price, cost: cost, stock: stock, sku: sku, iva: ivaProd});
     toast('Producto agregado al catálogo');
   }
   save(); resetProductForm(); renderAll();
@@ -823,7 +994,7 @@ function saveProduct(){
 function resetProductForm(){
   editingProductId = null;
   $('prodFormTitle').textContent = 'Agregar producto';
-  ['pfName','pfCat','pfPrice','pfCost','pfStock','pfSku'].forEach(function(id){ $(id).value = ''; });
+  ['pfName','pfCat','pfPrice','pfCost','pfStock','pfSku','pfIva'].forEach(function(id){ $(id).value = ''; });
   $('btnCancelEdit').classList.add('hidden');
 }
 function editProduct(id){
@@ -833,6 +1004,7 @@ function editProduct(id){
   $('pfName').value = p.name; $('pfCat').value = p.category;
   $('pfPrice').value = p.price; $('pfCost').value = p.cost;
   $('pfStock').value = p.stock; $('pfSku').value = p.sku || '';
+  $('pfIva').value = (typeof p.iva === 'number') ? String(p.iva) : '';
   $('btnCancelEdit').classList.remove('hidden');
   scrollToEl($('prodFormTitle'));
 }
@@ -872,6 +1044,7 @@ function saveClient(){
   var notes = $('cfNotes').value.trim();
   var alertEl = $('clientAlert'); alertEl.classList.add('hidden');
   if (!name) { alertEl.textContent = 'Pon el nombre del cliente.'; alertEl.classList.remove('hidden'); return; }
+  if (name.length > MAX_TEXTO || notes.length > MAX_TEXTO || phone.length > 30) { alertEl.textContent = 'El nombre, el teléfono o las notas son demasiado largos.'; alertEl.classList.remove('hidden'); return; }
   state.clients.push({id: uid(), name: name, phone: phone, notes: notes});
   save();
   $('cfName').value = ''; $('cfPhone').value = ''; $('cfNotes').value = '';
@@ -879,8 +1052,16 @@ function saveClient(){
 }
 
 /* ---------- Caja ---------- */
+/* POS-001/POS-003: todas las cuentas del turno se hacen por id de turno, no
+   por fecha. Así un turno que cruza medianoche cuenta todas sus ventas y el
+   cierre nunca suma ventas de otro turno del mismo día. Las ventas sin turno
+   (datos anteriores a este arreglo) no pertenecen a ningún turno. */
+function salesOfShift(shiftId){
+  if (!shiftId) return [];
+  return state.sales.filter(function(s){ return s.turno === shiftId; });
+}
 function cashSalesByPay(){
-  var t = salesToday();
+  var t = salesOfShift(state.cash.shiftId);
   var by = {efectivo: 0, tarjeta: 0, transferencia: 0};
   t.forEach(function(s){ by[s.pay] = (by[s.pay] || 0) + s.total; });
   return by;
@@ -918,14 +1099,14 @@ function renderCaja(){
 }
 function openCash(){
   var amt = parseFloat($('openAmount').value);
-  if (isNaN(amt) || amt < 0) { toast('Pon un fondo inicial válido (puede ser 0)'); return; }
-  state.cash = {open: true, initial: amt, openedAt: new Date().toISOString(), movements: [], lastClose: state.cash.lastClose || null};
+  if (isNaN(amt) || amt < 0 || amt > MAX_MONTO) { toast('Pon un fondo inicial válido (de $0 a $99,999,999)'); return; }
+  state.cash = {open: true, initial: amt, openedAt: new Date().toISOString(), shiftId: uid(), movements: [], lastClose: state.cash.lastClose || null};
   save(); renderAll(); toast('Caja abierta con ' + money(amt));
 }
 function addMove(){
   var amt = parseFloat($('mvAmount').value);
   var concept = $('mvConcept').value.trim();
-  if (isNaN(amt) || amt <= 0 || !concept) { toast('Pon monto y concepto del movimiento'); return; }
+  if (isNaN(amt) || amt <= 0 || amt > MAX_MONTO || !concept || concept.length > MAX_TEXTO) { toast('Pon monto (de $0.01 a $99,999,999) y concepto del movimiento'); return; }
   state.cash.movements.push({id: uid(), type: $('mvType').value, amount: amt, concept: concept, date: new Date().toISOString()});
   save();
   $('mvAmount').value = ''; $('mvConcept').value = '';
@@ -936,12 +1117,14 @@ function computeClose(){
   var expected = cashExpected();
   var counted = parseFloat($('countedCash').value);
   if (isNaN(counted)) counted = 0;
+  if (counted < 0) counted = 0;
+  if (counted > MAX_MONTO) counted = MAX_MONTO;
   var movesIn = state.cash.movements.filter(function(m){ return m.type === 'ingreso'; }).reduce(function(a, m){ return a + m.amount; }, 0);
   var movesOut = state.cash.movements.filter(function(m){ return m.type === 'egreso'; }).reduce(function(a, m){ return a + m.amount; }, 0);
   return {
-    date: new Date().toISOString(), initial: state.cash.initial,
+    date: new Date().toISOString(), initial: state.cash.initial, shiftId: state.cash.shiftId,
     byPay: by, totalSales: by.efectivo + by.tarjeta + by.transferencia,
-    tickets: salesToday().length,
+    tickets: salesOfShift(state.cash.shiftId).length,
     movesIn: movesIn, movesOut: movesOut,
     expected: expected, counted: counted, diff: +(counted - expected).toFixed(2)
   };
@@ -1050,6 +1233,7 @@ function saveSettings(){
   var iva = parseFloat($('setIva').value);
   var alertEl = $('setAlert'); alertEl.classList.add('hidden');
   if (!name) { alertEl.textContent = 'Pon el nombre de tu negocio.'; alertEl.classList.remove('hidden'); return; }
+  if (name.length > MAX_TEXTO || $('setAddr').value.trim().length > MAX_TEXTO || $('setWa').value.trim().length > 30) { alertEl.textContent = 'El nombre, la dirección o el WhatsApp son demasiado largos.'; alertEl.classList.remove('hidden'); return; }
   if (isNaN(iva) || iva < 0 || iva > 30) { alertEl.textContent = 'El IVA debe estar entre 0 y 30.'; alertEl.classList.remove('hidden'); return; }
   state.settings.name = name;
   state.settings.iva = iva;
@@ -1064,6 +1248,21 @@ function exportData(){
   a.download = 'respaldo-punto-de-venta.json';
   document.body.appendChild(a); a.click(); a.remove();
   toast('Respaldo descargado');
+}
+
+/* ---------- Privacidad: borrar mis datos (estándar 2026-12-06) ----------
+   Borra la ÚNICA clave de localStorage de la app (app5_pos_v1) y deja la
+   app en su estado inicial, como recién instalada (con los datos de
+   ejemplo que la app siembra por diseño en primera ejecución). */
+function borrarMisDatos(){
+  if (!confirm('¿Seguro que quieres borrar TODOS tus datos? Esta acción no se puede deshacer.')) return false;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  state = seed(); save();
+  cart = {}; payMethod = 'efectivo'; activeCat = 'Todas';
+  editingProductId = null; lastSale = null; lastClose = null;
+  renderAll();
+  toast('Tus datos fueron borrados. La app quedó como recién instalada.');
+  return true;
 }
 
 /* ---------- Header / render general ---------- */
@@ -1147,12 +1346,9 @@ function bind(){
   });
   $('btnSaveSettings').addEventListener('click', saveSettings);
   $('btnExport').addEventListener('click', exportData);
-  $('btnReset').addEventListener('click', function(){
-    if (confirm('¿Borrar TODOS los datos (productos, ventas, clientes y caja) y volver a empezar?')) {
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      state = seed(); save(); cart = {}; renderAll(); toast('Datos reiniciados con ejemplos');
-    }
-  });
+  $('btnReset').addEventListener('click', borrarMisDatos);
+  $('btnBorrarDatos').addEventListener('click', borrarMisDatos);
+  $('linkPrivacidad').addEventListener('click', function(e){ e.preventDefault(); showView('privacidad'); scrollToEl($('view-privacidad')); });
   $('btnPrintTicket').addEventListener('click', printTicket);
   $('btnCloseTicket').addEventListener('click', function(){ $('ticketModal').classList.remove('open'); });
   $('btnWaTicket').addEventListener('click', function(){
@@ -1181,7 +1377,7 @@ bind();
 renderAll();
 
 /* Gancho para pruebas automatizadas (no afecta el uso normal) */
-window.POS = {state: state, KEY: KEY, cart: cart, completeSale: completeSale, addToCart: addToCart, ticketHTML: ticketHTML, computeClose: computeClose, closeHTML: closeHTML, cashExpected: cashExpected, money: money, arqueoTotal: arqueoTotal, DENOMS: DENOMS, catIcon: catIcon};
+window.POS = {get state(){ return state; }, KEY: KEY, cart: cart, completeSale: completeSale, addToCart: addToCart, ticketHTML: ticketHTML, computeClose: computeClose, closeHTML: closeHTML, cashExpected: cashExpected, money: money, arqueoTotal: arqueoTotal, DENOMS: DENOMS, catIcon: catIcon, openCash: openCash, doCloseCash: doCloseCash, cashSalesByPay: cashSalesByPay, salesOfShift: salesOfShift, borrarMisDatos: borrarMisDatos, sanitizarEstado: sanitizarEstado, MAX_MONTO: MAX_MONTO};
 </script>
 </body>
 </html>
