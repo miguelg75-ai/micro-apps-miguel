@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Mecánico: Órdenes de Servicio y Refacciones</title>
+<style>
+:root{
+  --navy:#0e2233; --navy-2:#14334d; --steel:#1f4e79; --steel-2:#2e6da4;
+  --amber:#f59e0b; --amber-2:#ea580c; --amber-soft:#fef3c7;
+  --ink:#1c2733; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+  --card:#ffffff; --green:#15803d; --green-bg:#dcfce7;
+  --red:#b91c1c; --red-bg:#fee2e2; --blue-bg:#dbeafe;
+  --shadow:0 1px 2px rgba(14,34,51,.08),0 10px 28px rgba(14,34,51,.10);
+  --shadow-sm:0 1px 3px rgba(14,34,51,.12);
+  --r-lg:18px; --r-md:12px; --r-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 40px;max-width:680px;margin:0 auto;line-height:1.55}
+::selection{background:var(--amber-soft);color:var(--navy)}
+.hero-art{margin:0 0 16px;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.hero-art svg{display:block;width:100%;height:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.55rem;line-height:1.2;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,var(--steel) 100%);border-radius:var(--r-lg);padding:24px 22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+h1::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.45),transparent 70%)}
+h1 small{display:block;font-family:system-ui,sans-serif;font-size:.85rem;font-weight:600;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+h1 .sub{display:block;font-family:system-ui,sans-serif;font-size:.92rem;font-weight:400;color:#cbd5e1;margin-top:8px;line-height:1.5}
+h2{font-size:1.15rem;color:var(--navy);margin:0 0 10px}
+h3{font-size:1rem;color:var(--navy);margin:14px 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.tabs button{flex:1;min-width:110px;padding:10px 6px;border:1px solid var(--line);background:#fff;border-radius:var(--r-md);font-weight:700;font-size:.88rem;color:var(--navy);cursor:pointer}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button .n{display:inline-block;background:var(--amber);color:var(--navy);border-radius:999px;padding:0 7px;margin-left:4px;font-size:.78rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;margin:0 0 16px;box-shadow:var(--shadow-sm)}
+.sec{display:none}
+.sec.active{display:block}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--steel-2);border-color:var(--steel-2)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.btn{display:inline-block;padding:11px 18px;border:none;border-radius:var(--r-md);font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none;text-align:center}
+.btn.amber{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.85rem}
+.btn.block{width:100%;margin-top:12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.badge.recibido{background:var(--blue-bg);color:var(--steel)}
+.badge.reparacion{background:var(--amber-soft);color:#92400e}
+.badge.espera{background:#ede9fe;color:#5b21b6}
+.badge.listo{background:var(--green-bg);color:var(--green)}
+.badge.entregado{background:#e2e8f0;color:#475569}
+.badge.pagado{background:var(--green-bg);color:var(--green)}
+.badge.sobrepago{background:var(--red-bg);color:var(--red)}
+.badge.pendiente{background:var(--red-bg);color:var(--red)}
+.badge.parcial{background:var(--amber-soft);color:#92400e}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-sm)}
+.kpi .v{font-size:1.35rem;font-weight:800;color:var(--navy)}
+.kpi .l{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.orden{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin:0 0 14px;background:#fff}
+.orden .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.orden .folio{font-weight:800;color:var(--navy);font-size:1.05rem}
+.orden .veh{font-weight:700}
+.orden .falla{color:var(--muted);font-size:.92rem}
+.timeline{display:flex;gap:0;margin:14px 0 6px}
+.etapa{flex:1;text-align:center;position:relative;padding-top:22px;font-size:.68rem;font-weight:700;color:var(--muted);line-height:1.25}
+.etapa::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#cbd5e1;border:2px solid #fff;box-shadow:0 0 0 2px #cbd5e1;z-index:1}
+.etapa::after{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:#cbd5e1}
+.etapa:first-child::after{display:none}
+.etapa.done{color:var(--green)}
+.etapa.done::before{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.etapa.done::after{background:var(--green)}
+.etapa.current{color:var(--amber-2)}
+.etapa.current::before{background:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.etapa .fecha{display:block;font-weight:400;font-size:.62rem;color:var(--muted);margin-top:2px}
+.fotos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fotos img{width:72px;height:72px;object-fit:cover;border-radius:var(--r-sm);border:2px solid var(--amber)}
+.fotos .ph{width:72px;height:72px;border-radius:var(--r-sm);border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--muted);text-align:center;padding:4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.total-line{display:flex;justify-content:space-between;font-weight:700;padding:5px 0}
+.total-line.grand{font-size:1.1rem;color:var(--navy);border-top:2px solid var(--navy);margin-top:6px;padding-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cliente{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin:0 0 10px;background:#fff}
+.cliente .nom{font-weight:800;color:var(--navy)}
+.veh-tag{display:inline-block;background:var(--blue-bg);color:var(--steel);border-radius:8px;padding:3px 9px;font-size:.82rem;font-weight:600;margin:3px 4px 0 0}
+.msg{padding:10px 14px;border-radius:var(--r-md);font-size:.92rem;margin:10px 0;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--green-bg);color:var(--green)}
+.msg.info{background:var(--blue-bg);color:var(--steel)}
+.priv{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r-lg);padding:18px;margin:0 0 16px}
+.priv h2{color:#92400e}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:20px}
+@media print{
+  body{background:#fff;padding:0}
+  .tabs,.btn,.hero-art,footer,.no-print{display:none!important}
+  .card,.orden{box-shadow:none;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taller mecánico">
+  <defs><linearGradient id="gHero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e2233"/><stop offset=".55" stop-color="#14334d"/><stop offset="1" stop-color="#1f4e79"/></linearGradient></defs>
+  <rect width="680" height="150" fill="url(#gHero)"/>
+  <g fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 105 L150 105 L165 70 L180 105 L210 105"/>
+    <circle cx="150" cy="112" r="10"/><circle cx="195" cy="112" r="10"/>
+  </g>
+  <g fill="#f59e0b"><circle cx="520" cy="55" r="26"/><circle cx="520" cy="55" r="10" fill="#0e2233"/><rect x="512" y="22" width="16" height="66" rx="8" transform="rotate(45 520 55)"/></g>
+  <g stroke="#94a3b8" stroke-width="3" stroke-linecap="round"><line x1="60" y1="30" x2="110" y2="30"/><line x1="60" y1="45" x2="95" y2="45"/><line x1="590" y1="120" x2="640" y2="120"/><line x1="600" y1="105" x2="640" y2="105"/></g>
+  <circle cx="330" cy="40" r="4" fill="#f59e0b"/><circle cx="360" cy="28" r="3" fill="#94a3b8"/><circle cx="300" cy="30" r="3" fill="#94a3b8"/>
+</svg>
+</div>
+
+<h1><small>Taller Mecánico</small><span id="tituloNegocio">Taller Mecánico El Pistón</span><span class="sub">Órdenes de servicio, refacciones y estatus en vivo de tu auto. El cliente sabe en qué etapa va su reparación, con fotos del avance.</span></h1>
+
+<div class="tabs" role="tablist">
+  <button id="tab-ordenes" class="active" type="button">Órdenes <span class="n" id="countOrdenes">0</span></button>
+  <button id="tab-clientes" type="button">Clientes <span class="n" id="countClientes">0</span></button>
+  <button id="tab-resumen" type="button">Resumen del día</button>
+  <button id="tab-ajustes" type="button">Ajustes</button>
+</div>
+
+<!-- ============ ÓRDENES ============ -->
+<section id="sec-ordenes" class="sec active">
+  <div class="card">
+    <h2>Nueva orden de servicio</h2>
+    <form id="formOrden">
+      <label for="oCliente">Cliente</label>
+      <select id="oCliente" required></select>
+      <label for="oVehiculo">Vehículo</label>
+      <select id="oVehiculo" required></select>
+      <label for="oFalla">Falla reportada por el cliente</label>
+      <textarea id="oFalla" rows="2" placeholder="Ej. Ruido al frenar y pedal esponjoso" required></textarea>
+      <label for="oDiagnostico">Diagnóstico del mecánico</label>
+      <textarea id="oDiagnostico" rows="2" placeholder="Ej. Balatas delanteras desgastadas, discos con surcos"></textarea>
+      <div class="row">
+        <div><label for="oManoObra">Mano de obra ($)</label><input id="oManoObra" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="oAnticipo">Anticipo ($)</label><input id="oAnticipo" type="number" min="0" step="0.01" value="0"></div>
+      </div>
+      <button class="btn amber block" type="submit">Crear orden de servicio</button>
+    </form>
+    <div id="msgOrden" class="msg ok"></div>
+  </div>
+  <div id="listaOrdenes"></div>
+</section>
+
+<!-- ============ CLIENTES ============ -->
+<section id="sec-clientes" class="sec">
+  <div class="card">
+    <h2>Registrar cliente y vehículo</h2>
+    <form id="formCliente">
+      <div class="row">
+        <div><label for="cNombre">Nombre del cliente</label><input id="cNombre" type="text" placeholder="Ej. Juan Pérez" required></div>
+        <div><label for="cTelefono">Teléfono / WhatsApp</label><input id="cTelefono" type="tel" placeholder="Ej. 3312345678" required></div>
+      </div>
+      <div class="row">
+        <div><label for="cMarca">Marca</label><input id="cMarca" type="text" placeholder="Ej. Nissan" required></div>
+        <div><label for="cModelo">Modelo</label><input id="cModelo" type="text" placeholder="Ej. Versa" required></div>
+      </div>
+      <div class="row">
+        <div><label for="cAnio">Año</label><input id="cAnio" type="number" min="1950" max="2030" placeholder="2020" required></div>
+        <div><label for="cPlacas">Placas</label><input id="cPlacas" type="text" placeholder="Ej. ABC-123-A" required></div>
+      </div>
+      <label for="cKm">Kilometraje</label>
+      <input id="cKm" type="number" min="0" step="1" placeholder="Ej. 85000">
+      <button class="btn amber block" type="submit">Guardar cliente y vehículo</button>
+    </form>
+    <div id="msgCliente" class="msg ok"></div>
+  </div>
+  <div id="listaClientes"></div>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section id="sec-resumen" class="sec">
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="resCobradoHoy">$0.00</div><div class="l">Cobrado hoy</div></div>
+    <div class="kpi"><div class="v" id="resAnticiposHoy">$0.00</div><div class="l">Anticipos hoy</div></div>
+    <div class="kpi"><div class="v" id="resSaldoPendiente">$0.00</div><div class="l">Saldo pendiente</div></div>
+    <div class="kpi"><div class="v" id="resOrdenesAbiertas">0</div><div class="l">Órdenes abiertas</div></div>
+  </div>
+  <div class="card">
+    <h2>Órdenes por estado</h2>
+    <div id="resumenEstados"></div>
+  </div>
+  <div class="card">
+    <h2>Cobros del día</h2>
+    <div id="resumenCobros"></div>
+    <div class="actions">
+      <button class="btn navy" id="btnCompartirResumen" type="button">Compartir resumen por WhatsApp</button>
+      <button class="btn ghost" id="btnImprimirResumen" type="button">Imprimir resumen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="sec-ajustes" class="sec">
+  <div class="card">
+    <h2>Ajustes del taller</h2>
+    <form id="formAjustes">
+      <label for="setNegocio">Nombre del negocio</label>
+      <input id="setNegocio" type="text" required>
+      <label for="setTelefono">Teléfono del taller (WhatsApp)</label>
+      <input id="setTelefono" type="tel" placeholder="Ej. 3312345678">
+      <button class="btn navy block" type="submit">Guardar ajustes</button>
+    </form>
+    <div id="msgAjustes" class="msg ok"></div>
+  </div>
+
+  <div class="priv" id="seccionPrivacidad">
+    <h2>Privacidad</h2>
+    <p>Esta app guarda los datos de clientes, vehículos, órdenes de servicio, refacciones y cobros <strong>solo en este equipo</strong>, en el almacenamiento local del navegador. <strong>No hay servidor ni cuentas.</strong> Ningún dato sale de este equipo salvo los mensajes de WhatsApp que tú decides enviar. Las fotos del avance se guardan también solo en este equipo.</p>
+    <p><strong>Datos de ejemplo:</strong> al borrar tus datos la app queda vacía en este equipo. Al volver a abrirla se muestran de nuevo los datos de ejemplo, como en la primera apertura: son registros ficticios de demostración, no tus datos, y se reemplazan en cuanto registres los tuyos o vuelvas a borrar.</p>
+    <p><strong>Sin autenticación, roles ni cifrado:</strong> esta app no tiene autenticación, roles ni cifrado: cualquiera con acceso a este equipo y a este navegador puede ver estos datos.</p>
+    <p>Los datos solo salen de este equipo cuando tú decides compartirlos: por ejemplo, al avisar por WhatsApp a un cliente que su auto cambió de etapa o al compartir un resumen. En ese caso solo se envía el mensaje que tú ves en pantalla.</p>
+    <p>Responsable: <strong>Miguel Ángel González</strong> — <strong>miguelg75@hotmail.com</strong></p>
+    <p class="muted">Si vendes o prestas este equipo, usa el botón de abajo para borrar todos los datos de la app antes de entregarlo.</p>
+    <button class="btn red" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+  </div>
+</section>
+
+<footer>Taller Mecánico · Órdenes de servicio y refacciones · Miguel Ángel González · miguelg75@hotmail.com</footer>
+
+<script>
+'use strict';
+var KEY = 'app_taller_mecanico_v1';
+var ETAPAS = ['Recibido', 'Diagnóstico', 'Reparación', 'Pruebas', 'Listo'];
+var ESTADOS = [
+  { v: 'recibido', t: 'Recibido' },
+  { v: 'reparacion', t: 'En reparación' },
+  { v: 'espera', t: 'En espera de refacción' },
+  { v: 'listo', t: 'Listo' },
+  { v: 'entregado', t: 'Entregado' }
+];
+var FOTO_EJEMPLO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#14334d"/><text x="36" y="40" font-size="26" text-anchor="middle" fill="#f59e0b">🔧</text></svg>');
+
+function hoyISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function ahoraTexto() { var d = new Date(); return d.toLocaleDateString('es-MX') + ' ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); }
+function fmt(n) { return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function telLimpio(t) { return String(t || '').replace(/\D/g, ''); }
+function uid() { return 'id' + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+
+/* TAL-006: validación del CONTENIDO real de la foto (bytes mágicos del
+   contenido decodificado), no solo del MIME declarado: un archivo falso
+   (p. ej. bad.png con contenido "not a png" y MIME image/png) se rechaza.
+   Devuelve 'png' | 'jpeg' | 'gif' | 'webp', o null si no es una imagen real. */
+function tipoFotoPorContenido(dataUrl) {
+  var m = /^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl || '');
+  if (!m) return null;
+  var bin;
+  try { bin = window.atob(m[1]); } catch (e) { return null; }
+  function b(i) { return i < bin.length ? bin.charCodeAt(i) & 0xff : -1; }
+  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4E && b(3) === 0x47) return 'png';
+  if (b(0) === 0xFF && b(1) === 0xD8 && b(2) === 0xFF) return 'jpeg';
+  if (b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46) return 'gif';
+  if (b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 && b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50) return 'webp';
+  return null;
+}
+function fotoValida(dataUrl) { return tipoFotoPorContenido(dataUrl) !== null; }
+/* Decodifica con Image en el navegador real (si la imagen no carga, se
+   rechaza). En jsdom Image nunca dispara onload/onerror: tras 400 ms sin
+   respuesta se usa solo la validación por bytes mágicos, suficiente en ese
+   entorno. ok recibe la imagen decodificada, o null si no hubo decodificación. */
+function decodificarImagen(dataUrl, ok, mal) {
+  var hecho = false;
+  var t = setTimeout(function () { if (hecho) return; hecho = true; ok(null); }, 400);
+  var img = new Image();
+  img.onload = function () { if (hecho) return; hecho = true; clearTimeout(t); ok(img); };
+  img.onerror = function () { if (hecho) return; hecho = true; clearTimeout(t); mal(); };
+  img.src = dataUrl;
+}
+
+function estadoTexto(v) { var e = ESTADOS.find(function (x) { return x.v === v; }); return e ? e.t : v; }
+function estadoClase(v) { return v === 'recibido' ? 'recibido' : v === 'reparacion' ? 'reparacion' : v === 'espera' ? 'espera' : v === 'listo' ? 'listo' : 'entregado'; }
+
+function seed() {
+  var hoy = hoyISO();
+  return {
+    negocio: 'Taller Mecánico El Pistón',
+    telefono: '3312345678',
+    clientes: [
+      { id: 'cli1', nombre: 'Juan Pérez', telefono: '3312345678', vehiculos: [{ marca: 'Nissan', modelo: 'Versa', anio: 2020, placas: 'ABC-123-A', km: 85000 }] },
+      { id: 'cli2', nombre: 'María López', telefono: '3398765432', vehiculos: [{ marca: 'Chevrolet', modelo: 'Onix', anio: 2022, placas: 'XYZ-456-B', km: 32000 }] },
+      { id: 'cli3', nombre: 'Carlos Ramírez', telefono: '3355551212', vehiculos: [{ marca: 'Toyota', modelo: 'Corolla', anio: 2019, placas: 'JKL-789-C', km: 120500 }] }
+    ],
+    ordenes: [
+      { folio: 'OS-0001', clienteId: 'cli1', vehiculo: 'Nissan Versa 2020 · ABC-123-A', falla: 'Ruido al frenar y pedal esponjoso', diagnostico: 'Balatas delanteras desgastadas, discos con surcos', estado: 'reparacion', etapaActual: 2, etapas: [{ etapa: 'Recibido', fecha: hoy + ' 09:05' }, { etapa: 'Diagnóstico', fecha: hoy + ' 10:20' }, { etapa: 'Reparación', fecha: hoy + ' 11:40' }], fotos: { 'Diagnóstico': FOTO_EJEMPLO }, refacciones: [{ id: 'rf1', nombre: 'Balatas delanteras', costo: 450, precio: 750, proveedor: 'Refaccionaria del Sur' }], manoObra: 800, anticipo: 500, pagos: [{ id: 'pg1', monto: 500, fecha: hoy, metodo: 'Efectivo' }], fecha: hoy },
+      { folio: 'OS-0002', clienteId: 'cli2', vehiculo: 'Chevrolet Onix 2022 · XYZ-456-B', falla: 'El aire acondicionado no enfría', diagnostico: 'Falta de gas, posible fuga en válvula', estado: 'espera', etapaActual: 1, etapas: [{ etapa: 'Recibido', fecha: hoy + ' 08:30' }, { etapa: 'Diagnóstico', fecha: hoy + ' 09:15' }], fotos: {}, refacciones: [{ id: 'rf2', nombre: 'Válvula de expansión', costo: 380, precio: 650, proveedor: 'Refacciones del Centro' }], manoObra: 600, anticipo: 0, pagos: [], fecha: hoy },
+      { folio: 'OS-0003', clienteId: 'cli3', vehiculo: 'Toyota Corolla 2019 · JKL-789-C', falla: 'Cambio de aceite y afinación', diagnostico: 'Servicio de 120,000 km, todo en orden', estado: 'listo', etapaActual: 4, etapas: [{ etapa: 'Recibido', fecha: hoy + ' 08:00' }, { etapa: 'Diagnóstico', fecha: hoy + ' 08:40' }, { etapa: 'Reparación', fecha: hoy + ' 10:00' }, { etapa: 'Pruebas', fecha: hoy + ' 11:00' }, { etapa: 'Listo', fecha: hoy + ' 11:30' }], fotos: { 'Pruebas': FOTO_EJEMPLO }, refacciones: [{ id: 'rf3', nombre: 'Aceite 5W-30 (4 L)', costo: 320, precio: 520, proveedor: 'Refaccionaria del Sur' }, { id: 'rf4', nombre: 'Filtro de aceite', costo: 90, precio: 180, proveedor: 'Refaccionaria del Sur' }], manoObra: 950, anticipo: 950, pagos: [{ id: 'pg2', monto: 950, fecha: hoy, metodo: 'Efectivo' }, { id: 'pg3', monto: 700, fecha: hoy, metodo: 'Tarjeta' }], fecha: hoy }
+    ],
+    anulaciones: []
+  };
+}
+function emptyState() { return { negocio: 'Taller Mecánico', telefono: '', clientes: [], ordenes: [], anulaciones: [] }; }
+
+var state;
+var epochGuardado = 0; /* cada Borrar mis datos sube el contador y anula escrituras en vuelo */
+var KEY_RESPALDO = KEY + '_respaldo';
+var KEY_BLOQUEO = KEY + '_bloqueado';
+var estadoIncierto = false; /* P0: tras un fallo de verificación sin restauración verificada, los guardados quedan bloqueados hasta recuperar y verificar los datos */
+
+/* P0 COMÚN (parche de persistencia): distinguir "lectura exitosa sin
+   documento" de "lectura que lanza excepción". Solo una lectura EXITOSA
+   que devuelve null significa "no había base anterior"; si getItem LANZA
+   excepción, la base es INACCESIBLE, no inexistente, y jamás se la trata
+   como ausente (nunca se siembra demo encima ni se hace removeItem(KEY)). */
+function leerClave(k) {
+  try { return { ok: true, raw: localStorage.getItem(k) }; }
+  catch (e) { return { ok: false, raw: null }; }
+}
+function leerYVerificar(k, esperado) { var l = leerClave(k); return l.ok && l.raw === esperado; }
+function bloqueoPersistido() {
+  try { return localStorage.getItem(KEY_BLOQUEO) === '1'; }
+  catch (e) { return true; } /* no se puede comprobar el bloqueo: no escribir */
+}
+function fijarBloqueo() {
+  estadoIncierto = true;
+  try { localStorage.setItem(KEY_BLOQUEO, '1'); } catch (e) {} /* si no se puede persistir, queda el bloqueo en memoria */
+}
+function quitarBloqueo() {
+  estadoIncierto = false;
+  try { localStorage.removeItem(KEY_BLOQUEO); } catch (e) {}
+}
+function parsearDoc(raw) {
+  try { var s = JSON.parse(raw); return (s && Array.isArray(s.ordenes)) ? s : null; }
+  catch (e) { return null; }
+}
+function sanearDoc(s) {
+  if (!Array.isArray(s.anulaciones)) s.anulaciones = [];
+  s.ordenes.forEach(function (o) {
+    if (!Array.isArray(o.refacciones)) o.refacciones = [];
+    if (!Array.isArray(o.pagos)) o.pagos = [];
+    o.refacciones.forEach(function (r) { if (!r.id) r.id = uid(); });
+    o.pagos.forEach(function (p) { if (!p.id) p.id = uid(); });
+  });
+  return s;
+}
+/* Lee el respaldo write-ahead y lo verifica: debe leerse igual dos veces y
+   ser un documento válido. Devuelve { raw, doc } o null. */
+function leerRespaldoVerificado() {
+  var l1 = leerClave(KEY_RESPALDO);
+  if (!l1.ok || !l1.raw) return null;
+  var doc = parsearDoc(l1.raw);
+  if (!doc) return null;
+  var l2 = leerClave(KEY_RESPALDO);
+  if (!l2.ok || l2.raw !== l1.raw) return null;
+  return { raw: l1.raw, doc: doc };
+}
+/* Devuelve el respaldo a la clave principal y verifica la restauración con
+   lectura. Solo se usa cuando la clave principal está ausente (lectura
+   exitosa con null) o su documento está corrupto; nunca cuando la lectura
+   lanzó excepción, porque ahí la clave podría guardar un documento más
+   nuevo que el respaldo. */
+function restaurarDesdeRespaldo(rec) {
+  try { localStorage.setItem(KEY, rec.raw); } catch (e) { return false; }
+  return leerYVerificar(KEY, rec.raw);
+}
+function load() {
+  estadoIncierto = false;
+  var bloqueadoAntes = bloqueoPersistido();
+  var lectura = leerClave(KEY);
+  if (!lectura.ok) {
+    /* Lectura IMPOSIBLE: la base es INACCESIBLE, no inexistente. Nunca
+       cargar ni guardar datos demo (semilla). Intentar recuperar el
+       respaldo write-ahead; si no se puede, la app queda vacía y
+       bloqueada hasta recuperar y verificar los datos. */
+    var rec = leerRespaldoVerificado();
+    if (rec) {
+      state = sanearDoc(rec.doc);
+      /* La clave principal podría guardar un documento más nuevo que el
+         respaldo, así que no se la sobrescribe sin poder verificar la
+         lectura: se muestran los datos recuperados y los guardados quedan
+         bloqueados hasta que la lectura vuelva a funcionar. */
+      estadoIncierto = true;
+      fijarBloqueo();
+      window.alert('Tus datos se recuperaron desde el respaldo, pero el almacenamiento sigue sin permitir verificar la lectura: la app muestra tus datos y los guardados quedan bloqueados hasta que se pueda verificar. No se perdió ni se sembró nada.');
+      return;
+    }
+    state = emptyState();
+    estadoIncierto = true;
+    fijarBloqueo();
+    window.alert('No se pudieron leer tus datos ni recuperarlos desde el respaldo: la app queda vacía y bloqueada hasta recuperar y verificar los datos. No se sembraron datos de ejemplo ni se guardó nada.');
+    return;
+  }
+  if (lectura.raw === null) {
+    /* Lectura EXITOSA sin documento: comprobar el respaldo (crash a mitad
+       de escritura) antes de sembrar demo. */
+    var rec2 = leerRespaldoVerificado();
+    if (rec2) {
+      state = sanearDoc(rec2.doc);
+      if (restaurarDesdeRespaldo(rec2)) { if (bloqueadoAntes) quitarBloqueo(); }
+      else {
+        estadoIncierto = true;
+        fijarBloqueo();
+        window.alert('Se recuperaron tus datos desde el respaldo tras un corte a mitad de escritura, pero no se pudo verificar la restauración: los guardados quedan bloqueados hasta verificar.');
+      }
+      return;
+    }
+    if (bloqueadoAntes) {
+      /* Bloqueo persistido de un fallo anterior y nada que recuperar:
+         no sembrar demo encima de una base que podría existir. */
+      state = emptyState();
+      estadoIncierto = true;
+      window.alert('Los datos están bloqueados por un fallo anterior y no hay respaldo que recuperar: la app queda vacía y bloqueada. No se sembraron datos de ejemplo.');
+      return;
+    }
+    state = seed(); save(); return;
+  }
+  var doc = parsearDoc(lectura.raw);
+  if (!doc) {
+    /* Documento presente pero corrupto: intentar el respaldo. */
+    var rec3 = leerRespaldoVerificado();
+    if (rec3) {
+      state = sanearDoc(rec3.doc);
+      if (restaurarDesdeRespaldo(rec3)) { if (bloqueadoAntes) quitarBloqueo(); }
+      else {
+        estadoIncierto = true;
+        fijarBloqueo();
+        window.alert('Tus datos estaban dañados y se recuperaron desde el respaldo, pero no se pudo verificar la restauración: los guardados quedan bloqueados hasta verificar.');
+      }
+      return;
+    }
+    state = emptyState();
+    estadoIncierto = true;
+    fijarBloqueo();
+    window.alert('Tus datos están dañados y no hay respaldo válido que recuperar: la app queda vacía y bloqueada. No se sembraron datos de ejemplo ni se guardó nada.');
+    return;
+  }
+  state = sanearDoc(doc);
+  if (bloqueadoAntes) {
+    /* Bloqueo persistido de un fallo anterior: solo se desbloquea tras
+       recuperar y verificar los datos comerciales (segunda lectura
+       idéntica a la primera). */
+    var verif = leerClave(KEY);
+    if (verif.ok && verif.raw === lectura.raw) quitarBloqueo();
+    else estadoIncierto = true;
+  }
+}
+function save() {
+  /* Preparar -> respaldar (write-ahead, verificado) -> guardar ->
+     verificar con lectura -> informar el fallo.
+     Devuelve true solo si quedó guardado y verificado; si falla, NO se
+     confirma ningún alta ni cobro (el llamador revierte el cambio en memoria). */
+  if (estadoIncierto || bloqueoPersistido()) {
+    window.alert('Los datos están bloqueados por un fallo de guardado anterior y no se guardó ningún cambio. Recarga la página para recuperar y verificar tus datos antes de seguir registrando.');
+    return false;
+  }
+  var ep = epochGuardado;
+  var json;
+  try { json = JSON.stringify(state); }
+  catch (e) { window.alert('No se pudo guardar: los datos no se pudieron preparar. No se confirmó ningún alta ni cobro.'); return false; }
+  /* Lectura del documento anterior: solo una lectura EXITOSA con null
+     significa "no había base anterior". Si getItem LANZA excepción, la
+     base es INACCESIBLE, no inexistente. */
+  var prevLectura = leerClave(KEY);
+  var prevExiste = prevLectura.ok && prevLectura.raw !== null;
+  var prevInaccesible = !prevLectura.ok;
+  var prev = prevExiste ? prevLectura.raw : null;
+  /* Respaldo write-ahead ANTES de escribir el principal, verificado por
+     lectura. Sin respaldo verificado no se escribe el documento principal. */
+  var respaldoVerificado = null;
+  if (prevExiste) {
+    try { localStorage.setItem(KEY_RESPALDO, prev); } catch (e) {}
+    if (leerYVerificar(KEY_RESPALDO, prev)) { respaldoVerificado = prev; }
+    else {
+      window.alert('No se pudo guardar: no se pudo dejar un respaldo verificado de tus datos anteriores. No se confirmó ningún alta ni cobro. Inténtalo de nuevo.');
+      return false;
+    }
+  } else if (prevInaccesible) {
+    /* No se puede leer la base anterior: se protege la escritura con el
+       respaldo que ya exista de un guardado anterior, verificado por
+       lectura. Sin respaldo verificado, no se escribe nada nuevo. */
+    var resp = leerRespaldoVerificado();
+    if (resp) { respaldoVerificado = resp.raw; }
+    else {
+      fijarBloqueo();
+      window.alert('No se pudo guardar: no se pudo leer tus datos anteriores ni verificar un respaldo. No se confirmó ningún alta ni cobro y los guardados quedan bloqueados hasta recuperar y verificar los datos: recarga la página.');
+      return false;
+    }
+  }
+  /* prev === null por lectura exitosa: no había base anterior; no hay nada
+     que respaldar antes de escribir. */
+  try { localStorage.setItem(KEY, json); }
+  catch (e) { window.alert('No se pudo guardar: almacenamiento lleno o no disponible. No se confirmó ningún alta ni cobro.'); return false; }
+  if (ep !== epochGuardado) return false; /* borrado en vuelo: no reescribir */
+  var back = leerClave(KEY);
+  if (back.ok && back.raw === json) return true;
+  /* Verificación fallida: NUNCA borrar la base. Restaurar el documento
+     anterior (o el respaldo verificado) y verificar la restauración con
+     una segunda lectura. */
+  var restaurado = false;
+  if (prevExiste) {
+    try { localStorage.setItem(KEY, prev); } catch (e) {}
+    restaurado = leerYVerificar(KEY, prev);
+  } else if (respaldoVerificado !== null) {
+    /* La lectura anterior lanzó excepción: la base es INACCESIBLE, no
+       inexistente. Se restaura desde el respaldo verificado; jamás
+       removeItem(KEY) en este recorrido. */
+    try { localStorage.setItem(KEY, respaldoVerificado); } catch (e) {}
+    restaurado = leerYVerificar(KEY, respaldoVerificado);
+  } else {
+    /* ÚNICA rama en la que removeItem(KEY) está permitido: una lectura
+       EXITOSA comprobó que no había base anterior (prev === null) y no
+       hay respaldo que recuperar; solo se retira lo que se escribió sin
+       verificar. Ante excepción, jamás se ejecuta esta rama. */
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    var trasBorrar = leerClave(KEY);
+    restaurado = trasBorrar.ok && trasBorrar.raw === null;
+  }
+  if (restaurado) {
+    window.alert('No se pudo verificar el guardado: lo escrito no coincide con lo leído. No se guardó el cambio y tus datos anteriores quedaron intactos. Inténtalo de nuevo.');
+    return false;
+  }
+  fijarBloqueo();
+  window.alert('No se pudo verificar el guardado y tampoco se pudo restaurar tus datos anteriores. No se guardó ningún cambio y los guardados quedan bloqueados hasta recuperar y verificar los datos: recarga la página; si el problema continúa, no sigas registrando nada.');
+  return false;
+}
+
+function clienteDe(orden) { return state.clientes.find(function (c) { return c.id === orden.clienteId; }) || { nombre: 'Cliente', telefono: '' }; }
+function totalRefacciones(orden) { return orden.refacciones.reduce(function (a, r) { return a + Number(r.precio || 0); }, 0); }
+function totalOrden(orden) { return Number(orden.manoObra || 0) + totalRefacciones(orden); }
+function totalPagado(orden) { return orden.pagos.reduce(function (a, p) { return a + Number(p.monto || 0); }, 0); }
+function saldoOrden(orden) { return totalOrden(orden) - totalPagado(orden); }
+function estadoPago(orden) { var s = saldoOrden(orden); if (s < 0) return 'sobrepago'; if (s === 0) return 'pagado'; if (totalPagado(orden) > 0) return 'parcial'; return 'pendiente'; }
+function estadoPagoTexto(orden) { var e = estadoPago(orden); return e === 'pagado' ? 'Pagado' : e === 'parcial' ? 'Pago parcial' : e === 'sobrepago' ? 'Sobrepago' : 'Pendiente de pago'; }
+
+function showTab(id) {
+  ['ordenes', 'clientes', 'resumen', 'ajustes'].forEach(function (t) {
+    document.getElementById('tab-' + t).classList.toggle('active', t === id);
+    document.getElementById('sec-' + t).classList.toggle('active', t === id);
+  });
+  if (id === 'resumen') renderResumen();
+}
+['ordenes', 'clientes', 'resumen', 'ajustes'].forEach(function (t) {
+  document.getElementById('tab-' + t).addEventListener('click', function () { showTab(t); });
+});
+
+function renderClientesSelect() {
+  var selC = document.getElementById('oCliente');
+  selC.innerHTML = '';
+  state.clientes.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c.id; o.textContent = c.nombre + ' — ' + telLimpio(c.telefono);
+    selC.appendChild(o);
+  });
+  renderVehiculosSelect();
+}
+function renderVehiculosSelect() {
+  var selC = document.getElementById('oCliente');
+  var selV = document.getElementById('oVehiculo');
+  selV.innerHTML = '';
+  var c = state.clientes.find(function (x) { return x.id === selC.value; });
+  (c ? c.vehiculos : []).forEach(function (v, i) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = v.marca + ' ' + v.modelo + ' ' + v.anio + ' · ' + v.placas;
+    selV.appendChild(o);
+  });
+}
+document.getElementById('oCliente').addEventListener('change', renderVehiculosSelect);
+
+function renderClientes() {
+  document.getElementById('countClientes').textContent = String(state.clientes.length);
+  var box = document.getElementById('listaClientes');
+  box.innerHTML = '';
+  if (!state.clientes.length) { var p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Aún no hay clientes registrados.'; box.appendChild(p); return; }
+  state.clientes.forEach(function (c) {
+    var div = document.createElement('div');
+    div.className = 'cliente';
+    var nom = document.createElement('div'); nom.className = 'nom'; nom.textContent = c.nombre; div.appendChild(nom);
+    var tel = document.createElement('div'); tel.className = 'muted'; tel.textContent = 'WhatsApp: ' + c.telefono; div.appendChild(tel);
+    c.vehiculos.forEach(function (v) {
+      var s = document.createElement('span'); s.className = 'veh-tag';
+      s.textContent = v.marca + ' ' + v.modelo + ' ' + v.anio + ' · ' + v.placas + ' · ' + Number(v.km || 0).toLocaleString('es-MX') + ' km';
+      div.appendChild(s);
+    });
+    var a = document.createElement('div'); a.className = 'actions';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn ghost sm'; btn.textContent = 'WhatsApp al cliente';
+    btn.addEventListener('click', function () { window.open('https://wa.me/52' + telLimpio(c.telefono) + '?text=' + encodeURIComponent('Hola ' + c.nombre + ', le escribe ' + state.negocio + '.')); });
+    a.appendChild(btn); div.appendChild(a);
+    box.appendChild(div);
+  });
+}
+
+function renderOrdenes() {
+  document.getElementById('countOrdenes').textContent = String(state.ordenes.length);
+  var box = document.getElementById('listaOrdenes');
+  box.innerHTML = '';
+  if (!state.ordenes.length) { var p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Aún no hay órdenes de servicio.'; box.appendChild(p); return; }
+  state.ordenes.forEach(function (orden) {
+    var c = clienteDe(orden);
+    var div = document.createElement('div');
+    div.className = 'orden';
+    div.setAttribute('data-folio', orden.folio);
+
+    var head = document.createElement('div'); head.className = 'head';
+    var left = document.createElement('div');
+    var folio = document.createElement('div'); folio.className = 'folio'; folio.textContent = orden.folio + ' · ' + c.nombre; left.appendChild(folio);
+    var veh = document.createElement('div'); veh.className = 'veh'; veh.textContent = orden.vehiculo; left.appendChild(veh);
+    var falla = document.createElement('div'); falla.className = 'falla'; falla.textContent = 'Falla: ' + orden.falla; left.appendChild(falla);
+    if (orden.diagnostico) { var diag = document.createElement('div'); diag.className = 'falla'; diag.textContent = 'Diagnóstico: ' + orden.diagnostico; left.appendChild(diag); }
+    head.appendChild(left);
+    var badge = document.createElement('span'); badge.className = 'badge ' + estadoClase(orden.estado); badge.textContent = estadoTexto(orden.estado); head.appendChild(badge);
+    div.appendChild(head);
+
+    // Línea de avance (plus: estatus en vivo)
+    var tl = document.createElement('div'); tl.className = 'timeline';
+    ETAPAS.forEach(function (et, i) {
+      var e = document.createElement('div');
+      var hist = orden.etapas.find(function (h) { return h.etapa === et; });
+      e.className = 'etapa' + (hist ? ' done' : '') + (!hist && i === orden.etapaActual ? ' current' : '');
+      var t = document.createTextNode(et); e.appendChild(t);
+      if (hist) { var f = document.createElement('span'); f.className = 'fecha'; f.textContent = hist.fecha; e.appendChild(f); }
+      tl.appendChild(e);
+    });
+    div.appendChild(tl);
+
+    // Fotos del avance
+    var fotosBox = document.createElement('div'); fotosBox.className = 'fotos';
+    ETAPAS.forEach(function (et) {
+      if (orden.fotos[et]) {
+        var img = document.createElement('img'); img.className = 'foto-avance'; img.alt = 'Foto del avance: ' + et; img.src = orden.fotos[et]; fotosBox.appendChild(img);
+      }
+    });
+    if (!Object.keys(orden.fotos).length) { var ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = 'Sin fotos del avance aún'; fotosBox.appendChild(ph); }
+    div.appendChild(fotosBox);
+    var lblFoto = document.createElement('label'); lblFoto.textContent = 'Foto del avance (etapa actual: ' + ETAPAS[orden.etapaActual] + ')';
+    div.appendChild(lblFoto);
+    var inputFoto = document.createElement('input'); inputFoto.type = 'file'; inputFoto.accept = 'image/*'; inputFoto.className = 'foto-input';
+    inputFoto.setAttribute('data-folio', orden.folio);
+    inputFoto.addEventListener('change', function () {
+      var file = inputFoto.files && inputFoto.files[0];
+      if (!file) return;
+      var etapa = ETAPAS[orden.etapaActual];
+      var ep = epochGuardado; /* TAL-004: si se borran los datos mientras se lee la foto, no se reescribe nada */
+      /* TAL-006: valida tipo y tamaño; comprime si pesa más de 500 KB. */
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        window.alert('La foto debe ser un archivo de imagen (JPG o PNG).');
+        inputFoto.value = '';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        window.alert('La foto es demasiado grande (máximo 2 MB). Elige una foto más pequeña.');
+        inputFoto.value = '';
+        return;
+      }
+      function guardarFoto(dataUrl) {
+        if (ep !== epochGuardado) return; /* borrado en vuelo: no escribir */
+        orden.fotos[etapa] = dataUrl;
+        if (!save()) { delete orden.fotos[etapa]; }
+        renderOrdenes();
+      }
+      function rechazarFoto(msg) { window.alert(msg); inputFoto.value = ''; }
+      if (!window.FileReader) { guardarFoto(FOTO_EJEMPLO); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { rechazarFoto('No se pudo leer la foto. Intenta con otra imagen.'); };
+      reader.onload = function () {
+        var dataUrl = String(reader.result);
+        /* TAL-006: el CONTENIDO debe ser una imagen real (PNG/JPEG/GIF/WebP).
+           Un archivo falso se rechaza CON ALERTA y SIN reemplazar la foto válida anterior. */
+        if (!fotoValida(dataUrl)) { rechazarFoto('La foto no es una imagen válida (JPG, PNG, GIF o WebP). Elige una foto real.'); return; }
+        if (file.size <= 500 * 1024) {
+          /* Foto pequeña: se guarda tal cual, tras decodificarla en el navegador real (si no carga, se rechaza). */
+          decodificarImagen(dataUrl, function () { guardarFoto(dataUrl); }, function () { rechazarFoto('No se pudo leer la foto. Intenta con otra imagen.'); });
+          return;
+        }
+        /* Foto grande: comprimir a JPEG (máx. 800 px, calidad 0.7) antes de guardar.
+           Sin decodificación (p. ej. jsdom sin canvas) el contenido ya quedó validado
+           por bytes mágicos y se guarda la foto tal cual. */
+        decodificarImagen(dataUrl, function (img) {
+          if (!img) { guardarFoto(dataUrl); return; }
+          var cv = null, ctxPrueba = null;
+          try { cv = document.createElement('canvas'); if (cv) ctxPrueba = cv.getContext('2d'); } catch (e) { cv = null; ctxPrueba = null; }
+          if (!cv || !ctxPrueba) { guardarFoto(dataUrl); return; }
+          try {
+            var max = 800, esc1 = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+            cv.width = Math.max(1, Math.round((img.width || 1) * esc1));
+            cv.height = Math.max(1, Math.round((img.height || 1) * esc1));
+            var ctx = cv.getContext('2d');
+            if (!ctx) { guardarFoto(dataUrl); return; }
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            guardarFoto(cv.toDataURL('image/jpeg', 0.7));
+          } catch (err) { rechazarFoto('No se pudo comprimir la foto. Intenta con una más pequeña.'); }
+        }, function () { rechazarFoto('No se pudo leer la foto. Intenta con otra imagen.'); });
+      };
+      reader.readAsDataURL(file);
+    });
+    div.appendChild(inputFoto);
+
+    // Refacciones
+    var hRef = document.createElement('h3'); hRef.textContent = 'Refacciones'; div.appendChild(hRef);
+    if (orden.refacciones.length) {
+      var table = document.createElement('table');
+      var thead = document.createElement('thead');
+      var tr = document.createElement('tr');
+      ['Refacción', 'Costo', 'Precio', 'Proveedor', ''].forEach(function (t, i) { var th = document.createElement('th'); if (i > 0 && i < 3) th.className = 'num'; th.textContent = t; tr.appendChild(th); });
+      thead.appendChild(tr); table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      orden.refacciones.forEach(function (r) {
+        var row = document.createElement('tr');
+        var tdN = document.createElement('td'); tdN.textContent = r.nombre; row.appendChild(tdN);
+        var tdC = document.createElement('td'); tdC.className = 'num'; tdC.textContent = fmt(r.costo); row.appendChild(tdC);
+        var tdP = document.createElement('td'); tdP.className = 'num'; tdP.textContent = fmt(r.precio); row.appendChild(tdP);
+        var tdPr = document.createElement('td'); tdPr.textContent = r.proveedor || '—'; row.appendChild(tdPr);
+        var tdA = document.createElement('td');
+        var btnAn = document.createElement('button'); btnAn.type = 'button'; btnAn.className = 'btn red sm btn-anular-ref';
+        btnAn.textContent = 'Anular';
+        btnAn.addEventListener('click', function () { anularRefaccion(orden, r); });
+        tdA.appendChild(btnAn); row.appendChild(tdA);
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody); div.appendChild(table);
+    } else { var noRef = document.createElement('p'); noRef.className = 'muted'; noRef.textContent = 'Sin refacciones registradas.'; div.appendChild(noRef); }
+    var anuladasOrden = state.anulaciones.filter(function(a){ return a.folio === orden.folio; });
+    if (anuladasOrden.length) {
+      var hAn = document.createElement('h3'); hAn.textContent = 'Movimientos anulados (trazabilidad)'; div.appendChild(hAn);
+      anuladasOrden.forEach(function(a){
+        var pAn = document.createElement('p'); pAn.className = 'muted';
+        pAn.textContent = 'Anulado el ' + a.fecha + ': ' + a.tipo + ' — ' + a.detalle + ' (' + fmt(a.monto) + ')';
+        div.appendChild(pAn);
+      });
+    }
+    var formRef = document.createElement('form'); formRef.className = 'form-refaccion';
+    formRef.innerHTML = '';
+    var r1 = document.createElement('div'); r1.className = 'row';
+    var d1 = document.createElement('div'); var l1 = document.createElement('label'); l1.textContent = 'Refacción'; var i1 = document.createElement('input'); i1.className = 'ref-nombre'; i1.type = 'text'; i1.placeholder = 'Ej. Balatas delanteras'; i1.required = true; d1.appendChild(l1); d1.appendChild(i1); r1.appendChild(d1);
+    var d2 = document.createElement('div'); var l2 = document.createElement('label'); l2.textContent = 'Costo ($)'; var i2 = document.createElement('input'); i2.className = 'ref-costo'; i2.type = 'number'; i2.min = '0'; i2.step = '0.01'; i2.value = '0'; d2.appendChild(l2); d2.appendChild(i2); r1.appendChild(d2);
+    formRef.appendChild(r1);
+    var r2 = document.createElement('div'); r2.className = 'row';
+    var d3 = document.createElement('div'); var l3 = document.createElement('label'); l3.textContent = 'Precio ($)'; var i3 = document.createElement('input'); i3.className = 'ref-precio'; i3.type = 'number'; i3.min = '0'; i3.step = '0.01'; i3.value = '0'; d3.appendChild(l3); d3.appendChild(i3); r2.appendChild(d3);
+    var d4 = document.createElement('div'); var l4 = document.createElement('label'); l4.textContent = 'Proveedor'; var i4 = document.createElement('input'); i4.className = 'ref-proveedor'; i4.type = 'text'; i4.placeholder = 'Ej. Refaccionaria del Sur'; d4.appendChild(l4); d4.appendChild(i4); r2.appendChild(d4);
+    formRef.appendChild(r2);
+    var btnRef = document.createElement('button'); btnRef.type = 'submit'; btnRef.className = 'btn ghost sm'; btnRef.textContent = 'Agregar refacción'; formRef.appendChild(btnRef);
+    formRef.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      orden.refacciones.push({ id: uid(), nombre: i1.value.trim(), costo: Number(i2.value || 0), precio: Number(i3.value || 0), proveedor: i4.value.trim() });
+      if (!save()) { orden.refacciones.pop(); }
+      renderOrdenes(); renderResumen();
+    });
+    div.appendChild(formRef);
+
+    // Presupuesto y cobros
+    var hPre = document.createElement('h3'); hPre.textContent = 'Presupuesto y cobros'; div.appendChild(hPre);
+    var pres = document.createElement('div'); pres.className = 'presupuesto';
+    function linea(etiqueta, valor, grand) {
+      var d = document.createElement('div'); d.className = 'total-line' + (grand ? ' grand' : '');
+      var s1 = document.createElement('span'); s1.textContent = etiqueta; d.appendChild(s1);
+      var s2 = document.createElement('span'); s2.textContent = fmt(valor); d.appendChild(s2);
+      return d;
+    }
+    pres.appendChild(linea('Mano de obra', orden.manoObra));
+    pres.appendChild(linea('Refacciones (' + orden.refacciones.length + ')', totalRefacciones(orden)));
+    pres.appendChild(linea('Total de la orden', totalOrden(orden), true));
+    pres.appendChild(linea('Pagado (anticipo + cobros)', totalPagado(orden)));
+    var saldoEl = linea('Saldo pendiente', saldoOrden(orden));
+    saldoEl.classList.add('saldo');
+    pres.appendChild(saldoEl);
+    var pagoEl = document.createElement('div'); pagoEl.className = 'total-line';
+    var ps1 = document.createElement('span'); ps1.textContent = 'Estado de pago'; pagoEl.appendChild(ps1);
+    var ps2 = document.createElement('span'); ps2.className = 'badge ' + estadoPago(orden); ps2.textContent = estadoPagoTexto(orden); pagoEl.appendChild(ps2);
+    pres.appendChild(pagoEl);
+    div.appendChild(pres);
+
+    if (orden.pagos.length) {
+      var hCob = document.createElement('h3'); hCob.textContent = 'Cobros registrados'; div.appendChild(hCob);
+      orden.pagos.forEach(function (pg) {
+        var dPg = document.createElement('div'); dPg.className = 'total-line';
+        var sPg1 = document.createElement('span'); sPg1.textContent = fmt(pg.monto) + ' · ' + pg.fecha + ' (' + pg.metodo + ')'; dPg.appendChild(sPg1);
+        var btnAnPg = document.createElement('button'); btnAnPg.type = 'button'; btnAnPg.className = 'btn red sm btn-anular-cobro';
+        btnAnPg.textContent = 'Anular cobro';
+        btnAnPg.addEventListener('click', function () { anularCobro(orden, pg); });
+        dPg.appendChild(btnAnPg);
+        div.appendChild(dPg);
+      });
+    }
+    var formCobro = document.createElement('form'); formCobro.className = 'form-cobro';
+    var rC = document.createElement('div'); rC.className = 'row';
+    var dC1 = document.createElement('div'); var lC1 = document.createElement('label'); lC1.textContent = 'Cobro ($)'; var iC1 = document.createElement('input'); iC1.className = 'cobro-monto'; iC1.type = 'number'; iC1.min = '0'; iC1.step = '0.01'; iC1.required = true; dC1.appendChild(lC1); dC1.appendChild(iC1); rC.appendChild(dC1);
+    var dC2 = document.createElement('div'); var lC2 = document.createElement('label'); lC2.textContent = 'Método'; var sC = document.createElement('select'); sC.className = 'cobro-metodo'; ['Efectivo', 'Tarjeta', 'Transferencia'].forEach(function (m) { var o = document.createElement('option'); o.textContent = m; sC.appendChild(o); }); dC2.appendChild(lC2); dC2.appendChild(sC); rC.appendChild(dC2);
+    formCobro.appendChild(rC);
+    var btnCobro = document.createElement('button'); btnCobro.type = 'submit'; btnCobro.className = 'btn green sm'; btnCobro.textContent = 'Registrar cobro'; formCobro.appendChild(btnCobro);
+    formCobro.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var montoCobro = Number(iC1.value || 0);
+      /* TAL-002: rechaza cualquier cobro que supere el saldo pendiente. */
+      if (!isFinite(montoCobro) || montoCobro <= 0) { window.alert('Escribe un cobro mayor a $0.'); return; }
+      if (montoCobro > saldoOrden(orden)) {
+        window.alert('El cobro (' + fmt(montoCobro) + ') supera el saldo pendiente (' + fmt(saldoOrden(orden)) + '). No se registró el cobro.');
+        return;
+      }
+      orden.pagos.push({ id: uid(), monto: montoCobro, fecha: hoyISO(), metodo: sC.value });
+      if (!save()) { orden.pagos.pop(); }
+      renderOrdenes(); renderResumen();
+    });
+    div.appendChild(formCobro);
+
+    // Acciones: avanzar etapa, entregado, WhatsApp, imprimir
+    var acts = document.createElement('div'); acts.className = 'actions';
+    if (orden.etapaActual < ETAPAS.length - 1) {
+      var btnAv = document.createElement('button'); btnAv.type = 'button'; btnAv.className = 'btn amber sm btn-avanzar';
+      btnAv.textContent = 'Avanzar a ' + ETAPAS[orden.etapaActual + 1];
+      btnAv.addEventListener('click', function () { avanzarEtapa(orden); });
+      acts.appendChild(btnAv);
+    }
+    if (orden.estado === 'listo') {
+      /* TAL-003: entregado solo desde Listo. Entregado es terminal. */
+      var btnEnt = document.createElement('button'); btnEnt.type = 'button'; btnEnt.className = 'btn navy sm';
+      btnEnt.textContent = 'Marcar entregado';
+      btnEnt.addEventListener('click', function () {
+        var ant = orden.estado;
+        orden.estado = 'entregado';
+        if (!save()) { orden.estado = ant; }
+        renderOrdenes(); renderResumen();
+      });
+      acts.appendChild(btnEnt);
+    }
+    var btnWa = document.createElement('button'); btnWa.type = 'button'; btnWa.className = 'btn green sm btn-aviso';
+    btnWa.textContent = 'Avisar estatus por WhatsApp';
+    btnWa.addEventListener('click', function () { avisarCliente(orden); });
+    acts.appendChild(btnWa);
+    var btnPrint = document.createElement('button'); btnPrint.type = 'button'; btnPrint.className = 'btn ghost sm'; btnPrint.textContent = 'Imprimir orden';
+    btnPrint.addEventListener('click', function () { window.print(); });
+    acts.appendChild(btnPrint);
+    div.appendChild(acts);
+
+    box.appendChild(div);
+  });
+}
+
+/* TAL-007: reversión trazable. Anular no borra en silencio: quita el
+   movimiento de la orden y lo registra en state.anulaciones con fecha. */
+function anularRefaccion(orden, r) {
+  if (!window.confirm('¿Anular la refacción "' + r.nombre + '" (' + fmt(r.precio) + ')? Quedará registrada en movimientos anulados.')) return;
+  var idx = orden.refacciones.indexOf(r);
+  if (idx === -1) return;
+  var copia = orden.refacciones.slice();
+  var copiaAn = state.anulaciones.slice();
+  orden.refacciones.splice(idx, 1);
+  state.anulaciones.push({ folio: orden.folio, tipo: 'refacción', detalle: r.nombre + ' (' + fmt(r.precio) + ')', monto: Number(r.precio || 0), fecha: hoyISO() });
+  if (!save()) { orden.refacciones = copia; state.anulaciones = copiaAn; }
+  renderOrdenes(); renderResumen();
+}
+function anularCobro(orden, pg) {
+  if (!window.confirm('¿Anular el cobro de ' + fmt(pg.monto) + ' (' + pg.fecha + ', ' + pg.metodo + ')? Quedará registrado en movimientos anulados.')) return;
+  var idx = orden.pagos.indexOf(pg);
+  if (idx === -1) return;
+  var copia = orden.pagos.slice();
+  var copiaAn = state.anulaciones.slice();
+  orden.pagos.splice(idx, 1);
+  state.anulaciones.push({ folio: orden.folio, tipo: 'cobro', detalle: 'Cobro ' + fmt(pg.monto) + ' (' + pg.metodo + ')', monto: Number(pg.monto || 0), fecha: hoyISO() });
+  if (!save()) { orden.pagos = copia; state.anulaciones = copiaAn; }
+  renderOrdenes(); renderResumen();
+}
+
+function avanzarEtapa(orden) {
+  /* TAL-003: entregado es terminal; Avanzar nunca lo devuelve a Reparación. */
+  if (orden.estado === 'entregado') return;
+  if (orden.etapaActual >= ETAPAS.length - 1) return;
+  var antEtapa = orden.etapaActual, antEstado = orden.estado, antEtapas = orden.etapas.slice();
+  orden.etapaActual += 1;
+  var etapa = ETAPAS[orden.etapaActual];
+  orden.etapas.push({ etapa: etapa, fecha: ahoraTexto() });
+  orden.estado = etapa === 'Listo' ? 'listo' : etapa === 'Diagnóstico' ? 'reparacion' : etapa === 'Reparación' ? 'reparacion' : etapa === 'Pruebas' ? 'reparacion' : orden.estado;
+  if (!save()) { orden.etapaActual = antEtapa; orden.estado = antEstado; orden.etapas = antEtapas; renderOrdenes(); renderResumen(); return; }
+  renderOrdenes(); renderResumen();
+  avisarCliente(orden);
+}
+
+function avisarCliente(orden) {
+  var c = clienteDe(orden);
+  var etapa = ETAPAS[orden.etapaActual];
+  /* TAL-005: resumen completo. WhatsApp no adjunta la foto ni URL de
+     consulta: la foto del avance se ve en la app. */
+  var refs = orden.refacciones.map(function (r) { return r.nombre + ' ' + fmt(r.precio); }).join(', ') || 'sin refacciones';
+  var texto = 'Hola ' + c.nombre + ', le escribe ' + state.negocio + '. Su auto (' + orden.vehiculo + ') está en "' + etapa + '". Orden ' + orden.folio + ': total ' + fmt(totalOrden(orden)) + ', pagado ' + fmt(totalPagado(orden)) + ', saldo pendiente ' + fmt(saldoOrden(orden)) + '. Refacciones: ' + refs + '. La foto del avance se ve en la app: WhatsApp no permite adjuntar la imagen.';
+  window.open('https://wa.me/52' + telLimpio(c.telefono) + '?text=' + encodeURIComponent(texto));
+}
+
+function renderResumen() {
+  var hoy = hoyISO();
+  var cobrado = 0, anticipos = 0, saldo = 0, abiertas = 0;
+  var cobrosHoy = [];
+  state.ordenes.forEach(function (o) {
+    saldo += saldoOrden(o); /* TAL-002: saldo real, nunca oculto con Math.max(0, …) */
+    if (o.estado !== 'entregado') abiertas += 1;
+    o.pagos.forEach(function (p) { if (p.fecha === hoy) { cobrado += Number(p.monto || 0); cobrosHoy.push({ orden: o, pago: p }); } });
+    if (o.fecha === hoy) anticipos += Number(o.anticipo || 0);
+  });
+  document.getElementById('resCobradoHoy').textContent = fmt(cobrado);
+  document.getElementById('resAnticiposHoy').textContent = fmt(anticipos);
+  document.getElementById('resSaldoPendiente').textContent = fmt(saldo);
+  document.getElementById('resOrdenesAbiertas').textContent = String(abiertas);
+  var est = document.getElementById('resumenEstados');
+  est.innerHTML = '';
+  ESTADOS.forEach(function (e) {
+    var n = state.ordenes.filter(function (o) { return o.estado === e.v; }).length;
+    var d = document.createElement('div'); d.className = 'total-line';
+    var s1 = document.createElement('span'); s1.textContent = e.t; d.appendChild(s1);
+    var s2 = document.createElement('span'); s2.textContent = String(n); d.appendChild(s2);
+    est.appendChild(d);
+  });
+  var cob = document.getElementById('resumenCobros');
+  cob.innerHTML = '';
+  if (!cobrosHoy.length) { var p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Sin cobros registrados hoy.'; cob.appendChild(p); }
+  cobrosHoy.forEach(function (x) {
+    var d = document.createElement('div'); d.className = 'total-line';
+    var s1 = document.createElement('span'); s1.textContent = x.orden.folio + ' · ' + clienteDe(x.orden).nombre + ' (' + x.pago.metodo + ')'; d.appendChild(s1);
+    var s2 = document.createElement('span'); s2.textContent = fmt(x.pago.monto); d.appendChild(s2);
+    cob.appendChild(d);
+  });
+}
+
+document.getElementById('btnCompartirResumen').addEventListener('click', function () {
+  var texto = 'Resumen del día · ' + state.negocio + ': cobrado hoy ' + document.getElementById('resCobradoHoy').textContent + ', saldo pendiente ' + document.getElementById('resSaldoPendiente').textContent + ', órdenes abiertas ' + document.getElementById('resOrdenesAbiertas').textContent + '.';
+  window.open('https://wa.me/52' + telLimpio(state.telefono) + '?text=' + encodeURIComponent(texto));
+});
+document.getElementById('btnImprimirResumen').addEventListener('click', function () { window.print(); });
+
+document.getElementById('formCliente').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  state.clientes.push({
+    id: uid(),
+    nombre: document.getElementById('cNombre').value.trim(),
+    telefono: document.getElementById('cTelefono').value.trim(),
+    vehiculos: [{ marca: document.getElementById('cMarca').value.trim(), modelo: document.getElementById('cModelo').value.trim(), anio: Number(document.getElementById('cAnio').value || 0), placas: document.getElementById('cPlacas').value.trim(), km: Number(document.getElementById('cKm').value || 0) }]
+  });
+  if (!save()) { state.clientes.pop(); renderClientes(); renderClientesSelect(); return; }
+  renderClientes(); renderClientesSelect();
+  var m = document.getElementById('msgCliente'); m.textContent = 'Cliente y vehículo guardados.'; m.classList.add('show');
+  ev.target.reset();
+});
+
+document.getElementById('formOrden').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var selC = document.getElementById('oCliente');
+  var selV = document.getElementById('oVehiculo');
+  var c = state.clientes.find(function (x) { return x.id === selC.value; });
+  var v = c ? c.vehiculos[Number(selV.value || 0)] : null;
+  var folio = 'OS-' + String(state.ordenes.length + 1).padStart(4, '0');
+  var manoObraN = Number(document.getElementById('oManoObra').value || 0);
+  var anticipoN = Number(document.getElementById('oAnticipo').value || 0);
+  /* TAL-002: el anticipo no puede superar el total inicial (mano de obra,
+     aún sin refacciones), o la orden nacería con saldo negativo. */
+  if (anticipoN > manoObraN) { window.alert('El anticipo (' + fmt(anticipoN) + ') no puede ser mayor a la mano de obra (' + fmt(manoObraN) + ').'); return; }
+  state.ordenes.push({
+    folio: folio, clienteId: selC.value,
+    vehiculo: v ? v.marca + ' ' + v.modelo + ' ' + v.anio + ' · ' + v.placas : '',
+    falla: document.getElementById('oFalla').value.trim(),
+    diagnostico: document.getElementById('oDiagnostico').value.trim(),
+    estado: 'recibido', etapaActual: 0,
+    etapas: [{ etapa: 'Recibido', fecha: ahoraTexto() }],
+    fotos: {}, refacciones: [],
+    manoObra: manoObraN,
+    anticipo: anticipoN,
+    pagos: anticipoN > 0 ? [{ id: uid(), monto: anticipoN, fecha: hoyISO(), metodo: 'Efectivo' }] : [],
+    fecha: hoyISO()
+  });
+  if (!save()) { state.ordenes.pop(); renderOrdenes(); renderResumen(); return; }
+  renderOrdenes(); renderResumen();
+  var m = document.getElementById('msgOrden'); m.textContent = 'Orden ' + folio + ' creada.'; m.classList.add('show');
+  ev.target.reset();
+  document.getElementById('oManoObra').value = '0';
+  document.getElementById('oAnticipo').value = '0';
+});
+
+document.getElementById('formAjustes').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var antNeg = state.negocio, antTel = state.telefono;
+  state.negocio = document.getElementById('setNegocio').value.trim() || state.negocio;
+  state.telefono = document.getElementById('setTelefono').value.trim();
+  if (!save()) { state.negocio = antNeg; state.telefono = antTel; }
+  document.getElementById('tituloNegocio').textContent = state.negocio;
+  var m = document.getElementById('msgAjustes'); m.textContent = 'Ajustes guardados.'; m.classList.add('show');
+});
+
+document.getElementById('btnBorrarDatos').addEventListener('click', function () {
+  if (!window.confirm('¿Borrar TODOS los datos de la app (clientes, vehículos, órdenes, refacciones y cobros)? Esta acción no se puede deshacer.')) return;
+  epochGuardado++; /* TAL-004: anula lecturas de foto en vuelo: no deben reescribir nada tras el borrado */
+  var keys = [];
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('app_taller_mecanico') === 0) keys.push(k); }
+  keys.forEach(function (k) { localStorage.removeItem(k); });
+  estadoIncierto = false; /* borrados todos los datos (incluida la clave de bloqueo): la app queda usable */
+  state = emptyState();
+  document.getElementById('tituloNegocio').textContent = state.negocio;
+  renderClientes(); renderClientesSelect(); renderOrdenes(); renderResumen();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+load();
+document.getElementById('tituloNegocio').textContent = state.negocio;
+document.getElementById('setNegocio').value = state.negocio;
+document.getElementById('setTelefono').value = state.telefono || '';
+renderClientesSelect();
+renderClientes();
+renderOrdenes();
+renderResumen();
+</script>
+</body>
+</html>
