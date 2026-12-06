@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salón de Belleza — Citas, servicios y clientes frecuentes</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --rose:#9d174d; --rose-d:#500724; --rose-dd:#3b051b; --pink:#fce7f3; --pink-soft:#fdf2f8;
+    --gold:#b45309; --gold-soft:#fef3c7; --coral:#ea580c;
+    --bg:#fdf8f3; --card:#fffdfb; --txt:#1c1917; --mut:#78716c; --line:#ead9cf;
+    --red:#b91c1c; --red-bg:#fef2f2; --green:#166534; --green-bg:#dcfce7;
+    --shadow:0 1px 2px rgba(28,25,23,.06),0 10px 28px rgba(28,25,23,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#3b051b 0%,var(--rose-d) 45%,var(--rose) 85%,#be185d 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--gold)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#fbcfe8;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(28,25,23,.06)}
+  nav button{flex:1;padding:13px 2px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+  nav button:hover{color:var(--rose-d);background:var(--pink-soft)}
+  nav button.on{color:var(--rose);border-bottom-color:var(--rose)}
+  .hero-art{margin:16px 16px 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2::before{content:"\2728  ";font-size:14px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--rose-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #d9c8bc;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(157,23,77,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#db2777,#9d174d);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(157,23,77,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:#fbe4ef;color:var(--rose-d);box-shadow:none}
+  .btn.sec:hover{background:#f8cfe0}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .btn.gold{background:linear-gradient(180deg,#fbbf24,#b45309);color:#fff}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .summary{display:flex;gap:10px;margin-bottom:14px}
+  .sum{flex:1;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--rose);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--rose-d)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .cita,.servicio,.paquete,.cliente{border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(28,25,23,.06)}
+  .cita .top,.servicio .top,.paquete .top,.cliente .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .cita .time,.servicio .nm,.paquete .nm,.cliente .nm{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--rose-d)}
+  .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .precio{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--rose)}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-ok{background:var(--green-bg);color:var(--green)}
+  .b-warn{background:var(--gold-soft);color:#92400e}
+  .b-bad{background:#fee2e2;color:#991b1b}
+  .b-pend{background:#fef3c7;color:#92400e}
+  .b-conf{background:var(--green-bg);color:var(--green)}
+  .b-canc{background:#fee2e2;color:#991b1b}
+  .b-premio{background:#fce7f3;color:var(--rose);border:1px solid #f9a8d4}
+  .empty{color:#5f6b62;font-size:14px;text-align:center;padding:24px 14px;background:var(--pink-soft);border:1.5px dashed #f9a8d4;border-radius:12px;line-height:1.6}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .msg{font-size:14px;font-weight:700;color:var(--rose);margin-top:10px}
+  /* Los 10 sellos SIEMPRE caben en una fila sin partirse ni salirse:
+     cada sello es flexible (flex:1 1 0, min-width:0) y se encoge hasta
+     caber; el ancho fijo (36px) de la tarjeta pisaba la regla móvil y
+     sacaba el décimo sello a 430 px. El tope es max-width, nunca width. */
+  .sellos{display:flex;flex-wrap:nowrap;gap:6px;margin:10px 0 4px}
+  .sello{flex:1 1 0;min-width:0;width:auto;max-width:30px;aspect-ratio:1/1;height:auto;border-radius:50%;border:2px solid #f9a8d4;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#f9a8d4}
+  .sello.lleno{background:linear-gradient(135deg,#db2777,#9d174d);border-color:var(--rose);color:#fff}
+  @media (max-width:480px){
+    .sellos{gap:4px}
+    .sello{font-size:13px}
+    .tarjeta .sello{font-size:14px}
+  }
+  .tarjeta{border:2px solid var(--rose);border-radius:16px;padding:18px;background:linear-gradient(180deg,#fdf2f8,#fffdfb);text-align:center}
+  .tarjeta h3{font-family:var(--serif);font-size:20px;color:var(--rose-d)}
+  .tarjeta .sub{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
+  .tarjeta .sellos{justify-content:center;margin:16px 0 8px}
+  .tarjeta .sello{max-width:36px;font-size:17px}
+  .tarjeta .premio{font-size:15px;font-weight:800;color:var(--rose);margin-top:10px}
+  .priv{background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:14px;padding:16px;font-size:13px;line-height:1.7;color:#334155}
+  .priv b{color:var(--rose-d)}
+  @media print{
+    /* La impresión aísla SOLO la tarjeta del cliente seleccionado y el
+       PDF queda en 1 página: lo que no se imprime se oculta con
+       display:none (ocultar solo con visibility conservaba el layout y
+       dejaba una 2.ª hoja en blanco). */
+    body>*{display:none !important}
+    main, #view-clientes, #cardTarjeta, #tarjeta{display:block !important}
+    main>*:not(#view-clientes), #view-clientes>*:not(#cardTarjeta), #cardTarjeta>*:not(#tarjeta){display:none !important}
+    #tarjeta{position:absolute;left:0;top:0;width:100%;margin:0}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="#f9a8d4" aria-hidden="true"><path d="M12 2l1.8 5.6L19 9.4l-4.2 3.6 1.3 5.7L12 15.9 7.9 18.7 9.2 13 5 9.4l5.2-1.8L12 2z"/><circle cx="20" cy="19" r="2.2"/></svg> <span id="bizNameHead">Salón de Belleza Glamour</span></h1>
+  <p>Citas, servicios y clientes frecuentes — todo en un solo lugar</p>
+</header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Salón de belleza y barbería">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf2f8"/><stop offset="1" stop-color="#fef3c7"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="4" fill="#9d174d" opacity=".5"/><circle cx="565" cy="30" r="5" fill="#b45309" opacity=".5"/><circle cx="590" cy="84" r="3" fill="#9d174d" opacity=".3"/>
+<g fill="#9d174d"><circle cx="300" cy="40" r="10"/><path d="M300 50c-9 0-16 6-16 13 0 5 4 8 8 8 2.5 0 4.5-1 8-1s5.5 1 8 1c4 0 8-3 8-8 0-7-7-13-16-13z"/><path d="M290 34c0-6 4-10 10-10s10 4 10 10" fill="none" stroke="#9d174d" stroke-width="3" stroke-linecap="round"/></g>
+<g fill="#b45309"><circle cx="420" cy="52" r="8"/><path d="M420 60c-7 0-13 5-13 11 0 4 3 7 6.5 7 2 0 3.5-.8 6.5-.8s4.5.8 6.5.8c3.5 0 6.5-3 6.5-7 0-6-6-11-13-11z"/></g>
+<rect x="150" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#ead9cf" stroke-width="2"/>
+<text x="162" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#500724">Corte</text>
+<rect x="470" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#ead9cf" stroke-width="2"/>
+<text x="482" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#500724">10 sellos</text>
+</svg></div>
+<nav>
+  <button id="tabCitas" class="on" onclick="showTab('citas')">Citas</button>
+  <button id="tabServicios" onclick="showTab('servicios')">Servicios</button>
+  <button id="tabPaquetes" onclick="showTab('paquetes')">Paquetes</button>
+  <button id="tabClientes" onclick="showTab('clientes')">Clientes</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- CITAS -->
+  <section id="view-citas">
+    <div class="summary">
+      <div class="sum"><b id="sumCitas">0</b><span>citas</span></div>
+      <div class="sum"><b id="sumClientes">0</b><span>clientes</span></div>
+      <div class="sum"><b id="sumPremios">0</b><span>premios ganados</span></div>
+    </div>
+    <div class="card">
+      <h2>Citas</h2>
+      <div id="listaCitas"></div>
+    </div>
+    <div class="card">
+      <h2>Agendar cita</h2>
+      <form id="formCita">
+        <label for="citaCliente">Cliente</label>
+        <select id="citaCliente"></select>
+        <label for="citaServicio">Servicio</label>
+        <select id="citaServicio"></select>
+        <div class="row">
+          <div><label for="citaFecha">Fecha</label><input id="citaFecha" type="date" required></div>
+          <div><label for="citaHora">Hora</label><input id="citaHora" type="time" required></div>
+        </div>
+        <label for="citaEstilista">Estilista</label>
+        <select id="citaEstilista"><option>Ana — Estilista</option><option>Luis — Barbero</option><option>Carmen — Colorista</option><option>Diego — Barbero</option></select>
+        <button class="btn" type="submit">Agendar cita</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="view-servicios" class="hidden">
+    <div class="card">
+      <h2>Servicios con precios</h2>
+      <div id="listaServicios"></div>
+    </div>
+    <div class="card">
+      <h2>Agregar servicio</h2>
+      <form id="formServicio">
+        <label for="servNombre">Servicio</label>
+        <input id="servNombre" required placeholder="Ej. Corte de cabello">
+        <div class="row">
+          <div><label for="servPrecio">Precio (MXN)</label><input id="servPrecio" type="number" min="0" required placeholder="Ej. 180"></div>
+          <div><label for="servDuracion">Duración (min)</label><input id="servDuracion" type="number" min="0" placeholder="Ej. 45"></div>
+        </div>
+        <button class="btn" type="submit">Guardar servicio</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PAQUETES -->
+  <section id="view-paquetes" class="hidden">
+    <div class="card">
+      <h2>Paquetes</h2>
+      <div id="listaPaquetes"></div>
+    </div>
+    <div class="card">
+      <h2>Agregar paquete</h2>
+      <form id="formPaquete">
+        <label for="paqNombre">Paquete</label>
+        <input id="paqNombre" required placeholder="Ej. Paquete Novia">
+        <label for="paqIncluye">Qué incluye</label>
+        <input id="paqIncluye" required placeholder="Ej. Peinado, maquillaje y manicura">
+        <label for="paqPrecio">Precio (MXN)</label>
+        <input id="paqPrecio" type="number" min="0" required placeholder="Ej. 1800">
+        <button class="btn" type="submit">Guardar paquete</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CLIENTES + TARJETA -->
+  <section id="view-clientes" class="hidden">
+    <div class="card" id="cardTarjeta">
+      <h2>Tarjeta de cliente frecuente</h2>
+      <label for="tarjetaCliente">Cliente</label>
+      <select id="tarjetaCliente"></select>
+      <div id="tarjeta" class="tarjeta" style="margin-top:14px"></div>
+      <button class="btn gold" id="btnImprimirTarjeta" type="button">Imprimir tarjeta</button>
+      <button class="btn wa" id="btnCompartirTarjeta" type="button">Compartir tarjeta por WhatsApp</button>
+      <p class="hint">10 sellos = 1 servicio gratis. El sello se registra solo cuando se completa una visita en el salón: solo una cita confirmada cuya fecha sea hoy o pasada puede completarse y dar un sello, y cada visita solo puede sellarse una vez (dos citas iguales no dan dos sellos); al completar la tarjeta el premio se registra solo. La tarjeta se imprime para entregarla en el salón o pegarla en el espejo.</p>
+    </div>
+    <div class="card">
+      <h2>Clientes frecuentes</h2>
+      <div id="listaClientes"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <label for="cliNombre">Nombre del cliente</label>
+        <input id="cliNombre" required placeholder="Ej. Mariana Gómez">
+        <label for="cliTelefono">Teléfono (WhatsApp)</label>
+        <input id="cliTelefono" inputmode="tel" required placeholder="Ej. 3311223344">
+        <button class="btn" type="submit">Guardar cliente</button>
+        <p class="hint">El teléfono se usa solo para recordatorios de citas y de retoque.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- AJUSTES / PRIVACIDAD -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Nombre del negocio</h2>
+      <label for="bizNameInput">Nombre que aparece en el encabezado y en los mensajes</label>
+      <input id="bizNameInput" placeholder="Salón de Belleza Glamour">
+      <button class="btn" id="btnGuardarNombre" type="button">Guardar nombre</button>
+      <p class="msg" id="ajustesMsg"></p>
+    </div>
+    <div class="card" id="privacidad">
+      <h2>Privacidad</h2>
+      <div class="priv">
+        <p><b>Qué datos se guardan:</b> solo las citas, los servicios, los
+        paquetes y las fichas de clientes frecuentes que tú registras en
+        esta app, y el nombre de tu negocio.</p>
+        <p><b>Dónde se guardan:</b> únicamente en este equipo, en el
+        almacenamiento local del navegador. No hay servidor, no hay cuentas
+        y ningún dato sale de tu equipo salvo los mensajes de WhatsApp que
+        tú decides enviar.</p>
+        <p><b>Datos de demostración:</b> al abrir la app por primera vez
+        se muestran datos de ejemplo ficticios (clientes y citas de
+        prueba) solo para que veas cómo funciona. Después de "Borrar mis
+        datos" la app vuelve a mostrar esos ejemplos al recargar, pero
+        tus datos reales quedan borrados por completo y no se recuperan.
+        Borra los ejemplos y registra solo tus clientes reales cuando
+        empieces a usarla.</p>
+        <p><b>Contacto:</b> Miguel Ángel González,
+        miguelg75@hotmail.com. Vendedor del agente y de la app, con 30 años
+        de experiencia como analista programador.</p>
+      </div>
+      <button class="btn danger" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint">Borra TODOS los datos de esta app de este equipo: citas, servicios, paquetes, clientes y nombre del negocio. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY = 'app_salon_belleza_v1';
+var SELLOS_META = 10;
+
+function seed(){
+  return {
+    bizName: 'Salón de Belleza Glamour',
+    servicios: [
+      {id:'s1', nombre:'Corte de cabello', precio:180, duracion:45},
+      {id:'s2', nombre:'Tinte completo', precio:650, duracion:120},
+      {id:'s3', nombre:'Manicura', precio:250, duracion:60},
+      {id:'s4', nombre:'Pedicura', precio:280, duracion:60},
+      {id:'s5', nombre:'Peinado de fiesta', precio:400, duracion:60},
+      {id:'s6', nombre:'Arreglo de barba', precio:150, duracion:30},
+      {id:'s7', nombre:'Balayage', precio:950, duracion:180},
+      {id:'s8', nombre:'Keratina', precio:1200, duracion:180}
+    ],
+    paquetes: [
+      {id:'p1', nombre:'Paquete Novia', incluye:'Peinado, maquillaje y manicura', precio:1800},
+      {id:'p2', nombre:'Paquete Quinceañera', incluye:'Peinado, maquillaje, manicura y pedicura', precio:2500},
+      {id:'p3', nombre:'Retoque mensual', incluye:'Tinte de raíz y corte de puntas', precio:500}
+    ],
+    clientes: [
+      {id:'cl1', nombre:'Mariana Gómez', telefono:'3311223344', sellos:9, premiosDisponibles:0, premiosGanados:0},
+      {id:'cl2', nombre:'Carlos Ruiz', telefono:'3322334455', sellos:3, premiosDisponibles:0, premiosGanados:0},
+      {id:'cl3', nombre:'Sofía Herrera', telefono:'3333445566', sellos:9, premiosDisponibles:0, premiosGanados:0}
+    ],
+    canjes: [],
+    citas: [
+      {id:'c1', clienteId:'cl1', servicioId:'s2', fecha:'2026-12-09', hora:'10:00', estilista:'Carmen — Colorista', estado:'Pendiente', selloOtorgado:false},
+      {id:'c2', clienteId:'cl2', servicioId:'s6', fecha:'2026-12-08', hora:'11:30', estilista:'Luis — Barbero', estado:'Confirmada', selloOtorgado:false}
+    ]
+  };
+}
+
+/* Sanea el estado guardado elemento por elemento: un dato corrupto
+   (nulo, con tipo incorrecto o incompleto) se descarta o se resiembra
+   solo ese tramo con valores por defecto, sin error de JS y sin perder
+   el resto de los datos. Si falta una colección completa (estado
+   parcial, p. ej. {"bizName":"x"}) se cae a los datos por defecto. */
+function esObj(o){ return o && typeof o === 'object' && !Array.isArray(o); }
+function servicioValido(sv){ return esObj(sv) && typeof sv.id === 'string' && typeof sv.nombre === 'string' && typeof sv.precio === 'number'; }
+function paqueteValido(pq){ return esObj(pq) && typeof pq.id === 'string' && typeof pq.nombre === 'string' && typeof pq.precio === 'number'; }
+function clienteValido(c){ return esObj(c) && typeof c.id === 'string' && typeof c.nombre === 'string' && typeof c.telefono === 'string' && typeof c.sellos === 'number' && c.sellos >= 0 && c.sellos <= SELLOS_META; }
+function citaValida(ct){ return esObj(ct) && typeof ct.id === 'string' && typeof ct.clienteId === 'string' && typeof ct.servicioId === 'string' && typeof ct.fecha === 'string' && typeof ct.hora === 'string' && typeof ct.estilista === 'string' && typeof ct.estado === 'string'; }
+function canjeValido(r){ return esObj(r) && typeof r.clienteId === 'string' && typeof r.fecha === 'string'; }
+function sanearEstado(s){
+  var d = seed();
+  if (!esObj(s)) return d;
+  if (!Array.isArray(s.servicios) || !Array.isArray(s.paquetes) ||
+      !Array.isArray(s.clientes) || !Array.isArray(s.citas)) return d;
+  if (typeof s.bizName === 'string' && s.bizName) d.bizName = s.bizName;
+  d.servicios = s.servicios.filter(servicioValido);
+  d.paquetes = s.paquetes.filter(paqueteValido);
+  d.clientes = s.clientes.filter(clienteValido).map(function(c){
+    var nc = {id:c.id, nombre:c.nombre, telefono:c.telefono, sellos:c.sellos,
+      premiosDisponibles: typeof c.premiosDisponibles === 'number' ? c.premiosDisponibles : 0,
+      premiosGanados: typeof c.premiosGanados === 'number' ? c.premiosGanados : 0};
+    if (typeof c.premios === 'number'){ nc.premiosDisponibles = c.premios; nc.premiosGanados = c.premios; }
+    return nc;
+  });
+  d.citas = s.citas.filter(citaValida).map(function(ct){
+    return {id:ct.id, clienteId:ct.clienteId, servicioId:ct.servicioId, fecha:ct.fecha, hora:ct.hora, estilista:ct.estilista, estado:ct.estado, selloOtorgado: typeof ct.selloOtorgado === 'boolean' ? ct.selloOtorgado : false};
+  });
+  d.canjes = Array.isArray(s.canjes) ? s.canjes.filter(canjeValido).map(function(r){ return {clienteId:r.clienteId, fecha:r.fecha, premio: typeof r.premio === 'string' ? r.premio : '1 servicio gratis'}; }) : [];
+  return d;
+}
+function loadState(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    return sanearEstado(JSON.parse(raw));
+  } catch (e) { return null; }
+}
+/* Relee el storage antes de escribir: si otra pestaña guardó mientras
+   tanto, sus cambios no se pierden (se parte del estado releído y se
+   escribe el snapshot completo ya fusionado). Si la clave ya no existe
+   (datos borrados en otra pestaña), se parte de un estado vacío. */
+function reloadFromStorage(){
+  var s = loadState();
+  if (s){ state = s; }
+  else if (window.localStorage.getItem(KEY) === null){
+    state = {bizName:'', servicios:[], paquetes:[], clientes:[], citas:[], canjes:[]};
+  }
+  window.state = state;
+}
+
+var state;
+try {
+  var raw = window.localStorage.getItem(KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    state = sanearEstado(parsed);
+    try { if (JSON.stringify(state) !== raw) save(); } catch (e2) {}
+  } else {
+    state = seed();
+    save();
+  }
+} catch (e) { state = seed(); }
+window.state = state;
+
+/* Guardar con verificación: preparar -> guardar -> leer y comparar ->
+   informar el fallo. Si algo falla devuelve false y el llamador NO debe
+   confirmar el alta o el cobro (y debe revertir el cambio en memoria). */
+function save(){
+  var payload;
+  try { payload = JSON.stringify(state); }
+  catch (e) { window.alert('No se pudo guardar: los datos no se pudieron preparar. El cambio NO quedó registrado; inténtalo de nuevo.'); return false; }
+  try { window.localStorage.setItem(KEY, payload); }
+  catch (e) { window.alert('No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado. El cambio NO quedó registrado; inténtalo de nuevo.'); return false; }
+  var leido;
+  try { leido = window.localStorage.getItem(KEY); }
+  catch (e) { window.alert('No se pudo verificar el guardado. El cambio NO quedó registrado; inténtalo de nuevo.'); return false; }
+  if (leido !== payload) { window.alert('No se pudo verificar el guardado: lo leído no coincide con lo guardado. El cambio NO quedó registrado; inténtalo de nuevo.'); return false; }
+  window.state = state;
+  return true;
+}
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function fmtFecha(iso){
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function clientePorId(id){
+  for (var i=0;i<state.clientes.length;i++){ if (state.clientes[i].id===id) return state.clientes[i]; }
+  return null;
+}
+function citaPorId(id){
+  for (var i=0;i<state.citas.length;i++){ if (state.citas[i].id===id) return state.citas[i]; }
+  return null;
+}
+function hoyISO(){
+  var h = new Date();
+  return h.getFullYear() + '-' + String(h.getMonth()+1).padStart(2,'0') + '-' + String(h.getDate()).padStart(2,'0');
+}
+function servicioPorId(id){
+  for (var i=0;i<state.servicios.length;i++){ if (state.servicios[i].id===id) return state.servicios[i]; }
+  return null;
+}
+/* Teléfono mexicano válido: 10 dígitos. Acepta "3311223344",
+   "+52 33 1122 3344" (52 + 10 dígitos) y "521 33..." (móvil, 521 + 10).
+   Rechaza "044..." (clave de larga distancia, no es parte del número),
+   números cortos o con letras: devuelve null y el llamador NO arma wa.me. */
+function normalizarTelefono(t){
+  var d = String(t||'').replace(/\D/g,'');
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  else if (d.length !== 10) return null;
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+}
+function waUrl(telefono, mensaje){
+  var n = normalizarTelefono(telefono);
+  if (!n) return null;
+  return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(mensaje);
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function badge(txt, cls){
+  return el('span', 'badge ' + cls, txt);
+}
+function btnSm(txt, cls, fn){
+  var b = el('button', 'btn sm ' + (cls||''), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function clearBox(node){ while (node.firstChild) node.removeChild(node.firstChild); }
+
+/* ---- Tarjeta: sellos y premio ----
+   Un sello SOLO contra una visita completada: la cita debe estar
+   Confirmada, su fecha debe ser hoy o pasada (una cita futura aún no
+   ocurrió y no puede dar sello hoy) y se registra que esa visita ya dio
+   su sello (selloOtorgado). Una cita = un sello: si ya existe otra cita
+   igual (misma clienta, fecha y hora) que ya dio su sello, esta no da
+   otro. Sin botón de "sellar" libre: 3 clics seguidos ya no pueden dar
+   3 sellos. Un sello por visita, con su registro. */
+function completarVisita(citaId){
+  reloadFromStorage();
+  var cita = citaPorId(citaId);
+  if (!cita) return;
+  if (cita.estado !== 'Confirmada'){ window.alert('Solo se puede completar una cita confirmada.'); return; }
+  if (cita.fecha > hoyISO()){ window.alert('Esta cita es del ' + fmtFecha(cita.fecha) + '. Solo se puede completar una cita de hoy o de una fecha pasada, cuando la visita ya ocurrió.'); return; }
+  if (cita.selloOtorgado){ window.alert('Esta visita ya tiene su sello registrado.'); return; }
+  for (var i=0;i<state.citas.length;i++){
+    var o = state.citas[i];
+    if (o.id !== cita.id && o.clienteId === cita.clienteId && o.fecha === cita.fecha && o.hora === cita.hora && o.selloOtorgado){
+      window.alert('Esta visita ya tiene su sello: hay otra cita igual (misma clienta, fecha y hora) que ya dio su sello.');
+      return;
+    }
+  }
+  var c = clientePorId(cita.clienteId);
+  if (!c){ window.alert('Cliente no encontrado.'); return; }
+  cita.estado = 'Completada';
+  cita.selloOtorgado = true;
+  c.sellos = (c.sellos || 0) + 1;
+  var premio = false;
+  if (c.sellos >= SELLOS_META){
+    c.sellos = 0;
+    c.premiosDisponibles = (c.premiosDisponibles || 0) + 1;
+    c.premiosGanados = (c.premiosGanados || 0) + 1;
+    premio = true;
+  }
+  if (!save()){
+    reloadFromStorage();
+    renderAll();
+    return;
+  }
+  renderAll();
+  window.alert(premio
+    ? '¡Tarjeta completa! ' + c.nombre + ' ganó 1 servicio gratis. Ya puede canjear su premio.'
+    : 'Visita completada. Sello registrado para ' + c.nombre + ': lleva ' + c.sellos + ' de ' + SELLOS_META + ' sellos.');
+}
+/* Canje con historial: el contador de premios ganados NO baja al canjear
+   (es el total histórico); solo baja lo disponible. Cada canje queda
+   registrado con su fecha en state.canjes. */
+function canjearPremio(clienteId){
+  reloadFromStorage();
+  var c = clientePorId(clienteId);
+  if (!c || !(c.premiosDisponibles > 0)) return;
+  c.premiosDisponibles -= 1;
+  var iso = hoyISO();
+  state.canjes.push({clienteId: c.id, fecha: iso, premio: '1 servicio gratis'});
+  if (!save()){
+    reloadFromStorage();
+    renderAll();
+    return;
+  }
+  renderAll();
+  window.alert('Premio canjeado para ' + c.nombre + ' el ' + fmtFecha(iso) + '. ¡Gracias por su preferencia!');
+}
+function canjesDe(clienteId){
+  var out = [];
+  state.canjes.forEach(function(r){ if (r.clienteId === clienteId) out.push(r); });
+  return out;
+}
+function sellosBox(sellos){
+  var box = el('div', 'sellos');
+  for (var i=0;i<SELLOS_META;i++){
+    var lleno = i < sellos;
+    box.appendChild(el('span', 'sello' + (lleno ? ' lleno' : ''), lleno ? '★' : '○'));
+  }
+  return box;
+}
+
+/* ---- Render ---- */
+function renderResumen(){
+  document.getElementById('sumCitas').textContent = String(state.citas.length);
+  document.getElementById('sumClientes').textContent = String(state.clientes.length);
+  var premios = 0;
+  state.clientes.forEach(function(c){ premios += (c.premiosGanados || 0); });
+  document.getElementById('sumPremios').textContent = String(premios);
+}
+function fillClientes(sel){
+  clearBox(sel);
+  state.clientes.forEach(function(c){
+    var o = el('option', null, c.nombre + ' — ' + c.telefono);
+    o.value = c.id;
+    sel.appendChild(o);
+  });
+}
+function fillServicios(sel){
+  clearBox(sel);
+  state.servicios.forEach(function(s){
+    var o = el('option', null, s.nombre + ' — $' + s.precio + ' MXN');
+    o.value = s.id;
+    sel.appendChild(o);
+  });
+}
+function renderCitas(){
+  var box = document.getElementById('listaCitas');
+  clearBox(box);
+  if (!state.citas.length){ box.appendChild(el('p','empty','Aún no hay citas agendadas.')); return; }
+  state.citas.forEach(function(c){
+    var cli = clientePorId(c.clienteId);
+    var serv = servicioPorId(c.servicioId);
+    var row = el('div','cita');
+    var top = el('div','top');
+    top.appendChild(el('div','time', fmtFecha(c.fecha) + ' · ' + c.hora));
+    top.appendChild(badge(c.estado, c.estado==='Confirmada' ? 'b-conf' : (c.estado==='Cancelada' ? 'b-canc' : (c.estado==='Completada' ? 'b-ok' : 'b-pend'))));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Cliente: ' + (cli ? cli.nombre : '—') + ' · Servicio: ' + (serv ? serv.nombre : '—')));
+    row.appendChild(el('div','meta', 'Estilista: ' + c.estilista));
+    if (c.estado === 'Pendiente'){
+      row.appendChild(btnSm('Confirmar', '', function(){
+        reloadFromStorage();
+        var actual = citaPorId(c.id);
+        if (!actual){ renderAll(); return; }
+        actual.estado = 'Confirmada';
+        if (!save()){ reloadFromStorage(); }
+        renderAll();
+      }));
+    }
+    if (c.estado === 'Confirmada'){
+      row.appendChild(btnSm('Completar visita', 'gold', function(){ completarVisita(c.id); }));
+    }
+    if (c.estado !== 'Cancelada' && c.estado !== 'Completada'){
+      row.appendChild(btnSm('Cancelar', 'danger', function(){
+        reloadFromStorage();
+        var actual = citaPorId(c.id);
+        if (!actual){ renderAll(); return; }
+        actual.estado = 'Cancelada';
+        if (!save()){ reloadFromStorage(); }
+        renderAll();
+      }));
+    }
+    if (c.estado === 'Pendiente' || c.estado === 'Confirmada'){
+      row.appendChild(btnSm('Recordar por WhatsApp', 'wa', function(){
+        reloadFromStorage();
+        var actual = citaPorId(c.id);
+        if (!actual) return;
+        var cli = clientePorId(actual.clienteId);
+        var serv = servicioPorId(actual.servicioId);
+        if (!cli) return;
+        var msg = 'Hola ' + cli.nombre + ', le recordamos su cita en ' + state.bizName + ': ' + (serv ? serv.nombre : 'servicio') + ' el ' + fmtFecha(actual.fecha) + ' a las ' + actual.hora + ' con ' + actual.estilista + '. ¡Lo esperamos!';
+        var url = waUrl(cli.telefono, msg);
+        if (!url){ window.alert('El teléfono de ' + cli.nombre + ' no es válido. Revisa su ficha antes de enviar el recordatorio.'); return; }
+        window.open(url, '_blank');
+      }));
+    }
+    box.appendChild(row);
+  });
+}
+function renderServicios(){
+  var box = document.getElementById('listaServicios');
+  clearBox(box);
+  if (!state.servicios.length){ box.appendChild(el('p','empty','Aún no hay servicios registrados.')); return; }
+  state.servicios.forEach(function(s){
+    var row = el('div','servicio');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', s.nombre));
+    top.appendChild(el('div','precio', '$' + s.precio + ' MXN'));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Duración: ' + (s.duracion ? s.duracion + ' min' : '—')));
+    box.appendChild(row);
+  });
+}
+function renderPaquetes(){
+  var box = document.getElementById('listaPaquetes');
+  clearBox(box);
+  if (!state.paquetes.length){ box.appendChild(el('p','empty','Aún no hay paquetes registrados.')); return; }
+  state.paquetes.forEach(function(p){
+    var row = el('div','paquete');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', p.nombre));
+    top.appendChild(el('div','precio', '$' + p.precio + ' MXN'));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Incluye: ' + p.incluye));
+    box.appendChild(row);
+  });
+}
+function renderClientes(){
+  var box = document.getElementById('listaClientes');
+  clearBox(box);
+  if (!state.clientes.length){ box.appendChild(el('p','empty','Aún no hay clientes registrados.')); return; }
+  state.clientes.forEach(function(c){
+    var row = el('div','cliente');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', c.nombre));
+    if (c.premiosDisponibles > 0) top.appendChild(badge('Premio: ' + c.premiosDisponibles + ' servicio gratis', 'b-premio'));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Tel: ' + c.telefono + ' · Sellos: ' + c.sellos + ' de ' + SELLOS_META + ' · Premios ganados: ' + (c.premiosGanados || 0)));
+    row.appendChild(sellosBox(c.sellos));
+    var canjes = canjesDe(c.id);
+    if (canjes.length){
+      var hist = el('div','meta', 'Historial de canjes: ' + canjes.map(function(r){ return fmtFecha(r.fecha) + ' — ' + r.premio; }).join(' · '));
+      row.appendChild(hist);
+    }
+    if (c.premiosDisponibles > 0){
+      row.appendChild(btnSm('Canjear premio', '', function(){ canjearPremio(c.id); }));
+    }
+    row.appendChild(btnSm('Ver tarjeta', 'sec', function(){
+      showTab('clientes');
+      document.getElementById('tarjetaCliente').value = c.id;
+      renderTarjeta();
+      document.getElementById('tarjeta').scrollIntoView();
+    }));
+    box.appendChild(row);
+  });
+}
+function renderTarjeta(){
+  var sel = document.getElementById('tarjetaCliente');
+  var box = document.getElementById('tarjeta');
+  clearBox(box);
+  var c = clientePorId(sel.value) || state.clientes[0];
+  if (!c){
+    box.appendChild(el('p','empty','Registra un cliente para ver su tarjeta.'));
+    return;
+  }
+  sel.value = c.id;
+  box.appendChild(el('h3', null, 'Tarjeta de cliente frecuente'));
+  box.appendChild(el('p','sub', state.bizName));
+  box.appendChild(el('p','sub', c.nombre + ' · Tel: ' + c.telefono));
+  box.appendChild(sellosBox(c.sellos));
+  box.appendChild(el('p','sub', c.sellos + ' de ' + SELLOS_META + ' sellos · Al completar: 1 servicio gratis'));
+  if (c.premiosDisponibles > 0){
+    box.appendChild(el('p','premio', '¡Premio! ' + c.nombre + ' tiene ' + c.premiosDisponibles + ' servicio gratis por canjear.'));
+  }
+  if ((c.premiosGanados || 0) > 0){
+    box.appendChild(el('p','sub', 'Premios ganados en total: ' + c.premiosGanados));
+  }
+}
+function renderAll(){
+  document.getElementById('bizNameHead').textContent = state.bizName || 'Mi Salón';
+  document.getElementById('bizNameInput').value = state.bizName || '';
+  fillClientes(document.getElementById('citaCliente'));
+  fillServicios(document.getElementById('citaServicio'));
+  fillClientes(document.getElementById('tarjetaCliente'));
+  renderResumen();
+  renderCitas();
+  renderServicios();
+  renderPaquetes();
+  renderClientes();
+  renderTarjeta();
+}
+window.showTab = function(tab){
+  ['citas','servicios','paquetes','clientes','ajustes'].forEach(function(t){
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    var b = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (b) b.classList.toggle('on', t === tab);
+  });
+};
+
+/* ---- Formularios ---- */
+document.getElementById('formCita').addEventListener('submit', function(e){
+  e.preventDefault();
+  var cid = document.getElementById('citaCliente').value;
+  var sid = document.getElementById('citaServicio').value;
+  var fecha = document.getElementById('citaFecha').value;
+  var hora = document.getElementById('citaHora').value;
+  if (!cid || !sid || !fecha || !hora){ window.alert('Completa todos los campos de la cita.'); return; }
+  reloadFromStorage();
+  /* Una cita no se agenda dos veces: misma clienta, fecha y hora (salvo
+     cancelada) es un duplicado y no se guarda. */
+  for (var i=0;i<state.citas.length;i++){
+    var ct = state.citas[i];
+    if (ct.clienteId === cid && ct.fecha === fecha && ct.hora === hora && ct.estado !== 'Cancelada'){
+      window.alert('Ya hay una cita para este cliente en esa fecha y hora. Revisa la lista de citas: una cita no se puede agendar dos veces.');
+      return;
+    }
+  }
+  state.citas.push({id: uid('c'), clienteId: cid, servicioId: sid, fecha: fecha, hora: hora, estilista: document.getElementById('citaEstilista').value, estado:'Pendiente', selloOtorgado:false});
+  if (!save()){ reloadFromStorage(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Cita agendada para el ' + fmtFecha(fecha) + ' a las ' + hora);
+});
+document.getElementById('formServicio').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('servNombre').value.trim();
+  var precio = document.getElementById('servPrecio').value;
+  if (!nombre || precio === ''){ window.alert('Completa el nombre y el precio del servicio.'); return; }
+  reloadFromStorage();
+  state.servicios.push({id: uid('s'), nombre: nombre, precio: Number(precio), duracion: Number(document.getElementById('servDuracion').value) || 0});
+  if (!save()){ reloadFromStorage(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Servicio guardado: ' + nombre);
+});
+document.getElementById('formPaquete').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('paqNombre').value.trim();
+  var incluye = document.getElementById('paqIncluye').value.trim();
+  var precio = document.getElementById('paqPrecio').value;
+  if (!nombre || !incluye || precio === ''){ window.alert('Completa todos los campos del paquete.'); return; }
+  reloadFromStorage();
+  state.paquetes.push({id: uid('p'), nombre: nombre, incluye: incluye, precio: Number(precio)});
+  if (!save()){ reloadFromStorage(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Paquete guardado: ' + nombre);
+});
+document.getElementById('formCliente').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('cliNombre').value.trim();
+  var tel = document.getElementById('cliTelefono').value.trim();
+  if (!nombre || !tel){ window.alert('Completa nombre y teléfono del cliente.'); return; }
+  var telNorm = normalizarTelefono(tel);
+  if (!telNorm){ window.alert('Teléfono no válido. Escribe un teléfono mexicano de 10 dígitos (ej. 3311223344, con o sin +52). No se guardó el cliente.'); return; }
+  reloadFromStorage();
+  state.clientes.push({id: uid('cl'), nombre: nombre, telefono: telNorm, sellos: 0, premiosDisponibles: 0, premiosGanados: 0});
+  if (!save()){ reloadFromStorage(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Cliente registrado: ' + nombre);
+});
+
+/* ---- Tarjeta: select, imprimir, compartir ---- */
+document.getElementById('tarjetaCliente').addEventListener('change', renderTarjeta);
+document.getElementById('btnImprimirTarjeta').addEventListener('click', function(){ window.print(); });
+document.getElementById('btnCompartirTarjeta').addEventListener('click', function(){
+  var c = clientePorId(document.getElementById('tarjetaCliente').value) || state.clientes[0];
+  if (!c){ window.alert('Registra un cliente primero.'); return; }
+  var msg = 'Tu tarjeta de cliente frecuente de ' + state.bizName + ': ' + c.nombre + ', llevas ' + c.sellos + ' de ' + SELLOS_META + ' sellos. ¡Al completar 10 sellos te ganas 1 servicio gratis!' + (c.premiosDisponibles > 0 ? ' Ya tienes ' + c.premiosDisponibles + ' servicio gratis por canjear.' : '');
+  var url = waUrl(c.telefono, msg);
+  if (!url){ window.alert('El teléfono de ' + c.nombre + ' no es válido. Revisa su ficha antes de compartir la tarjeta.'); return; }
+  window.open(url, '_blank');
+});
+
+/* ---- Ajustes: nombre y borrar datos ---- */
+document.getElementById('btnGuardarNombre').addEventListener('click', function(){
+  var v = document.getElementById('bizNameInput').value.trim();
+  if (!v){ window.alert('Escribe el nombre del negocio.'); return; }
+  reloadFromStorage();
+  state.bizName = v;
+  if (!save()){ reloadFromStorage(); renderAll(); return; }
+  renderAll();
+  document.getElementById('ajustesMsg').textContent = 'Nombre guardado: ' + v;
+});
+document.getElementById('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Borrar TODOS los datos de esta app (citas, servicios, paquetes y clientes)? Esta acción no se puede deshacer.')) return;
+  var keys = [];
+  for (var i=0;i<window.localStorage.length;i++){ var k = window.localStorage.key(i); if (k && k.indexOf('app_salon_belleza') === 0) keys.push(k); }
+  keys.forEach(function(k){ window.localStorage.removeItem(k); });
+  state = {bizName:'', servicios:[], paquetes:[], clientes:[], citas:[], canjes:[]};
+  window.state = state;
+  renderAll();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
