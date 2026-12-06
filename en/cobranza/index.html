@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collections Reminders</title>
+<style>
+  :root{
+    --slate-950:#0b1220; --slate-900:#0f172a; --slate-800:#1e293b; --slate-700:#334155;
+    --ink:#16202e; --muted:#64748b; --faint:#94a3b8;
+    --bg:#eceff3; --card:#ffffff; --line:#e2e8f0; --line-soft:#eef2f7;
+    --coral:#e5484d; --coral-deep:#c62f35; --coral-ink:#b91c1c; --coral-soft:#fff1f0; --coral-line:#fecdcb;
+    --amber:#b45309; --amber-bright:#d97706; --amber-soft:#fef6e0; --amber-line:#fde9c0;
+    --green:#15803d; --green-bright:#16a34a; --green-soft:#e9f9ef; --green-line:#bbe7c8;
+    --wa:#22c55e;
+    --radius:16px; --radius-sm:10px;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);
+    --shadow-md:0 4px 14px rgba(15,23,42,.08),0 1px 4px rgba(15,23,42,.06);
+    --shadow-lg:0 12px 32px rgba(15,23,42,.18);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);background-image:radial-gradient(1200px 300px at 50% -80px,rgba(15,23,42,.10),transparent 70%);color:var(--ink);padding:0 0 90px;line-height:1.5}
+  header{background:linear-gradient(135deg,var(--slate-950) 0%,var(--slate-900) 55%,#3d1620 100%);color:#fff;padding:26px 16px 30px;text-align:center;position:relative;overflow:hidden}
+  header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.028) 26px 28px);pointer-events:none}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--coral) 0%,#ff8a75 50%,var(--coral) 100%)}
+  /* PLUS — live alert: the overdue badge dot pulses in coral */
+  @keyframes pulso-alerta{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}55%{box-shadow:0 0 0 6px rgba(229,72,77,0)}}
+  .badge.venc::before{animation:pulso-alerta 1.8s ease-out infinite}
+  header h1{font-family:var(--serif);font-size:1.5rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:10px}
+  header h1 svg{flex:none}
+  header p{font-size:.9rem;opacity:.82;margin-top:6px;letter-spacing:.02em}
+  .hero-art{margin:14px 0 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  .wrap{max-width:560px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+  .card h2{font-family:var(--serif);font-size:1.2rem;margin-bottom:4px}
+  .total{background:linear-gradient(150deg,var(--slate-900) 0%,var(--slate-800) 62%,#40202a 100%);color:#fff;text-align:center;padding:24px 18px 20px;border:none;box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+  .total::before{content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(229,72,77,.22)}
+  .total small{opacity:.85;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem;font-weight:600}
+  .total .num{font-family:var(--serif);font-size:2.6rem;font-weight:700;margin:8px 0 2px;line-height:1.1;letter-spacing:-.01em}
+  .total small:last-child{opacity:.75;text-transform:none;letter-spacing:0;font-size:.85rem}
+  .chips{display:flex;gap:10px;margin-bottom:14px}
+  .chip{flex:1;background:var(--card);border:1px solid var(--line-soft);border-top:3px solid var(--faint);border-radius:12px;padding:10px 6px;text-align:center;font-size:.8rem;color:var(--muted);box-shadow:var(--shadow-sm)}
+  .chip b{display:block;font-family:var(--serif);font-size:1.35rem;margin-top:2px}
+  .chip.venc{border-top-color:var(--coral);color:var(--coral-ink)}
+  .chip.venc b{color:var(--coral-deep)}
+  .chip.porv{border-top-color:var(--amber-bright);color:var(--amber)}
+  .chip.porv b{color:var(--amber-bright)}
+  .chip.pag{border-top-color:var(--green-bright);color:var(--green)}
+  .chip.pag b{color:var(--green)}
+  label{display:block;font-size:.82rem;font-weight:700;letter-spacing:.02em;margin:12px 0 5px;color:var(--slate-700)}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:var(--radius-sm);font-size:1rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 3px rgba(229,72,77,.16)}
+  button{border:none;border-radius:var(--radius-sm);padding:12px 14px;font-size:1rem;cursor:pointer;font-weight:700;transition:transform .08s,box-shadow .15s,background .15s,filter .15s}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--coral) 0%,var(--coral-deep) 100%);color:#fff;width:100%;margin-top:14px;box-shadow:0 4px 12px rgba(229,72,77,.35)}
+  .btn-primary:hover{box-shadow:0 6px 16px rgba(229,72,77,.42)}
+  .btn-wa{background:linear-gradient(135deg,#2bd46b,#1eb856);color:#fff;box-shadow:0 3px 10px rgba(34,197,94,.3)}
+  .btn-ghost{background:#eef2f7;color:var(--slate-800)}
+  .btn-ghost:hover{background:#e2e8f0}
+  .btn-danger{background:var(--coral-soft);color:var(--coral-ink)}
+  .btn-danger:hover{background:#ffe3e2}
+  .btn-sm{padding:8px 11px;font-size:.85rem}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;background:#e2e8f0;border-radius:12px;padding:4px}
+  .tabs button{flex:1;background:transparent;color:var(--slate-700);padding:9px 4px;font-size:.9rem}
+  .tabs button:hover{background:rgba(255,255,255,.6);filter:none}
+  .tabs button.active{background:var(--slate-900);color:#fff;box-shadow:var(--shadow-sm)}
+  .deuda{border:1px solid var(--line);border-left:5px solid var(--green-bright);border-radius:14px;padding:16px;margin-bottom:12px;background:#fff;box-shadow:var(--shadow-sm);transition:box-shadow .15s,transform .15s}
+  .deuda:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+  .deuda.vencida{border-left-color:var(--coral);background:linear-gradient(180deg,#fffafa,#fff)}
+  .deuda.porvencer{border-left-color:var(--amber-bright);background:linear-gradient(180deg,#fffdf5,#fff)}
+  .deuda.pagada{border-left-color:#cbd5e1;opacity:.72}
+  .deuda .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .deuda .nombre{font-family:var(--serif);font-weight:700;font-size:1.12rem}
+  .deuda .saldo{font-family:var(--serif);font-weight:700;font-size:1.25rem;white-space:nowrap}
+  .deuda.vencida .saldo{color:var(--coral-deep)}
+  .deuda .meta{font-size:.86rem;color:var(--muted);margin-top:5px;line-height:1.65}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:9px;letter-spacing:.02em}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .badge.venc{background:var(--coral-soft);color:var(--coral-ink);border:1px solid var(--coral-line)}
+  .badge.porv{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .badge.ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .badge.pag{background:#eef2f7;color:#475569;border:1px solid var(--line)}
+  .badge.prom-venc{background:var(--coral-soft);color:var(--coral-ink);border:1px solid var(--coral-line)}
+  .badge.prom-venc::before{animation:pulso-alerta 1.8s ease-out infinite}
+  .badge.prom-hoy{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .badge.prom-ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .hist{font-size:.82rem;color:var(--muted);margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px;line-height:1.7}
+  .hist b{color:var(--ink)}
+  .empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:.95rem;background:#fff;border:1px dashed #cbd5e1;border-radius:var(--radius)}
+  .modal{position:fixed;inset:0;background:rgba(11,18,32,.55);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.open{display:flex}
+  .modal .sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:20px 18px 22px;max-height:85vh;overflow:auto;box-shadow:var(--shadow-lg)}
+  .modal h3{font-family:var(--serif);margin-bottom:4px;font-size:1.2rem}
+  .modal .sub{font-size:.86rem;color:var(--muted);margin-bottom:6px}
+  .msgbox{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:14px;font-size:.92rem;line-height:1.65;white-space:pre-wrap;margin:12px 0}
+  .row2{display:flex;gap:8px}
+  .row2>*{flex:1}
+  .settings-toggle{text-align:center;margin-top:2px}
+  .settings-toggle button{background:none;color:var(--coral-deep);text-decoration:underline;font-size:.9rem;padding:6px}
+  .settings-toggle button:hover{filter:none;color:var(--coral)}
+  footer{text-align:center;font-size:.75rem;color:var(--faint);margin-top:18px}
+  @media (max-width:380px){.total .num{font-size:2.2rem}.chip{font-size:.72rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff8a75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.2c-.7-1-1.9-1.4-3.5-1.4-1.9 0-3.2.9-3.2 2.2 0 3 6.8 1.4 6.8 4 0 1.3-1.5 2.2-3.6 2.2-1.7 0-3-.5-3.7-1.4"/></svg> Collections Reminders</h1>
+  <p id="hdrNegocio">Your business</p>
+</header>
+
+<div class="wrap">
+  <div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Stacked coins and payment cycle">
+<defs><linearGradient id="cog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#fde9c0"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cog)"/>
+<path d="M470 30 a42 42 0 1 1 -12 -30" stroke="#e5484d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M452 8 l8 -8 8 6" stroke="#e5484d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="300" cy="100" rx="72" ry="10" fill="#e2e8f0"/>
+<ellipse cx="300" cy="84" rx="52" ry="11" fill="#d97706"/><ellipse cx="300" cy="80" rx="52" ry="11" fill="#fbbf24"/><text x="300" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">$</text>
+<ellipse cx="300" cy="64" rx="52" ry="11" fill="#b45309"/><ellipse cx="300" cy="60" rx="52" ry="11" fill="#f59e0b"/><text x="300" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">$</text>
+<ellipse cx="300" cy="44" rx="52" ry="11" fill="#d97706"/><ellipse cx="300" cy="40" rx="52" ry="11" fill="#fcd34d"/><text x="300" y="44" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">$</text>
+<circle cx="150" cy="42" r="4" fill="#e5484d" opacity=".7"/><circle cx="120" cy="80" r="3" fill="#0f172a" opacity=".3"/><circle cx="540" cy="88" r="4" fill="#d97706" opacity=".6"/>
+<rect x="130" y="52" width="44" height="34" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><text x="152" y="74" text-anchor="middle" font-size="15" font-weight="800" fill="#c62f35" font-family="Georgia, serif">!</text>
+</svg></div>
+  <div class="card total">
+    <small>Total to collect (outstanding balances)</small>
+    <div class="num" id="totalCobrar">$0.00</div>
+    <small id="totalDetalle">0 active debts</small>
+  </div>
+
+  <div class="chips">
+    <div class="chip venc">🔴 Overdue<b id="nVenc">0</b></div>
+    <div class="chip porv">🟡 Due soon<b id="nPorv">0</b></div>
+    <div class="chip pag">✅ Paid<b id="nPag">0</b></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem">➕ Add a new debt</h2>
+    <form id="formDeuda">
+      <label for="fCliente">Customer *</label>
+      <input id="fCliente" required placeholder="e.g. Mrs. Marta">
+      <label for="fTelefono">Phone / WhatsApp *</label>
+      <input id="fTelefono" required inputmode="tel" placeholder="e.g. 2125551234">
+      <label for="fMonto">Amount *</label>
+      <input id="fMonto" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 1500">
+      <label for="fFecha">Payment due date *</label>
+      <input id="fFecha" required type="date">
+      <label for="fNota">Note (optional)</label>
+      <input id="fNota" placeholder="e.g. Fridge sold on credit">
+      <label for="fPromesa">🤝 Payment promise (optional)</label>
+      <input id="fPromesa" type="date">
+      <button class="btn-primary" type="submit">Save debt</button>
+    </form>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-filtro="todas" class="active">All</button>
+    <button data-filtro="vencidas">Overdue</button>
+    <button data-filtro="porvencer">Due soon</button>
+    <button data-filtro="promesas">🤝 Promises</button>
+    <button data-filtro="pagadas">Paid</button>
+  </div>
+
+  <div id="lista"></div>
+
+  <div class="card">
+    <div class="settings-toggle"><button id="btnAjustes" type="button">⚙️ Business settings</button></div>
+    <div id="ajustes" style="display:none">
+      <label for="aNegocio">Business name</label>
+      <input id="aNegocio" placeholder="e.g. Oak Furniture Store">
+      <label for="aWhatsapp">Business WhatsApp (10 digits)</label>
+      <input id="aWhatsapp" inputmode="tel" placeholder="e.g. 2125551234">
+      <button class="btn-primary" id="btnGuardarAjustes" type="button">Save settings</button>
+    </div>
+  </div>
+
+  <footer>Data is stored only on this phone (no internet).</footer>
+</div>
+
+<!-- Payment modal -->
+<div class="modal" id="modalAbono">
+  <div class="sheet">
+    <h3 id="abonoTitulo">Record a payment</h3>
+    <p class="sub" id="abonoSub"></p>
+    <label for="abonoMonto">Payment amount *</label>
+    <input id="abonoMonto" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 500">
+    <label for="abonoFecha">Payment date</label>
+    <input id="abonoFecha" type="date">
+    <div class="row2">
+      <button class="btn-primary" id="btnGuardarAbono" type="button">Save payment</button>
+      <button class="btn-ghost" id="btnCerrarAbono" type="button">Cancel</button>
+    </div>
+    <button class="btn-primary" id="btnPagarTodo" type="button" style="background:#15803d">✅ Mark as fully paid</button>
+  </div>
+</div>
+
+<!-- Modal mensaje WhatsApp -->
+<div class="modal" id="modalMsg">
+  <div class="sheet">
+    <h3>📲 WhatsApp Reminder</h3>
+    <p class="sub">Review the message and send it to the customer.</p>
+    <div class="msgbox" id="msgTexto"></div>
+    <div class="row2">
+      <button class="btn-wa" id="btnEnviarWa" type="button">Send via WhatsApp</button>
+      <button class="btn-ghost" id="btnCopiarMsg" type="button">Copy</button>
+    </div>
+    <button class="btn-ghost" id="btnCerrarMsg" type="button" style="width:100%;margin-top:8px">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='app_cobranza_v1';
+
+function hoyISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtFecha(iso){if(!iso)return '';var p=iso.split('-');return p[1]+'/'+p[2]+'/'+p[0];}
+function diasRestantes(iso){var a=new Date(iso+'T00:00:00'),b=new Date(hoyISO()+'T00:00:00');return Math.round((a-b)/86400000);}
+function uid(){return 'd'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+function limpiarTel(t){return String(t||'').replace(/\D/g,'');}
+function telWa(t){var c=limpiarTel(t);if(c.length===10)c='1'+c;return c;}
+
+function seed(){
+  var h=hoyISO();
+  function f(n,dias){var dt=new Date();dt.setDate(dt.getDate()+dias);return dt.toISOString().slice(0,10);}
+  return {
+    negocio:'My Business',
+    whatsapp:'',
+    deudas:[
+      {id:uid()+'1',cliente:'Mrs. Marta',telefono:'2125551234',monto:1500,fechaLimite:f(0,-3),nota:'Sold on credit',abonos:[{monto:500,fecha:f(0,-10)}],creada:h},
+      {id:uid()+'2',cliente:'John Smith',telefono:'2125552345',monto:2400,fechaLimite:f(0,4),nota:'Repair on credit',abonos:[],creada:h},
+      {id:uid()+'3',cliente:'Lucy Torres',telefono:'2125553456',monto:800,fechaLimite:f(0,15),nota:'',abonos:[],creada:h},
+      {id:uid()+'4',cliente:'Carlos Ruiz',telefono:'2125554567',monto:1200,fechaLimite:f(0,-20),nota:'Layaway',abonos:[{monto:1200,fecha:f(0,-18)}],creada:h}
+    ]
+  };
+}
+
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){state=null;}
+if(!state||!Array.isArray(state.deudas)){state=seed();guardar();}
+function guardar(){localStorage.setItem(KEY,JSON.stringify(state));}
+function saldo(d){var s=d.monto-d.abonos.reduce(function(a,b){return a+b.monto;},0);return Math.max(0,Math.round(s*100)/100);}
+function estado(d){
+  var s=saldo(d);
+  if(s<=0)return 'pagada';
+  if(diasRestantes(d.fechaLimite)<0)return 'vencida';
+  return 'porvencer';
+}
+
+var filtro='todas';
+var deudaActual=null;
+
+function render(){
+  document.getElementById('hdrNegocio').textContent=state.negocio||'Your business';
+  var total=0,act=0,nV=0,nP=0,nPg=0;
+  state.deudas.forEach(function(d){var s=saldo(d),e=estado(d);
+    if(s>0){total+=s;act++;}
+    if(e==='vencida')nV++;else if(e==='porvencer')nP++;else nPg++;
+  });
+  document.getElementById('totalCobrar').textContent=fmt(total);
+  document.getElementById('totalDetalle').textContent=act+(act===1?' active debt':' active debts');
+  document.getElementById('nVenc').textContent=nV;
+  document.getElementById('nPorv').textContent=nP;
+  document.getElementById('nPag').textContent=nPg;
+
+  var lista=document.getElementById('lista');
+  var items=state.deudas.filter(function(d){
+    if(filtro==='todas')return true;
+    if(filtro==='promesas')return !!d.promesa && saldo(d)>0;
+    var mapa={vencidas:'vencida',pagadas:'pagada',porvencer:'porvencer'};
+    return estado(d)===(mapa[filtro]||filtro);
+  });
+  // Order: overdue first, then by due date
+  items.sort(function(a,b){
+    var ea=estado(a),eb=estado(b);
+    var orden={vencida:0,porvencer:1,pagada:2};
+    if(orden[ea]!==orden[eb])return orden[ea]-orden[eb];
+    return a.fechaLimite<b.fechaLimite?-1:1;
+  });
+  if(filtro==='promesas'){items.sort(function(a,b){return a.promesa<b.promesa?-1:1;});}
+  if(!items.length){lista.innerHTML='<div class="empty">No debts in this view. 🎉</div>';return;}
+  lista.innerHTML='';
+  items.forEach(function(d){
+    var s=saldo(d),e=estado(d),dias=diasRestantes(d.fechaLimite);
+    var div=document.createElement('div');
+    div.className='deuda '+(e==='vencida'?'vencida':e==='porvencer'?'porvencer':'pagada');
+    var badge,txt;
+    if(e==='vencida'){badge='venc';txt='🔴 Overdue by '+Math.abs(dias)+(Math.abs(dias)===1?' day':' days');}
+    else if(e==='porvencer'){badge='porv';txt=dias===0?'🟡 Due today':dias===1?'🟡 Due tomorrow':'🟡 Due in '+dias+' days';}
+    else{badge='pag';txt='✅ Paid';}
+    var promHtml='';
+    if(d.promesa && s>0){
+      var pDias=diasRestantes(d.promesa);
+      if(pDias<0){promHtml='<span class="badge prom-venc">🔴 Payment promise overdue: promised to pay on '+fmtFecha(d.promesa)+'</span>';}
+      else if(pDias===0){promHtml='<span class="badge prom-hoy">🤝 Promised to pay today</span>';}
+      else{promHtml='<span class="badge prom-ok">🤝 Promised to pay on '+fmtFecha(d.promesa)+'</span>';}
+    }
+    var hist='';
+    if(d.abonos.length){
+      hist='<div class="hist"><b>Payment history:</b><br>'+d.abonos.map(function(a){
+        return '• '+fmt(a.monto)+' — '+fmtFecha(a.fecha);
+      }).join('<br>')+'</div>';
+    }
+    div.innerHTML=
+      '<div class="top"><span class="nombre"></span><span class="saldo">'+fmt(s)+'</span></div>'+
+      '<div class="meta">📞 <span class="tel"></span> &nbsp;•&nbsp; Total: '+fmt(d.monto)+'<br>📅 Due date: '+fmtFecha(d.fechaLimite)+
+      (d.nota?'<br>📝 <span class="nota"></span>':'')+'</div>'+
+      '<span class="badge '+badge+'">'+txt+'</span>'+promHtml+hist+
+      '<div class="actions"></div>';
+    div.querySelector('.nombre').textContent=d.cliente;
+    div.querySelector('.tel').textContent=d.telefono;
+    if(d.nota)div.querySelector('.nota').textContent=d.nota;
+    var acc=div.querySelector('.actions');
+    if(e!=='pagada'){
+      var bA=document.createElement('button');bA.className='btn-primary btn-sm';bA.textContent='💵 Make a payment';
+      bA.onclick=function(){abrirAbono(d);};acc.appendChild(bA);
+      var bW=document.createElement('button');bW.className='btn-wa btn-sm';bW.textContent='📲 Remind via WhatsApp';
+      bW.onclick=function(){abrirMensaje(d);};acc.appendChild(bW);
+    }
+    var bE=document.createElement('button');bE.className='btn-ghost btn-sm';bE.textContent='✏️ Edit';
+    bE.onclick=function(){editarDeuda(d);};acc.appendChild(bE);
+    var bD=document.createElement('button');bD.className='btn-danger btn-sm';bD.textContent='🗑 Delete';
+    bD.onclick=function(){
+      if(confirm('Delete the debt of '+d.cliente+' ('+fmt(d.monto)+')?')){
+        state.deudas=state.deudas.filter(function(x){return x.id!==d.id;});
+        guardar();render();
+      }
+    };acc.appendChild(bD);
+    lista.appendChild(div);
+  });
+}
+
+function abrirAbono(d){
+  deudaActual=d;
+  document.getElementById('abonoTitulo').textContent='💵 Payment — '+d.cliente;
+  document.getElementById('abonoSub').textContent='Outstanding balance: '+fmt(saldo(d))+' • Due date: '+fmtFecha(d.fechaLimite);
+  document.getElementById('abonoMonto').value='';
+  document.getElementById('abonoFecha').value=hoyISO();
+  document.getElementById('modalAbono').classList.add('open');
+}
+function cerrarAbono(){document.getElementById('modalAbono').classList.remove('open');deudaActual=null;}
+
+function registrarAbono(monto){
+  if(!deudaActual)return;
+  var d=deudaActual;
+  monto=Math.round(Number(monto)*100)/100;
+  if(!monto||monto<=0){alert('Enter a valid amount.');return;}
+  var s=saldo(d);
+  if(monto>s){if(!confirm('The payment ('+fmt(monto)+') is greater than the balance ('+fmt(s)+'). Should we record it as full payment?'))return;monto=s;}
+  d.abonos.push({monto:monto,fecha:document.getElementById('abonoFecha').value||hoyISO()});
+  guardar();cerrarAbono();render();
+  alert(saldo(d)<=0?'✅ Debt paid off. Thank you, '+d.cliente+'!':'Payment recorded. New balance: '+fmt(saldo(d)));
+}
+
+function abrirMensaje(d){
+  deudaActual=d;
+  var s=saldo(d);
+  var neg=state.negocio||'';
+  var texto='Hi '+d.cliente+', good morning! 👋\n'+
+    'I am writing from '+(neg||'your business')+' to remind you about your pending payment.\n\n'+
+    '💰 Balance due: '+fmt(s)+'\n'+
+    '📅 Due date: '+fmtFecha(d.fechaLimite)+'\n'+
+    (d.nota?('📝 Description: '+d.nota+'\n'):'')+
+    '\nCould you confirm when you will pay? Thank you! 🙏';
+  document.getElementById('msgTexto').textContent=texto;
+  document.getElementById('modalMsg').classList.add('open');
+}
+function cerrarMsg(){document.getElementById('modalMsg').classList.remove('open');}
+
+function editarDeuda(d){
+  var nc=prompt('Customer:',d.cliente);if(nc===null)return;
+  var nt=prompt('Phone:',d.telefono);if(nt===null)return;
+  var nm=prompt('Total amount:',d.monto);if(nm===null)return;
+  var nf=prompt('Due date (YYYY-MM-DD):',d.fechaLimite);if(nf===null)return;
+  var nn=prompt('Note:',d.nota||'');
+  var np=prompt('Payment promise (YYYY-MM-DD, leave blank if none):',d.promesa||'');
+  if(!nc.trim()||!nt.trim()||isNaN(Number(nm))||Number(nm)<=0||!/^\d{4}-\d{2}-\d{2}$/.test(nf||'')||(np&&!/^\d{4}-\d{2}-\d{2}$/.test(np))){
+    alert('Invalid data, no changes were saved.');return;
+  }
+  d.cliente=nc.trim();d.telefono=nt.trim();d.monto=Math.round(Number(nm)*100)/100;d.fechaLimite=nf;d.nota=(nn||'').trim();d.promesa=(np||'').trim();
+  guardar();render();
+}
+
+// New debt form
+document.getElementById('formDeuda').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var cliente=document.getElementById('fCliente').value.trim();
+  var telefono=document.getElementById('fTelefono').value.trim();
+  var monto=Math.round(Number(document.getElementById('fMonto').value)*100)/100;
+  var fecha=document.getElementById('fFecha').value;
+  var nota=document.getElementById('fNota').value.trim();
+  var promesa=document.getElementById('fPromesa').value;
+  if(!cliente||!telefono||!monto||monto<=0||!fecha){alert('Please fill in all fields with valid data.');return;}
+  state.deudas.push({id:uid(),cliente:cliente,telefono:telefono,monto:monto,fechaLimite:fecha,nota:nota,promesa:promesa,abonos:[],creada:hoyISO()});
+  guardar();render();
+  ev.target.reset();
+  alert('✅ Debt for '+cliente+' saved: '+fmt(monto));
+});
+
+// Tabs
+document.getElementById('tabs').addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  filtro=b.dataset.filtro;
+  document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
+  render();
+});
+
+// Payment
+document.getElementById('btnGuardarAbono').addEventListener('click',function(){
+  registrarAbono(document.getElementById('abonoMonto').value);
+});
+document.getElementById('btnPagarTodo').addEventListener('click',function(){
+  if(deudaActual)registrarAbono(saldo(deudaActual));
+});
+document.getElementById('btnCerrarAbono').addEventListener('click',cerrarAbono);
+
+// WhatsApp message
+document.getElementById('btnEnviarWa').addEventListener('click',function(){
+  if(!deudaActual)return;
+  var texto=document.getElementById('msgTexto').textContent;
+  window.open('https://wa.me/'+telWa(deudaActual.telefono)+'?text='+encodeURIComponent(texto),'_blank');
+});
+document.getElementById('btnCopiarMsg').addEventListener('click',function(){
+  var t=document.getElementById('msgTexto').textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert('Message copied.');},function(){alert(t);});}
+  else{alert(t);}
+});
+document.getElementById('btnCerrarMsg').addEventListener('click',cerrarMsg);
+
+// Settings
+document.getElementById('btnAjustes').addEventListener('click',function(){
+  var aj=document.getElementById('ajustes');
+  var show=aj.style.display==='none';
+  aj.style.display=show?'block':'none';
+  if(show){
+    document.getElementById('aNegocio').value=state.negocio||'';
+    document.getElementById('aWhatsapp').value=state.whatsapp||'';
+  }
+});
+document.getElementById('btnGuardarAjustes').addEventListener('click',function(){
+  state.negocio=document.getElementById('aNegocio').value.trim()||'My Business';
+  state.whatsapp=limpiarTel(document.getElementById('aWhatsapp').value);
+  guardar();render();
+  alert('✅ Settings saved.');
+});
+
+render();
+})();
+</script>
+</body>
+</html>
