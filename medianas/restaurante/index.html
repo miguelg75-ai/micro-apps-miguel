@@ -153,6 +153,7 @@
   <button data-vista="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></svg>Menú</button>
   <button data-vista="corte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-6M11 20V6M17 20v-9"/><path d="M3 20h18"/></svg>Corte</button>
   <button data-vista="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>Ajustes</button>
+  <button data-vista="privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad</button>
 </nav>
 
 <main>
@@ -207,7 +208,7 @@
   <section class="vista" id="vista-cocina">
     <div class="tarjeta">
       <h2>Cocina con temporizador <span class="badge plus">Plus</span></h2>
-      <p class="sub">Cada pedido lleva su temporizador: si pasa de 15 minutos sin servirse, se marca en rojo, parpadea y dice ¡Tarde!</p>
+      <p class="sub">Cada envío a cocina lleva su temporizador: si pasa de 15 minutos sin servirse, se marca en rojo, parpadea y dice ¡Tarde! Un platillo agregado a una comanda ya servida llega como un envío nuevo.</p>
     </div>
     <div class="aviso">Las comandas con <b>más de 15 minutos</b> sin servirse se marcan en rojo y parpadean. ¡A apurarse!</div>
     <div id="listaCocina"></div>
@@ -228,7 +229,7 @@
   <section class="vista" id="vista-menu">
     <div class="tarjeta">
       <h2>Menú del restaurante</h2>
-      <p class="sub">Toca “Editar” para cambiar un platillo o “Quitar” para sacarlo. Los cambios se reflejan en las comandas nuevas.</p>
+      <p class="sub">Toca “Editar” para cambiar un platillo o “Quitar” para sacarlo. Los cambios se reflejan en las comandas nuevas; las comandas ya abiertas conservan el precio con el que se pidieron.</p>
       <div id="listaMenu"></div>
     </div>
     <div class="tarjeta">
@@ -293,6 +294,26 @@
       <button class="btn btn-v btn-block" id="btnWaMenu">Enviar menú por WhatsApp</button>
     </div>
   </section>
+
+  <!-- ============ PRIVACIDAD ============ -->
+  <section class="vista" id="vista-privacidad">
+    <div class="tarjeta">
+      <h2>Privacidad</h2>
+      <p class="sub">Tus datos son tuyos. Esta aplicación los guarda <b>solo en tu propio dispositivo</b>, en el almacenamiento local del navegador (localStorage). <b>No se envía ningún dato a ningún servidor ni a terceros.</b></p>
+      <p class="sub">Al tocar un botón de WhatsApp (avisar a un cliente en espera, enviar una cuenta o enviar el menú), tu navegador abre WhatsApp con los datos que tú elegiste compartir en ese momento. Fuera de eso, nada sale de tu equipo.</p>
+      <h2 style="font-size:16px;margin-top:14px">Qué datos se guardan</h2>
+      <p class="sub">Nombre del negocio y propina sugerida; menú (platillos y precios); mesas y comandas (platillos pedidos, notas y tiempos); lista de espera (nombre, teléfono de WhatsApp, número de personas y nota); y cuentas cobradas (mesa, comensales y totales).</p>
+      <h2 style="font-size:16px;margin-top:14px">Para qué se usan</h2>
+      <p class="sub">Únicamente para que la aplicación funcione: mostrar tus registros, hacer sus cálculos y recordarte tus datos cuando vuelvas a abrirla.</p>
+      <h2 style="font-size:16px;margin-top:14px">Tú tienes el control</h2>
+      <p class="sub">Puedes borrar todos tus datos cuando quieras con el botón "Borrar mis datos" de esta misma sección. Al borrarlos, la aplicación vuelve a su estado inicial, como recién instalada (con los datos de ejemplo).</p>
+      <p class="sub"><b>Importante:</b> tus datos se guardan sin cifrar en este dispositivo. Quien tenga acceso a tu celular o a tu navegador puede verlos. No guardes aquí contraseñas ni datos bancarios, y protege tu dispositivo con bloqueo de pantalla.</p>
+      <h2 style="font-size:16px;margin-top:14px">Contacto</h2>
+      <p class="sub">Miguel Ángel González — miguelg75@hotmail.com</p>
+      <button class="btn btn-r btn-block" id="btnBorrarDatos">Borrar mis datos</button>
+      <p class="sub" style="margin-top:10px">Borra mesas, menú, comandas, lista de espera y ventas guardadas en este dispositivo. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
 </main>
 
 <p class="pie">Hecho para pequeños restaurantes en México · Precios en MXN ($)</p>
@@ -301,14 +322,98 @@
 "use strict";
 var CLAVE = "app5_restaurante_v1";
 var CATEGORIAS = ["Entradas", "Platos fuertes", "Bebidas", "Postres"];
+/* ---------- Privacidad y seguridad (estándar 2026-12-06) ----------
+   MAX_MONTO: ningún precio o total puede superarlo; los montos negativos
+   o gigantes se rechazan. MAX_TEXTO: largo máximo de los campos de texto
+   libre. La salida a pantalla ya se escapa con escapeHtml() o se escribe
+   con textContent en todos los puntos que muestran datos del usuario. */
+var MAX_MONTO = 99999999;
+var MAX_TEXTO = 200;
+var MAX_PERSONAS = 20;
+function esNum(n){ return typeof n === "number" && isFinite(n); }
+function numRango(n, min, max, def){ return esNum(n) ? Math.min(max, Math.max(min, n)) : def; }
+function txtSeguro(s, def){ return typeof s === "string" ? s.slice(0, MAX_TEXTO) : (def == null ? "" : def); }
+function esId(s){ return typeof s === "string" && s.length > 0 && s.length <= 64; }
+/* Valida y limpia el estado leído de localStorage. Si la estructura no es
+   válida (tipos incorrectos, JSON con forma distinta, valores nulos),
+   devuelve null y cargar() regenera los datos de ejemplo: la app nunca se
+   rompe ni ejecuta contenido de datos. Los registros individuales
+   inválidos se descartan; los válidos se conservan con sus números
+   acotados a rangos sanos. */
+function sanitizarEstado(s){
+  if(!s || typeof s !== "object" || Array.isArray(s)) return null;
+  if(!Array.isArray(s.menu) || !Array.isArray(s.mesas) || !Array.isArray(s.ventas)) return null;
+  if(!Array.isArray(s.listaEspera)) return null;
+  var out = {
+    nombre: txtSeguro(s.nombre, "Mi Restaurante") || "Mi Restaurante",
+    propinaSugerida: Math.floor(numRango(s.propinaSugerida, 0, 30, 15)),
+    menu: [], mesas: [], ventas: [], listaEspera: []
+  };
+  s.menu.forEach(function(p){
+    if(!p || typeof p !== "object" || !esId(p.id) || typeof p.nombre !== "string" || !p.nombre.trim() || typeof p.cat !== "string") return;
+    out.menu.push({id: p.id, nombre: p.nombre.slice(0, MAX_TEXTO), cat: p.cat.slice(0, MAX_TEXTO),
+      precio: Math.round(numRango(p.precio, 0, MAX_MONTO, 0))});
+  });
+  s.mesas.forEach(function(m){
+    if(!m || typeof m !== "object" || !esId(m.id) || typeof m.nombre !== "string") return;
+    var mesa = {id: m.id, nombre: m.nombre.slice(0, MAX_TEXTO),
+      estado: (m.estado === "ocupada" || m.estado === "cuenta") ? m.estado : "libre",
+      comensales: Math.max(1, Math.floor(numRango(m.comensales, 1, MAX_PERSONAS, 2))),
+      pedido: null};
+    if(m.pedido && typeof m.pedido === "object" && Array.isArray(m.pedido.items)){
+      var items = [];
+      var okItems = true;
+      m.pedido.items.forEach(function(it){
+        if(!it || typeof it !== "object" || typeof it.menuId !== "string") { okItems = false; return; }
+        items.push({menuId: it.menuId,
+          qty: Math.max(1, Math.floor(numRango(it.qty, 1, 99, 1))),
+          nota: txtSeguro(it.nota, ""),
+          nombre: txtSeguro(it.nombre, "Platillo"),
+          precio: numRango(it.precio, 0, MAX_MONTO, 0),
+          estado: it.estado === "servido" ? "servido" : "pendiente",
+          enviado: esNum(it.enviado) ? it.enviado : Date.now(),
+          envio: txtSeguro(it.envio, "v" + Date.now()),
+          servidoEn: esNum(it.servidoEn) ? it.servidoEn : null});
+      });
+      if(okItems){
+        mesa.pedido = {creado: esNum(m.pedido.creado) ? m.pedido.creado : Date.now(),
+          servido: m.pedido.servido === true, items: items};
+      }
+    }
+    out.mesas.push(mesa);
+  });
+  s.ventas.forEach(function(v){
+    if(!v || typeof v !== "object" || !Array.isArray(v.items)) return;
+    if(typeof v.fecha !== "string" || isNaN(Date.parse(v.fecha))) return;
+    var items = [];
+    var okItems = true;
+    v.items.forEach(function(it){
+      if(!it || typeof it !== "object" || typeof it.nombre !== "string") { okItems = false; return; }
+      items.push({nombre: it.nombre.slice(0, MAX_TEXTO),
+        qty: Math.max(1, Math.floor(numRango(it.qty, 1, 99, 1))),
+        precio: numRango(it.precio, 0, MAX_MONTO, 0)});
+    });
+    if(!okItems || !items.length) return;
+    out.ventas.push({fecha: v.fecha, mesa: txtSeguro(v.mesa, ""),
+      comensales: Math.max(1, Math.floor(numRango(v.comensales, 1, MAX_PERSONAS, 1))),
+      subtotal: numRango(v.subtotal, 0, MAX_MONTO, 0), propina: numRango(v.propina, 0, MAX_MONTO, 0),
+      total: numRango(v.total, 0, MAX_MONTO, 0), items: items});
+  });
+  s.listaEspera.forEach(function(e){
+    if(!e || typeof e !== "object" || !esId(e.id) || typeof e.nombre !== "string" || !e.nombre.trim()) return;
+    out.listaEspera.push({id: e.id, nombre: e.nombre.slice(0, MAX_TEXTO),
+      tel: txtSeguro(e.tel, "").replace(/\D/g, "").slice(0, 15),
+      personas: Math.max(1, Math.floor(numRango(e.personas, 1, MAX_PERSONAS, 2))),
+      nota: txtSeguro(e.nota, ""), creado: esNum(e.creado) ? e.creado : Date.now()});
+  });
+  return out;
+}
 var uid = 0;
 function nuevoId(prefijo){ uid += 1; return prefijo + Date.now().toString(36) + uid; }
 
 function datosEjemplo(){
-  return {
-    nombre: "La Terraza de Miguel",
-    propinaSugerida: 15,
-    menu: [
+  var ahora = Date.now();
+  var menu = [
       {id:"m1", nombre:"Guacamole con totopos", cat:"Entradas", precio:75},
       {id:"m2", nombre:"Queso fundido con chorizo", cat:"Entradas", precio:95},
       {id:"m3", nombre:"Sopa de tortilla", cat:"Entradas", precio:65},
@@ -324,36 +429,50 @@ function datosEjemplo(){
       {id:"m13", nombre:"Flan napolitano", cat:"Postres", precio:55},
       {id:"m14", nombre:"Pastel de tres leches", cat:"Postres", precio:65},
       {id:"m15", nombre:"Helado artesanal (2 bolas)", cat:"Postres", precio:50}
-    ],
+    ];
+  /* Línea con precio y nombre congelados al crear la comanda (REST-002) y
+     estado propio por envío a cocina (REST-001). minServido: minutos desde
+     que se sirvió la línea (null = aún pendiente). */
+  function L(id, qty, nota, estado, minEnviado, minServido){
+    var p = menu.filter(function(x){ return x.id === id; })[0];
+    var enviado = ahora - 1000 * 60 * minEnviado;
+    return {menuId:id, qty:qty, nota:nota || "", nombre:p.nombre, precio:p.precio,
+      estado:estado, enviado:enviado, envio:"v" + enviado,
+      servidoEn:(minServido == null ? null : ahora - 1000 * 60 * minServido)};
+  }
+  return {
+    nombre: "La Terraza de Miguel",
+    propinaSugerida: 15,
+    menu: menu,
     mesas: [
       {id:"t1", nombre:"Mesa 1", estado:"ocupada", comensales:2,
-       pedido:{creado:Date.now()-1000*60*7, servido:false, items:[
-         {menuId:"m4", qty:2, nota:"Sin cebolla, por favor"},
-         {menuId:"m9", qty:1, nota:""},
-         {menuId:"m13", qty:1, nota:""}]}},
+       pedido:{creado:ahora-1000*60*7, servido:false, items:[
+         L("m4",2,"Sin cebolla, por favor","pendiente",7),
+         L("m9",1,"","pendiente",7),
+         L("m13",1,"","pendiente",7)]}},
       {id:"t2", nombre:"Mesa 2", estado:"ocupada", comensales:4,
-       pedido:{creado:Date.now()-1000*60*18, servido:false, items:[
-         {menuId:"m6", qty:2, nota:"Término medio"},
-         {menuId:"m5", qty:1, nota:""},
-         {menuId:"m11", qty:3, nota:"Bien frías"}]}},
+       pedido:{creado:ahora-1000*60*18, servido:false, items:[
+         L("m6",2,"Término medio","pendiente",18),
+         L("m5",1,"","pendiente",18),
+         L("m11",3,"Bien frías","pendiente",18)]}},
       {id:"t3", nombre:"Mesa 3", estado:"libre", comensales:2, pedido:null},
       {id:"t4", nombre:"Mesa 4", estado:"cuenta", comensales:3,
-       pedido:{creado:Date.now()-1000*60*32, servido:true, items:[
-         {menuId:"m8", qty:2, nota:""},
-         {menuId:"m10", qty:2, nota:""},
-         {menuId:"m14", qty:1, nota:""}]}},
+       pedido:{creado:ahora-1000*60*32, servido:true, items:[
+         L("m8",2,"","servido",32,20),
+         L("m10",2,"","servido",32,20),
+         L("m14",1,"","servido",32,20)]}},
       {id:"t5", nombre:"Mesa 5", estado:"libre", comensales:2, pedido:null},
       {id:"t6", nombre:"Mesa 6", estado:"libre", comensales:4, pedido:null},
       {id:"t7", nombre:"Mesa 7", estado:"ocupada", comensales:2,
-       pedido:{creado:Date.now()-1000*60*4, servido:false, items:[
-         {menuId:"m2", qty:1, nota:""},
-         {menuId:"m7", qty:2, nota:"Sin sal extra"}]}},
+       pedido:{creado:ahora-1000*60*4, servido:false, items:[
+         L("m2",1,"","pendiente",4),
+         L("m7",2,"Sin sal extra","pendiente",4)]}},
       {id:"t8", nombre:"Terraza 1", estado:"libre", comensales:6, pedido:null}
     ],
     ventas: [],
     listaEspera: [
-      {id:"e1", nombre:"Familia Gómez", tel:"3311112222", personas:4, nota:"Mesa junto a la ventana", creado:Date.now()-1000*60*12},
-      {id:"e2", nombre:"Paola y Luis", tel:"3322223333", personas:2, nota:"", creado:Date.now()-1000*60*5}
+      {id:"e1", nombre:"Familia Gómez", tel:"3311112222", personas:4, nota:"Mesa junto a la ventana", creado:ahora-1000*60*12},
+      {id:"e2", nombre:"Paola y Luis", tel:"3322223333", personas:2, nota:"", creado:ahora-1000*60*5}
     ]
   };
 }
@@ -362,25 +481,91 @@ var estado = null;
 function cargar(){
   try{
     var raw = localStorage.getItem(CLAVE);
-    if(raw){ estado = JSON.parse(raw); return; }
+    if(raw){ var limpio = sanitizarEstado(JSON.parse(raw)); if(limpio) estado = limpio; }
   }catch(e){ /* datos corruptos: se regeneran */ }
-  estado = datosEjemplo();
+  if(!estado || !estado.mesas){ estado = datosEjemplo(); }
+  /* Migra pedidos guardados con el formato anterior (REST-001/REST-002). */
+  estado.mesas.forEach(function(m){ if(m.pedido) normalizarPedido(m.pedido); });
   guardar();
 }
 function guardar(){
   try{ localStorage.setItem(CLAVE, JSON.stringify(estado)); }catch(e){ /* almacenamiento lleno */ }
 }
-function dinero(n){ return "$" + Number(n||0).toLocaleString("es-MX", {minimumFractionDigits:0, maximumFractionDigits:2}); }
+/* REST-003: dividir la cuenta SIN perder ni inventar dinero. Se reparte en
+   centavos: "resto" personas pagan un centavo más que las demás, así la suma
+   de lo que paga cada quien es exactamente el total ($100 entre 3 →
+   $33.33, $33.33 y $33.34). Siempre en centavos, aunque el total sea en
+   pesos exactos: es lo que espera quien paga con tarjeta o transferencia
+   y lo que verifica la re-prueba. */
+function divisionCuenta(total, n){
+  n = Math.max(1, parseInt(n, 10) || 1);
+  var cents = Math.round((Number(total) || 0) * 100);
+  var base = Math.floor(cents / n), resto = cents - base * n;
+  return { n: n, base: base / 100, alta: (base + 1) / 100, resto: resto };
+}
+function textoDivision(total, n){
+  var d = divisionCuenta(total, n);
+  if(d.n === 1) return dinero(total);
+  if(d.resto === 0) return dinero(d.base) + " c/u";
+  return (d.n - d.resto) + " pagan " + dinero(d.base) + " y " + d.resto + " " + (d.resto === 1 ? "paga " : "pagan ") + dinero(d.alta);
+}
+function dinero(n){ var v = Number(n); if(!isFinite(v)) v = 0; return "$" + v.toLocaleString("es-MX", {minimumFractionDigits:0, maximumFractionDigits:2}); }
 function platillo(id){ return estado.menu.find(function(p){ return p.id === id; }); }
 function mesaPorId(id){ return estado.mesas.find(function(m){ return m.id === id; }); }
+/* ---------- Envíos a cocina y precios congelados (REST-001 / REST-002) ---------- */
+/* Cada línea del pedido congela nombre y precio unitario al crearse (REST-002) y
+   lleva su propio estado por envío: 'pendiente' (en cocina) o 'servido', con
+   marcas de tiempo de envío y de servicio (REST-001). El pedido solo está
+   servido cuando TODAS sus líneas están servidas. */
+function lineaPedido(menuId, qty, nota){
+  var p = platillo(menuId);
+  return {menuId:menuId, qty:qty, nota:nota || "", nombre:p ? p.nombre : "Platillo",
+    precio:p ? p.precio : 0, estado:"pendiente", enviado:Date.now(),
+    envio:nuevoId("v"), servidoEn:null};
+}
+/* Unidad adicional de una línea ya servida: conserva su precio/nombre congelados. */
+function lineaAdicional(it){
+  return {menuId:it.menuId, qty:1, nota:it.nota || "", nombre:nombreLinea(it),
+    precio:precioLinea(it), estado:"pendiente", enviado:Date.now(),
+    envio:nuevoId("v"), servidoEn:null};
+}
+function nombreLinea(it){
+  if(it.nombre) return it.nombre;
+  var p = platillo(it.menuId);
+  return p ? p.nombre : "Platillo";
+}
+function precioLinea(it){
+  if(it.precio != null) return it.precio;
+  var p = platillo(it.menuId);
+  return p ? p.precio : 0;
+}
+/* Migra pedidos guardados con el formato anterior (sin precio/nombre
+   congelados ni estado por línea): congela el precio vigente y reparte el
+   estado que tenía el pedido entre sus líneas. */
+function normalizarPedido(pedido){
+  if(!pedido || !pedido.items) return;
+  pedido.items.forEach(function(it){
+    if(it.precio == null) it.precio = precioLinea(it);
+    if(!it.nombre) it.nombre = nombreLinea(it);
+    if(!it.estado) it.estado = pedido.servido ? "servido" : "pendiente";
+    if(!it.enviado) it.enviado = pedido.creado || Date.now();
+    if(!it.envio) it.envio = "v" + it.enviado;
+    if(it.estado === "servido" && !it.servidoEn) it.servidoEn = it.enviado;
+    if(it.estado !== "servido") it.servidoEn = null;
+  });
+  actualizarServido(pedido);
+}
+function actualizarServido(pedido){
+  if(!pedido) return;
+  pedido.servido = pedido.items.length > 0 && pedido.items.every(function(it){ return it.estado === "servido"; });
+}
 function totalPedido(pedido){
   if(!pedido) return 0;
   return pedido.items.reduce(function(acc, it){
-    var p = platillo(it.menuId);
-    return acc + (p ? p.precio * it.qty : 0);
+    return acc + precioLinea(it) * it.qty;
   }, 0);
 }
-function minutosDesde(ts){ return Math.max(0, Math.floor((Date.now() - ts) / 60000)); }
+function minutosDesde(ts){ var t = Number(ts); if(!isFinite(t)) return 0; return Math.max(0, Math.floor((Date.now() - t) / 60000)); }
 
 /* ---------- Navegación ---------- */
 var vistaActual = "mesas";
@@ -430,8 +615,10 @@ function listaEspera(){
 function agregarEspera(d){
   var nombre = (d.nombre || "").trim();
   if(!nombre) return null;
-  var e = {id: nuevoId("e"), nombre: nombre, tel: (d.tel || "").replace(/\D/g, ""),
-    personas: Math.max(1, parseInt(d.personas, 10) || 2), nota: (d.nota || "").trim(), creado: Date.now()};
+  var e = {id: nuevoId("e"), nombre: nombre.slice(0, MAX_TEXTO),
+    tel: (d.tel || "").replace(/\D/g, "").slice(0, 15),
+    personas: Math.min(MAX_PERSONAS, Math.max(1, parseInt(d.personas, 10) || 2)),
+    nota: (d.nota || "").trim().slice(0, MAX_TEXTO), creado: Date.now()};
   listaEspera().push(e);
   guardar(); renderEspera();
   return e;
@@ -628,10 +815,11 @@ function renderResumenPedido(m){
   }
   var html = '<h3 class="serif" style="font-size:16px;margin-bottom:6px">Pedido actual · ' + minutosDesde(m.pedido.creado) + ' min</h3>';
   m.pedido.items.forEach(function(it, idx){
-    var p = platillo(it.menuId);
-    if(!p) return;
-    html += '<div class="item-menu"><div><div class="nm">' + escapeHtml(p.nombre) + '</div>' +
-      '<div class="nota">' + escapeHtml(it.nota || "Sin notas") + ' · ' + dinero(p.precio) + ' c/u</div></div>' +
+    var badge = it.estado === "servido"
+      ? ' <span class="badge servido">Servido</span>'
+      : ' <span class="badge cocina">En cocina</span>';
+    html += '<div class="item-menu"><div><div class="nm">' + escapeHtml(nombreLinea(it)) + badge + '</div>' +
+      '<div class="nota">' + escapeHtml(it.nota || "Sin notas") + ' · ' + dinero(precioLinea(it)) + ' c/u</div></div>' +
       '<div class="cant"><button data-menos="' + idx + '">−</button><span class="n">' + it.qty + '</span>' +
       '<button data-mas="' + idx + '">＋</button></div></div>' +
       '<div style="display:flex;gap:6px;margin:2px 0 8px"><input placeholder="Nota (ej. sin picante)" data-nota="' + idx + '" value="' + escapeHtml(it.nota || "") + '">' +
@@ -639,60 +827,105 @@ function renderResumenPedido(m){
   });
   html += '<div class="total-fila grande"><span>Subtotal</span><span>' + dinero(totalPedido(m.pedido)) + '</span></div>';
   box.innerHTML = html;
-  box.querySelectorAll("[data-mas]").forEach(function(b){ b.addEventListener("click", function(){ m.pedido.items[+b.dataset.mas].qty += 1; guardar(); renderComanda(); }); });
+  box.querySelectorAll("[data-mas]").forEach(function(b){ b.addEventListener("click", function(){
+    var it = m.pedido.items[+b.dataset.mas];
+    /* ＋ sobre una línea ya servida: la unidad extra es un envío nuevo a cocina. */
+    if(it.estado === "servido"){ m.pedido.items.push(lineaAdicional(it)); }
+    else { it.qty += 1; }
+    actualizarServido(m.pedido); guardar(); renderComanda();
+  }); });
   box.querySelectorAll("[data-menos]").forEach(function(b){ b.addEventListener("click", function(){
     var it = m.pedido.items[+b.dataset.menos]; it.qty -= 1;
     if(it.qty <= 0) m.pedido.items.splice(+b.dataset.menos, 1);
-    guardar(); renderComanda();
+    actualizarServido(m.pedido); guardar(); renderComanda();
   }); });
-  box.querySelectorAll("[data-quitar]").forEach(function(b){ b.addEventListener("click", function(){ m.pedido.items.splice(+b.dataset.quitar, 1); guardar(); renderComanda(); }); });
+  box.querySelectorAll("[data-quitar]").forEach(function(b){ b.addEventListener("click", function(){ m.pedido.items.splice(+b.dataset.quitar, 1); actualizarServido(m.pedido); guardar(); renderComanda(); }); });
   box.querySelectorAll("[data-nota]").forEach(function(inp){
     inp.addEventListener("change", function(){ m.pedido.items[+inp.dataset.nota].nota = inp.value.trim(); guardar(); });
   });
 }
 function agregarPlatillo(m, menuId){
   if(!m.pedido) m.pedido = {creado: Date.now(), servido:false, items:[]};
-  var ex = m.pedido.items.find(function(i){ return i.menuId === menuId && !i.nota; });
-  if(ex){ ex.qty += 1; } else { m.pedido.items.push({menuId:menuId, qty:1, nota:""}); }
-  guardar(); renderComanda(); renderMesas();
+  normalizarPedido(m.pedido);
+  /* Solo se suma a una línea pendiente sin nota: un platillo ya servido no se
+     reabre; el adicional crea su propio envío pendiente a cocina (REST-001). */
+  var ex = m.pedido.items.find(function(i){ return i.menuId === menuId && !i.nota && i.estado !== "servido"; });
+  if(ex){ ex.qty += 1; } else { m.pedido.items.push(lineaPedido(menuId, 1, "")); }
+  actualizarServido(m.pedido);
+  guardar(); renderComanda(); renderMesas(); renderCocina();
 }
 
 /* ---------- Cocina con temporizador (PLUS) ---------- */
 function esPedidoTarde(min){ return min > 15; }
 function pedidosActivos(){
-  return estado.mesas.filter(function(m){ return m.pedido && m.pedido.items.length && !m.pedido.servido; });
+  return estado.mesas.filter(function(m){
+    return m.pedido && m.pedido.items.length && m.pedido.items.some(function(it){ return it.estado !== "servido"; });
+  });
+}
+/* Envíos pendientes a cocina: un envío es el grupo de líneas de una misma
+   mesa que se pidieron juntas. Un platillo agregado a una comanda ya servida
+   forma un envío nuevo con su propio temporizador (REST-001). */
+function enviosCocina(){
+  var envios = [];
+  estado.mesas.forEach(function(m){
+    if(!m.pedido || !m.pedido.items.length) return;
+    normalizarPedido(m.pedido);
+    var grupos = {};
+    m.pedido.items.forEach(function(it){
+      if(it.estado === "servido") return;
+      var clave = it.envio || ("v" + it.enviado);
+      if(!grupos[clave]) grupos[clave] = {mesa:m, enviado:it.enviado, envio:clave, items:[]};
+      grupos[clave].items.push(it);
+    });
+    Object.keys(grupos).forEach(function(k){ envios.push(grupos[k]); });
+  });
+  envios.sort(function(a,b){ return a.enviado - b.enviado; });
+  return envios;
+}
+function marcarEnvioServido(mesaId, envio){
+  var m = mesaPorId(mesaId);
+  if(!m || !m.pedido) return false;
+  var cambio = false;
+  m.pedido.items.forEach(function(it){
+    if((it.envio || ("v" + it.enviado)) === envio && it.estado !== "servido"){
+      it.estado = "servido"; it.servidoEn = Date.now(); cambio = true;
+    }
+  });
+  if(!cambio) return false;
+  actualizarServido(m.pedido);
+  guardar(); render();
+  return true;
 }
 function renderCocina(){
   var lista = document.getElementById("listaCocina");
-  var activos = pedidosActivos();
+  var envios = enviosCocina();
   var badge = document.getElementById("badgeCocina");
-  badge.textContent = activos.length ? "(" + activos.length + ")" : "";
-  if(!activos.length){
+  badge.textContent = envios.length ? "(" + envios.length + ")" : "";
+  if(!envios.length){
     lista.innerHTML = '<div class="tarjeta"><div class="vacio"><span class="big">' + iconoVacio("olla") + '</span>No hay pedidos en cocina.<br>Las comandas nuevas aparecen aquí solas.</div></div>';
     return;
   }
-  activos.sort(function(a,b){ return a.pedido.creado - b.pedido.creado; });
   lista.innerHTML = "";
-  activos.forEach(function(m){
-    var min = minutosDesde(m.pedido.creado);
+  envios.forEach(function(env){
+    var m = env.mesa;
+    var min = minutosDesde(env.enviado);
     var alerta = esPedidoTarde(min);
+    var adicional = m.pedido.items.some(function(it){ return it.estado === "servido"; });
     var div = document.createElement("div");
     div.className = "pedido" + (alerta ? " alerta" : "");
-    var itemsHtml = m.pedido.items.map(function(it){
-      var p = platillo(it.menuId);
-      if(!p) return "";
-      return '<div class="item-menu"><div><div class="nm">' + it.qty + ' × ' + escapeHtml(p.nombre) + '</div>' +
+    var itemsHtml = env.items.map(function(it){
+      return '<div class="item-menu"><div><div class="nm">' + it.qty + ' × ' + escapeHtml(nombreLinea(it)) + '</div>' +
         (it.nota ? '<div class="nota">Nota: ' + escapeHtml(it.nota) + '</div>' : "") + '</div></div>';
     }).join("");
     div.innerHTML = '<div class="top"><div><h3>' + escapeHtml(m.nombre) + ' · ' + m.comensales + ' comensales</h3>' +
-      '<span class="badge cocina">En cocina</span></div>' +
+      '<span class="badge cocina">En cocina</span>' + (adicional ? ' <span class="badge plus">Pedido adicional</span>' : '') + '</div>' +
       '<div class="timer' + (alerta ? ' alerta' : '') + '" data-timer="' + m.id + '">' +
       '<span class="et">desde que se pidió</span>' + min + ' min' + (alerta ? ' · ¡Tarde!' : '') + '</div></div>' +
       '<div style="margin-top:8px">' + itemsHtml + '</div>' +
       '<div style="height:10px"></div>' +
-      '<button class="btn btn-v btn-block" data-servir="' + m.id + '">✓ Marcar como servido</button>';
+      '<button class="btn btn-v btn-block" data-servir="' + m.id + '" data-envio="' + env.envio + '">✓ Marcar como servido</button>';
     div.querySelector("[data-servir]").addEventListener("click", function(){
-      m.pedido.servido = true; guardar(); render();
+      marcarEnvioServido(m.id, env.envio);
     });
     lista.appendChild(div);
   });
@@ -713,13 +946,11 @@ function renderCuenta(){
   var pct = propinaPct === null ? estado.propinaSugerida : propinaPct;
   var propina = Math.round(subtotal * pct / 100);
   var total = subtotal + propina;
-  var porPersona = Math.round(total / Math.max(1, m.comensales));
+  var porPersona = textoDivision(total, m.comensales);
   var html = '<h3 class="serif" style="font-size:17px;margin:10px 0 4px">' + escapeHtml(m.nombre) + ' · ' + m.comensales + ' comensales ' +
     '<span class="badge ' + (m.estado === "cuenta" ? "cuenta" : "cocina") + '">' + (m.estado === "cuenta" ? "Cuenta pedida" : "Ocupada") + '</span></h3>';
   m.pedido.items.forEach(function(it){
-    var p = platillo(it.menuId);
-    if(!p) return;
-    html += '<div class="total-fila"><span>' + it.qty + ' × ' + escapeHtml(p.nombre) + '</span><span>' + dinero(p.precio * it.qty) + '</span></div>';
+    html += '<div class="total-fila"><span>' + it.qty + ' × ' + escapeHtml(nombreLinea(it)) + '</span><span>' + dinero(precioLinea(it) * it.qty) + '</span></div>';
   });
   html += '<div class="total-fila"><span>Subtotal</span><span>' + dinero(subtotal) + '</span></div>';
   html += '<label>Propina</label><div class="chips" id="chipsPropina">' +
@@ -729,7 +960,7 @@ function renderCuenta(){
     '<button class="chip' + (propinaPct === null ? ' activo' : '') + '" data-propina="sug">Sugerida ' + estado.propinaSugerida + '%</button></div>';
   html += '<div class="total-fila"><span>Propina (' + pct + '%)</span><span>' + dinero(propina) + '</span></div>';
   html += '<div class="total-fila grande"><span>Total a pagar</span><span>' + dinero(total) + '</span></div>';
-  html += '<div class="total-fila"><span>Entre ' + m.comensales + ' personas</span><span><b>' + dinero(porPersona) + ' c/u</b></span></div>';
+  html += '<div class="total-fila"><span>Entre ' + m.comensales + ' personas</span><span><b>' + porPersona + '</b></span></div>';
   html += '<div style="height:14px"></div>';
   html += '<div class="fila crece"><button class="btn btn-v" id="btnCobrar">Cobrar y liberar mesa</button>' +
     '<button class="btn btn-s" id="btnWaCuenta">WhatsApp</button></div>';
@@ -748,33 +979,38 @@ function renderCuenta(){
   });
   document.getElementById("btnWaCuenta").addEventListener("click", function(){
     var lineas = m.pedido.items.map(function(it){
-      var p = platillo(it.menuId);
-      return p ? it.qty + " x " + p.nombre + " - " + dinero(p.precio * it.qty) : "";
+      return it.qty + " x " + nombreLinea(it) + " - " + dinero(precioLinea(it) * it.qty);
     }).join("\n");
     var texto = "Cuenta de " + estado.nombre + " - " + m.nombre + "\n" + lineas +
       "\nSubtotal: " + dinero(subtotal) + "\nPropina " + pct + "%: " + dinero(propina) +
-      "\nTotal: " + dinero(total) + "\n(" + dinero(porPersona) + " por persona)";
+      "\nTotal: " + dinero(total) + "\n(Entre " + m.comensales + ": " + porPersona + ")";
     window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
   });
   var pedir2 = document.getElementById("btnPedirCuenta2");
   if(pedir2) pedir2.addEventListener("click", function(){ m.estado = "cuenta"; guardar(); renderCuenta(); renderMesas(); });
 }
 function cobrarMesa(m, subtotal, propina, total){
+  if(!m || !m.pedido || !m.pedido.items.length) return;
+  /* Los montos se recalculan del pedido real: nunca se confían los
+     parámetros recibidos (podrían venir manipulados). */
+  var sub = totalPedido(m.pedido);
+  var pct = propinaPct === null ? estado.propinaSugerida : propinaPct;
+  var prop = Math.round(sub * pct / 100);
+  var tot = sub + prop;
   var venta = {
     fecha: new Date().toISOString(),
     mesa: m.nombre,
     comensales: m.comensales,
-    subtotal: subtotal, propina: propina, total: total,
+    subtotal: sub, propina: prop, total: tot,
     items: m.pedido.items.map(function(it){
-      var p = platillo(it.menuId);
-      return {nombre: p ? p.nombre : "Platillo", qty: it.qty, precio: p ? p.precio : 0};
+      return {nombre: nombreLinea(it), qty: it.qty, precio: precioLinea(it)};
     })
   };
   estado.ventas.push(venta);
   m.pedido = null; m.estado = "libre"; propinaPct = null;
   guardar(); render();
   var enEspera = listaEspera().length;
-  alert("¡Cobrado! " + m.nombre + " quedó libre. Total: " + dinero(total) +
+  alert("¡Cobrado! " + m.nombre + " quedó libre. Total: " + dinero(tot) +
     (enEspera ? "\nHay " + enEspera + " en lista de espera: avísales desde la pestaña Espera." : ""));
   mostrarVista(enEspera ? "espera" : "corte");
 }
@@ -817,7 +1053,7 @@ function editarPlatillo(p){
   var precio = prompt("Precio en MXN:", String(p.precio));
   if(precio === null) return;
   precio = parseFloat(precio);
-  if(isNaN(precio) || precio <= 0){ alert("Precio inválido."); return; }
+  if(isNaN(precio) || precio <= 0 || precio > MAX_MONTO){ alert("Precio inválido (debe estar entre $1 y $99,999,999)."); return; }
   p.nombre = nombre; p.precio = Math.round(precio);
   guardar(); renderMenu();
 }
@@ -826,7 +1062,8 @@ document.getElementById("btnAgregarPlatillo").addEventListener("click", function
   var precio = parseFloat(document.getElementById("nuevoPrecio").value);
   var cat = document.getElementById("nuevoCat").value;
   if(!nombre){ alert("Escribe el nombre del platillo."); return; }
-  if(isNaN(precio) || precio <= 0){ alert("Escribe un precio válido en MXN."); return; }
+  if(nombre.length > MAX_TEXTO){ alert("El nombre es demasiado largo (máximo 200 caracteres)."); return; }
+  if(isNaN(precio) || precio <= 0 || precio > MAX_MONTO){ alert("Escribe un precio válido en MXN (de $1 a $99,999,999)."); return; }
   estado.menu.push({id:nuevoId("m"), nombre:nombre, cat:cat, precio:Math.round(precio)});
   guardar();
   document.getElementById("nuevoNombre").value = "";
@@ -861,10 +1098,27 @@ function renderCorte(){
       }).join("")
     : '<div class="vacio">Sin cuentas cobradas hoy.</div>';
 }
+/* REST-004: antes de borrar el historial del día se descarga una copia del
+   corte (JSON). Si la descarga falla, NO se borra nada. */
+function descargarCorte(){
+  try{
+    var f = new Date();
+    var dia = f.getFullYear() + "-" + ("0" + (f.getMonth() + 1)).slice(-2) + "-" + ("0" + f.getDate()).slice(-2);
+    var total = estado.ventas.reduce(function(a,v){ return a + v.total; }, 0);
+    var json = JSON.stringify({app: "Restaurante", tipo: "corte-del-dia", dia: dia, negocio: estado.nombre, total: total, ventas: estado.ventas}, null, 2);
+    var url = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+    var a = document.createElement("a");
+    a.href = url; a.download = "corte-" + dia + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    return true;
+  }catch(e){ return false; }
+}
 document.getElementById("btnCerrarDia").addEventListener("click", function(){
   if(!estado.ventas.length){ alert("No hay ventas que cerrar hoy."); return; }
   var total = estado.ventas.reduce(function(a,v){ return a + v.total; }, 0);
-  if(confirm("¿Cerrar el día? Ventas de hoy: " + dinero(total) + " en " + estado.ventas.length + " mesas. Se borrará el historial del día.")){
+  if(confirm("¿Cerrar el día? Ventas de hoy: " + dinero(total) + " en " + estado.ventas.length + " mesas. Primero se descargará una copia del corte y luego se borrará el historial del día.")){
+    if(!descargarCorte()){ alert("No se pudo descargar la copia del corte, así que NO se cerró el día ni se borró nada."); return; }
     estado.ventas = [];
     guardar(); renderCorte();
     alert("Día cerrado. ¡Mañana será otro gran día!");
@@ -897,12 +1151,19 @@ document.getElementById("btnExportar").addEventListener("click", function(){
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 });
-document.getElementById("btnRestablecer").addEventListener("click", function(){
-  if(confirm("¿Restablecer los datos de ejemplo? Se borran tus mesas, menú y ventas actuales.")){
-    estado = datosEjemplo(); guardar(); render();
-    alert("Datos de ejemplo restablecidos.");
-  }
-});
+/* ---------- Privacidad: borrar mis datos (estándar 2026-12-06) ----------
+   Borra la ÚNICA clave de localStorage de la app (app5_restaurante_v1) y
+   deja la app en su estado inicial, como recién instalada (con los datos
+   de ejemplo que la app siembra por diseño en primera ejecución). */
+function borrarMisDatos(){
+  if(!confirm("¿Seguro que quieres borrar TODOS tus datos? Esta acción no se puede deshacer.")) return false;
+  try{ localStorage.removeItem(CLAVE); }catch(e){}
+  estado = datosEjemplo(); propinaPct = null; guardar(); render();
+  alert("Tus datos fueron borrados. La app quedó como recién instalada.");
+  return true;
+}
+document.getElementById("btnRestablecer").addEventListener("click", borrarMisDatos);
+document.getElementById("btnBorrarDatos").addEventListener("click", borrarMisDatos);
 document.getElementById("btnWaMenu").addEventListener("click", function(){
   var texto = "Menú de " + estado.nombre + "\n\n" + CATEGORIAS.map(function(cat){
     var items = estado.menu.filter(function(p){ return p.cat === cat; });
@@ -949,7 +1210,7 @@ setInterval(function(){
 
 cargar();
 render();
-window.REST = {get estado(){ return estado; }, agregarEspera: agregarEspera, avisarEspera: avisarEspera, sentarEspera: sentarEspera, quitarEspera: quitarEspera, renderEspera: renderEspera, cobrarMesa: cobrarMesa, minutosDesde: minutosDesde, dinero: dinero, esPedidoTarde: esPedidoTarde, pedidosActivos: pedidosActivos, renderCocina: renderCocina};
+window.REST = {get estado(){ return estado; }, agregarEspera: agregarEspera, avisarEspera: avisarEspera, sentarEspera: sentarEspera, quitarEspera: quitarEspera, renderEspera: renderEspera, cobrarMesa: cobrarMesa, minutosDesde: minutosDesde, dinero: dinero, esPedidoTarde: esPedidoTarde, pedidosActivos: pedidosActivos, renderCocina: renderCocina, abrirMesa: abrirMesa, agregarPlatillo: agregarPlatillo, enviosCocina: enviosCocina, marcarEnvioServido: marcarEnvioServido, totalPedido: totalPedido, renderComanda: renderComanda, renderCuenta: renderCuenta, mesaPorId: mesaPorId, normalizarPedido: normalizarPedido, borrarMisDatos: borrarMisDatos, sanitizarEstado: sanitizarEstado, MAX_MONTO: MAX_MONTO};
 </script>
 </body>
 </html>
