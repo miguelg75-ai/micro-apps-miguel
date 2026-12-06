@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lavandería — Pedidos, prendas y entregas</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --blue:#1d4ed8; --blue-d:#1e3a8a; --blue-dd:#172554; --sky:#dbeafe; --sky-soft:#eff6ff;
+    --amber:#d97706; --amber-soft:#fef3c7; --coral:#ea580c;
+    --bg:#f4f6fb; --card:#fffef9; --txt:#1e293b; --mut:#64748b; --line:#dbe3ee;
+    --red:#b91c1c; --red-bg:#fef2f2; --green:#166534; --green-bg:#dcfce7;
+    --shadow:0 1px 2px rgba(30,41,59,.06),0 10px 28px rgba(30,41,59,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#172554 0%,var(--blue-d) 45%,var(--blue) 85%,#38bdf8 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--amber)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#bfdbfe;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(30,41,59,.06)}
+  nav button{flex:1;padding:13px 2px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+  nav button:hover{color:var(--blue-d);background:var(--sky-soft)}
+  nav button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .hero-art{margin:16px 16px 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2::before{content:"\1F9FA  ";font-size:14px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--blue-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(29,78,216,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:#e8effc;color:var(--blue-d);box-shadow:none}
+  .btn.sec:hover{background:#d3e2fb}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .btn.amber{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .summary{display:flex;gap:10px;margin-bottom:14px}
+  .sum{flex:1;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--blue-d)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .pedido,.cliente,.cobro-row{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(30,41,59,.06)}
+  .pedido .top,.cliente .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .pedido .cod,.cliente .nm{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--blue-d)}
+  .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-rec{background:#dbeafe;color:#1e40af}
+  .b-proc{background:var(--amber-soft);color:#92400e}
+  .b-listo{background:var(--green-bg);color:var(--green)}
+  .b-entr{background:#e2e8f0;color:#475569}
+  .b-pag{background:var(--green-bg);color:var(--green)}
+  .b-pend{background:#fee2e2;color:#991b1b}
+  .empty{color:#5b6b82;font-size:14px;text-align:center;padding:24px 14px;background:var(--sky-soft);border:1.5px dashed #93c5fd;border-radius:12px;line-height:1.6}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .msg{font-size:14px;font-weight:700;color:var(--blue);margin-top:10px}
+  .prenda-chip{display:inline-block;background:var(--sky);color:var(--blue-d);font-size:13px;font-weight:700;padding:5px 10px;border-radius:20px;margin:4px 4px 0 0}
+  .ticket{border:2px dashed var(--blue);border-radius:16px;padding:18px;background:linear-gradient(180deg,#eff6ff,#fffef9);text-align:center}
+  .ticket h3{font-family:var(--serif);font-size:20px;color:var(--blue-d)}
+  .ticket .sub{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
+  .ticket .codigo{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:3px;color:var(--blue-d);margin:12px 0 4px}
+  .ticket table{width:100%;border-collapse:collapse;margin-top:12px;text-align:left;font-size:13px}
+  .ticket th,.ticket td{padding:7px 6px;border-bottom:1px solid var(--line)}
+  .ticket th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+  .ticket .total-row td{font-weight:800;color:var(--blue-d)}
+  .priv{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:16px;font-size:13px;line-height:1.7;color:#334155}
+  .priv b{color:var(--blue-d)}
+  @media print{body{background:#fff}body *{visibility:hidden}#ticket,#ticket *{visibility:visible}#ticket{position:absolute;left:0;top:0;width:100%;border:2px dashed #1d4ed8}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="#93c5fd" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="#dbeafe" opacity=".9"/><circle cx="16" cy="5" r="2.2" fill="#bfdbfe" opacity=".9"/><circle cx="12" cy="14" r="4.4" fill="#dbeafe" opacity=".8"/><circle cx="19" cy="15" r="2.6" fill="#93c5fd" opacity=".9"/><circle cx="5" cy="16" r="2" fill="#bfdbfe" opacity=".8"/></svg> <span id="bizNameHead">Lavandería Burbujas</span></h1>
+  <p>Pedidos, prendas y entregas — todo en un solo lugar</p>
+</header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Burbujas de lavandería y ropa limpia">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="12" fill="#ffffff" opacity=".7" stroke="#93c5fd" stroke-width="2"/><circle cx="565" cy="30" r="9" fill="#ffffff" opacity=".7" stroke="#93c5fd" stroke-width="2"/><circle cx="590" cy="84" r="6" fill="#ffffff" opacity=".6" stroke="#93c5fd" stroke-width="2"/><circle cx="52" cy="86" r="7" fill="#ffffff" opacity=".6" stroke="#93c5fd" stroke-width="2"/>
+<g fill="#1d4ed8"><circle cx="300" cy="46" r="8"/><circle cx="282" cy="34" r="5"/><circle cx="318" cy="34" r="5"/><circle cx="300" cy="60" r="6"/></g>
+<g fill="#d97706"><circle cx="420" cy="52" r="7"/><circle cx="406" cy="42" r="4.5"/><circle cx="434" cy="42" r="4.5"/><circle cx="420" cy="64" r="5"/></g>
+<rect x="150" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#dbe3ee" stroke-width="2"/>
+<path d="M162 61h14m-7-7v14" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+<text x="182" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#1e3a8a">LAV</text>
+<rect x="470" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#dbe3ee" stroke-width="2"/>
+<path d="M482 61h14m-7-7v14" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+<text x="502" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#1e3a8a">QR</text>
+</svg></div>
+<nav>
+  <button id="tabPedidos" class="on" onclick="showTab('pedidos')">Pedidos</button>
+  <button id="tabClientes" onclick="showTab('clientes')">Clientes</button>
+  <button id="tabCobro" onclick="showTab('cobro')">Cobro</button>
+  <button id="tabTicket" onclick="showTab('ticket')">Ticket</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- PEDIDOS -->
+  <section id="view-pedidos">
+    <div class="summary">
+      <div class="sum"><b id="sumPedidos">0</b><span>pedidos</span></div>
+      <div class="sum"><b id="sumListos">0</b><span>listos</span></div>
+      <div class="sum"><b id="sumPorCobrar">$0</b><span>por cobrar</span></div>
+    </div>
+    <div class="card">
+      <h2>Pedidos</h2>
+      <div id="listaPedidos"></div>
+    </div>
+    <div class="card">
+      <h2>Nuevo pedido</h2>
+      <form id="formPedido">
+        <label for="pedCliente">Cliente</label>
+        <select id="pedCliente"></select>
+        <label for="pedServicio">Servicio</label>
+        <select id="pedServicio"><option>Lavado</option><option>Planchado</option><option>Tintorería</option><option>Lavado y planchado</option></select>
+        <label>Prendas del pedido</label>
+        <div class="row">
+          <div><select id="prendaTipo"><option>Camisa</option><option>Pantalón</option><option>Vestido</option><option>Traje</option><option>Blusa</option><option>Falda</option><option>Cobija</option><option>Edredón</option><option>Cortina</option><option>Otra</option></select></div>
+          <div><input id="prendaCant" type="number" min="1" value="1" aria-label="Cantidad de prendas"></div>
+        </div>
+        <button class="btn sec" id="btnAgregarPrenda" type="button">Agregar prenda</button>
+        <div id="listaPrendasNuevas" style="margin-top:10px"></div>
+        <div class="row">
+          <div><label for="pedFecha">Fecha de entrega</label><input id="pedFecha" type="date" required></div>
+          <div><label for="pedTotal">Total ($ MXN)</label><input id="pedTotal" type="number" min="0" step="1" required placeholder="Ej. 180"></div>
+        </div>
+        <label for="pedAnticipo">Anticipo ($ MXN)</label>
+        <input id="pedAnticipo" type="number" min="0" step="1" value="0">
+        <button class="btn" type="submit">Guardar pedido</button>
+        <p class="hint">Al guardar, el pedido recibe su código de entrega único (LAV-0001, LAV-0002...) y queda en estado Recibido.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="view-clientes" class="hidden">
+    <div class="card">
+      <h2>Clientes</h2>
+      <div id="listaClientes"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <label for="cliNombre">Nombre del cliente</label>
+        <input id="cliNombre" required placeholder="Ej. María López">
+        <label for="cliTelefono">Teléfono (WhatsApp)</label>
+        <input id="cliTelefono" inputmode="tel" required placeholder="Ej. 3311223344">
+        <button class="btn" type="submit">Guardar cliente</button>
+        <p class="hint">El teléfono se usa solo para avisar cuando su pedido está listo.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- COBRO -->
+  <section id="view-cobro" class="hidden">
+    <div class="summary">
+      <div class="sum"><b id="sumCobrado">$0</b><span>cobrado</span></div>
+      <div class="sum"><b id="sumPendiente">$0</b><span>por cobrar</span></div>
+      <div class="sum"><b id="sumPedidosCobro">0</b><span>pedidos</span></div>
+    </div>
+    <div class="card">
+      <h2>Cobros por pedido</h2>
+      <div id="listaCobro"></div>
+    </div>
+  </section>
+
+  <!-- TICKET -->
+  <section id="view-ticket" class="hidden">
+    <div class="card">
+      <h2>Ticket con código de entrega</h2>
+      <label for="ticketPedido">Pedido</label>
+      <select id="ticketPedido"></select>
+      <div id="ticket" class="ticket" style="margin-top:14px"></div>
+      <button class="btn amber" id="btnImprimirTicket" type="button">Imprimir ticket</button>
+      <button class="btn wa" id="btnCompartirTicket" type="button">Enviar ticket por WhatsApp</button>
+      <p class="hint">El cliente presenta este código al recoger su pedido. El ticket se imprime en la lavandería y se entrega con la ropa.</p>
+    </div>
+  </section>
+
+  <!-- AJUSTES / PRIVACIDAD -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Nombre del negocio</h2>
+      <label for="bizNameInput">Nombre que aparece en el encabezado, en los tickets y en los mensajes</label>
+      <input id="bizNameInput" placeholder="Lavandería Burbujas">
+      <button class="btn" id="btnGuardarNombre" type="button">Guardar nombre</button>
+      <p class="msg" id="ajustesMsg"></p>
+    </div>
+    <div class="card" id="privacidad">
+      <h2>Privacidad</h2>
+      <div class="priv">
+        <p><b>Qué datos se guardan:</b> solo los pedidos, las prendas, los
+        clientes y los cobros que tú registras en esta app, y el nombre de
+        tu negocio.</p>
+        <p><b>Dónde se guardan:</b> únicamente en este equipo, en el
+        almacenamiento local del navegador. No hay servidor, no hay cuentas y
+        ningún dato sale de tu equipo salvo los mensajes de WhatsApp que tú
+        decides enviar.</p>
+        <p><b>Datos de demostración:</b> al abrir la app por primera vez se
+        muestran pedidos, clientes y cobros ficticios solo como ejemplo. Si
+        usas "Borrar mis datos", tus datos reales se borran por completo de
+        este equipo; al volver a abrir la app solo se resiembran los datos
+        ficticios de demostración, nunca tus datos reales.</p>
+        <p><b>Contacto:</b> Miguel Ángel González,
+        miguelg75@hotmail.com. Vendedor del agente y de la app, con 30 años de
+        experiencia como analista programador.</p>
+      </div>
+      <button class="btn danger" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint">Borra TODOS los datos de esta app de este equipo: pedidos, prendas, clientes, cobros y nombre del negocio. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY = 'app_lavanderia_v1';
+var ESTADOS = ['Recibido', 'En proceso', 'Listo', 'Entregado'];
+
+function seed(){
+  return {
+    bizName: 'Lavandería Burbujas',
+    clientes: [
+      {id:'cl1', nombre:'María López', telefono:'3311223344'},
+      {id:'cl2', nombre:'Juan Pérez', telefono:'3322334455'},
+      {id:'cl3', nombre:'Ana Torres', telefono:'3333445566'}
+    ],
+    pedidos: [
+      {id:'p1', codigo:'LAV-0001', clienteId:'cl1', prendas:[{tipo:'Camisa',cantidad:3},{tipo:'Pantalón',cantidad:2}], servicio:'Lavado', fechaEntrega:'2026-12-07', estado:'Recibido', total:180, anticipo:0, pagado:false},
+      {id:'p2', codigo:'LAV-0002', clienteId:'cl2', prendas:[{tipo:'Traje',cantidad:1}], servicio:'Tintorería', fechaEntrega:'2026-12-08', estado:'En proceso', total:250, anticipo:100, pagado:false},
+      {id:'p3', codigo:'LAV-0003', clienteId:'cl3', prendas:[{tipo:'Camisa',cantidad:5},{tipo:'Vestido',cantidad:1}], servicio:'Planchado', fechaEntrega:'2026-12-06', estado:'Listo', total:150, anticipo:150, pagado:true}
+    ]
+  };
+}
+
+/* Valida y repara el estado guardado tramo por tramo. Un estado parcial
+   (por ejemplo {"bizName":"x"}) o corrupto no debe dejar la app en blanco
+   con un error de JS: en ese caso se cae a los datos por defecto. Los
+   elementos anidados corruptos (un pedido null, prendas=[null], una
+   prenda sin tipo o sin cantidad, un cliente incompleto) se descartan o
+   se resiembran con valores por defecto, sin error y sin perder el resto
+   de los datos. Devuelve null solo si la estructura superior no sirve. */
+function prendaValida(pr){
+  return pr && typeof pr === 'object' && typeof pr.tipo === 'string' && pr.tipo !== '' &&
+    typeof pr.cantidad === 'number' && isFinite(pr.cantidad) && pr.cantidad > 0;
+}
+function sanitizarEstado(s){
+  if (!s || typeof s !== 'object') return null;
+  if (typeof s.bizName !== 'string') s.bizName = '';
+  if (!Array.isArray(s.clientes) || !Array.isArray(s.pedidos)) return null;
+  var reparado = false;
+  var clientes = [];
+  s.clientes.forEach(function(c){
+    if (c && typeof c === 'object' && typeof c.id === 'string' &&
+        typeof c.nombre === 'string' && typeof c.telefono === 'string') clientes.push(c);
+    else reparado = true;
+  });
+  var pedidos = [];
+  s.pedidos.forEach(function(p){
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' ||
+        typeof p.codigo !== 'string' || typeof p.clienteId !== 'string' ||
+        typeof p.servicio !== 'string' ||
+        typeof p.estado !== 'string' || typeof p.total !== 'number' ||
+        !isFinite(p.total)) { reparado = true; return; }
+    if (!Array.isArray(p.prendas)){ p.prendas = []; reparado = true; }
+    var prendas = [];
+    p.prendas.forEach(function(pr){
+      if (prendaValida(pr)) prendas.push(pr);
+      else reparado = true;
+    });
+    p.prendas = prendas;
+    if (typeof p.fechaEntrega !== 'string'){ p.fechaEntrega = ''; reparado = true; }
+    if (typeof p.anticipo !== 'number' || !isFinite(p.anticipo)){ p.anticipo = 0; reparado = true; }
+    if (typeof p.pagado !== 'boolean'){ p.pagado = false; reparado = true; }
+    if (typeof p.deuda !== 'number' || !isFinite(p.deuda)){ p.deuda = 0; reparado = true; }
+    pedidos.push(p);
+  });
+  return {estado: {bizName: s.bizName, clientes: clientes, pedidos: pedidos}, reparado: reparado};
+}
+function loadState(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    var r = sanitizarEstado(s);
+    if (!r) return null;
+    if (r.reparado){
+      try { window.localStorage.setItem(KEY, JSON.stringify(r.estado)); } catch (e2) {}
+    }
+    return r.estado;
+  } catch (e) { return null; }
+}
+/* Relee el storage antes de guardar: si otra pestaña guardó mientras tanto,
+   sus cambios no se pierden. Si la clave ya no existe (datos borrados en
+   otra pestaña), se parte de un estado vacío. */
+function reloadFromStorage(){
+  var s = loadState();
+  if (s){ state = s; }
+  else if (window.localStorage.getItem(KEY) === null){
+    state = {bizName:'', clientes:[], pedidos:[]};
+  }
+  window.state = state;
+}
+
+var state = loadState();
+if (!state){
+  state = seed();
+  save();
+}
+window.state = state;
+var prendasNuevas = [];
+
+/* Guardar en 3 pasos: preparar → guardar → verificar con lectura.
+   Devuelve true solo si la lectura posterior coincide con lo guardado.
+   Si falla, NO se confirma el alta ni el cobro: quien llama debe avisar
+   del error y no mostrar el mensaje de éxito. */
+function save(){
+  try {
+    var raw = JSON.stringify(state);
+    window.localStorage.setItem(KEY, raw);
+    var back = window.localStorage.getItem(KEY);
+    if (back !== raw){ throw new Error('la verificación de guardado falló'); }
+    window.state = state;
+    return true;
+  } catch (e) {
+    window.lastSaveError = e && e.message ? e.message : String(e);
+    return false;
+  }
+}
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function fmtFecha(iso){
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function fmtDinero(n){ return '$' + Number(n || 0) + ' MXN'; }
+function clientePorId(id){
+  for (var i=0;i<state.clientes.length;i++){ if (state.clientes[i].id===id) return state.clientes[i]; }
+  return null;
+}
+function pedidoPorId(id){
+  for (var i=0;i<state.pedidos.length;i++){ if (state.pedidos[i].id===id) return state.pedidos[i]; }
+  return null;
+}
+function saldoPedido(p){ return Math.max(0, Number(p.total || 0) - (p.pagado ? Number(p.total || 0) : Number(p.anticipo || 0))); }
+function cobradoPedido(p){ return p.pagado ? Number(p.total || 0) : Number(p.anticipo || 0); }
+/* El siguiente código se calcula siempre desde el MÁXIMO código existente
+   en el storage (releído antes), nunca desde un contador en memoria: así
+   dos pestañas no duplican códigos ni pierden pedidos. */
+function siguienteCodigo(){
+  reloadFromStorage();
+  var max = 0;
+  state.pedidos.forEach(function(p){
+    var m = /^LAV-(\d+)$/.exec(p.codigo || '');
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return 'LAV-' + String(max + 1).padStart(4, '0');
+}
+function estadoCls(estado){
+  if (estado === 'Recibido') return 'b-rec';
+  if (estado === 'En proceso') return 'b-proc';
+  if (estado === 'Listo') return 'b-listo';
+  return 'b-entr';
+}
+/* Teléfono mexicano válido: 10 dígitos. Acepta "3311223344",
+   "+52 33 1122 3344" (52 + 10 dígitos) y "521 33..." (móvil, 521 + 10).
+   Rechaza "044..." (clave de larga distancia, no es parte del número),
+   números cortos o con letras: devuelve null y el llamador NO arma wa.me. */
+function normalizarTelefono(t){
+  var d = String(t||'').replace(/\D/g,'');
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  else if (d.length !== 10) return null;
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+}
+function waUrl(telefono, mensaje){
+  var n = normalizarTelefono(telefono);
+  if (!n) return null;
+  return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(mensaje);
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function badge(txt, cls){
+  return el('span', 'badge ' + cls, txt);
+}
+function btnSm(txt, cls, fn){
+  var b = el('button', 'btn sm ' + (cls||''), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function clearBox(node){ while (node.firstChild) node.removeChild(node.firstChild); }
+function prendasTexto(prendas){
+  return (prendas || []).filter(function(pr){ return prendaValida(pr); }).map(function(pr){ return pr.cantidad + ' × ' + pr.tipo; }).join(', ');
+}
+function mensajeListo(p, c){
+  var saldo = saldoPedido(p);
+  var msg = 'Hola ' + c.nombre + ', ¡tu pedido ' + p.codigo + ' ya está listo en ' + state.bizName + '! Puedes recogerlo presentando tu código de entrega: ' + p.codigo + '.';
+  if (saldo > 0){ msg += ' Saldo pendiente al recoger: ' + fmtDinero(saldo) + '.'; }
+  else { msg += ' Ya está pagado, solo ven a recogerlo.'; }
+  msg += ' ¡Te esperamos!';
+  return msg;
+}
+/* Avanza Recibido -> En proceso -> Listo. Nunca avanza a Entregado por
+   aquí: la entrega exige verificar el código del ticket (entregarPedido).
+   Relee el storage antes de escribir y solo avisa por WhatsApp si el
+   cambio quedó guardado y verificado. */
+function avanzarEstado(p){
+  reloadFromStorage();
+  var actual = pedidoPorId(p.id);
+  if (!actual) return;
+  var idx = ESTADOS.indexOf(actual.estado);
+  if (idx < 0 || idx >= ESTADOS.length - 2) return;
+  var previo = actual.estado;
+  actual.estado = ESTADOS[idx + 1];
+  if (!save()){
+    actual.estado = previo;
+    window.alert('No se pudo guardar el cambio de estado. Inténtalo de nuevo.');
+    renderAll();
+    return;
+  }
+  renderAll();
+  if (actual.estado === 'Listo'){
+    var c = clientePorId(actual.clienteId);
+    if (c){
+      var urlListo = waUrl(c.telefono, mensajeListo(actual, c));
+      if (urlListo){ window.open(urlListo, '_blank'); }
+      else { window.alert('El teléfono de ' + c.nombre + ' no es válido. Revisa su ficha antes de avisarle por WhatsApp.'); }
+    }
+  }
+}
+/* Marca un pedido como pagado (y liquida cualquier deuda registrada).
+   Relee el storage antes de escribir y no confirma si no quedó guardado. */
+function marcarPagado(p){
+  reloadFromStorage();
+  var actual = pedidoPorId(p.id);
+  if (!actual) return;
+  var pagadoPrevio = actual.pagado;
+  var deudaPrevia = actual.deuda || 0;
+  actual.pagado = true;
+  actual.deuda = 0;
+  if (!save()){
+    actual.pagado = pagadoPrevio;
+    actual.deuda = deudaPrevia;
+    window.alert('No se pudo guardar el cobro. Inténtalo de nuevo.');
+    renderAll();
+    return;
+  }
+  renderAll();
+}
+/* Entregar exige DOS cosas: el código del ticket y el saldo pagado. Si hay
+   saldo pendiente, solo se entrega si el negocio lo registra como deuda
+   del cliente (con confirmación explícita). Sin código correcto no hay
+   entrega, y sin guardar la entrega no se confirma nada. */
+function entregarPedido(p, codigoIngresado){
+  reloadFromStorage();
+  var actual = pedidoPorId(p.id);
+  if (!actual) return;
+  if (actual.estado !== 'Listo'){
+    window.alert('Este pedido ya no está en estado Listo.');
+    return;
+  }
+  var codigo = String(codigoIngresado || '').trim().toUpperCase();
+  if (!codigo){
+    window.alert('Escribe el código del ticket para entregar el pedido.');
+    return;
+  }
+  if (codigo !== actual.codigo){
+    window.alert('El código no coincide con el ticket de este pedido (' + actual.codigo + '). Revisa el código y vuelve a intentarlo.');
+    return;
+  }
+  var saldo = saldoPedido(actual);
+  var deudaPrevia = actual.deuda || 0;
+  if (saldo > 0){
+    if (!window.confirm('Este pedido tiene un saldo pendiente de ' + fmtDinero(saldo) + '. ¿Registrar ese saldo como deuda del cliente y entregar el pedido?')){
+      return;
+    }
+    actual.deuda = saldo;
+  }
+  actual.estado = 'Entregado';
+  if (!save()){
+    actual.estado = 'Listo';
+    actual.deuda = deudaPrevia;
+    window.alert('No se pudo guardar la entrega. Inténtalo de nuevo.');
+    renderAll();
+    return;
+  }
+  renderAll();
+  window.alert('Pedido ' + actual.codigo + ' entregado.' + (saldo > 0 ? ' Saldo de ' + fmtDinero(saldo) + ' registrado como deuda del cliente.' : ''));
+}
+
+/* ---- Render ---- */
+function renderResumen(){
+  document.getElementById('sumPedidos').textContent = String(state.pedidos.length);
+  var listos = 0, porCobrar = 0;
+  state.pedidos.forEach(function(p){
+    if (p.estado === 'Listo') listos++;
+    porCobrar += saldoPedido(p);
+  });
+  document.getElementById('sumListos').textContent = String(listos);
+  document.getElementById('sumPorCobrar').textContent = '$' + porCobrar;
+}
+function fillClientesSelect(sel, placeholder){
+  clearBox(sel);
+  if (placeholder){ sel.appendChild(el('option', null, placeholder)); }
+  state.clientes.forEach(function(c){
+    var o = el('option', null, c.nombre + ' — ' + c.telefono);
+    o.value = c.id;
+    sel.appendChild(o);
+  });
+}
+function renderPrendasNuevas(){
+  var box = document.getElementById('listaPrendasNuevas');
+  clearBox(box);
+  if (!prendasNuevas.length){
+    box.appendChild(el('p','hint','Aún no agregas prendas a este pedido.'));
+    return;
+  }
+  prendasNuevas.forEach(function(pr, i){
+    var chip = el('span','prenda-chip', pr.cantidad + ' × ' + pr.tipo);
+    chip.title = 'Toca para quitar';
+    chip.style.cursor = 'pointer';
+    chip.addEventListener('click', function(){ prendasNuevas.splice(i, 1); renderPrendasNuevas(); });
+    box.appendChild(chip);
+  });
+}
+function renderPedidos(){
+  var box = document.getElementById('listaPedidos');
+  clearBox(box);
+  if (!state.pedidos.length){ box.appendChild(el('p','empty','Aún no hay pedidos registrados. Crea el primero con el formulario de abajo.')); return; }
+  state.pedidos.forEach(function(p){
+    var c = clientePorId(p.clienteId);
+    var card = el('div','pedido');
+    var top = el('div','top');
+    top.appendChild(el('div','cod', p.codigo));
+    top.appendChild(badge(p.estado, estadoCls(p.estado)));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Cliente: ' + (c ? c.nombre : '—') + ' · Tel: ' + (c ? c.telefono : '—')));
+    card.appendChild(el('div','meta', 'Servicio: ' + p.servicio + ' · Entrega: ' + fmtFecha(p.fechaEntrega)));
+    card.appendChild(el('div','meta', 'Prendas: ' + prendasTexto(p.prendas)));
+    var metaCobro = 'Total: ' + fmtDinero(p.total) + ' · Anticipo: ' + fmtDinero(p.anticipo) + ' · Saldo: ' + fmtDinero(saldoPedido(p)) + ' · ' + (p.pagado ? 'Pagado' : 'Pendiente de pago');
+    if (p.deuda > 0){ metaCobro += ' · Deuda registrada: ' + fmtDinero(p.deuda); }
+    card.appendChild(el('div','meta', metaCobro));
+    var idx = ESTADOS.indexOf(p.estado);
+    if (idx >= 0 && idx < ESTADOS.length - 2){
+      var sig = ESTADOS[idx + 1];
+      card.appendChild(btnSm(sig === 'Listo' ? 'Marcar listo (avisar por WhatsApp)' : 'Pasar a ' + sig, sig === 'Listo' ? 'wa' : '', function(){ avanzarEstado(p); }));
+    }
+    if (p.estado === 'Listo'){
+      var wrapEntrega = el('div', null);
+      var inputCodigo = document.createElement('input');
+      inputCodigo.type = 'text';
+      inputCodigo.className = 'input-codigo-entrega';
+      inputCodigo.placeholder = 'Código del ticket (ej. ' + p.codigo + ')';
+      inputCodigo.setAttribute('aria-label', 'Código del ticket para entregar el pedido ' + p.codigo);
+      wrapEntrega.appendChild(inputCodigo);
+      wrapEntrega.appendChild(el('p','hint','Para entregar: el cliente presenta el código de su ticket y el saldo debe estar pagado; si no, se registra como deuda del cliente.'));
+      wrapEntrega.appendChild(btnSm('Entregar (verificar código)', 'amber', function(){ entregarPedido(p, inputCodigo.value); }));
+      card.appendChild(wrapEntrega);
+    }
+    if (!p.pagado && saldoPedido(p) > 0){
+      card.appendChild(btnSm('Marcar pagado', 'amber', function(){ marcarPagado(p); }));
+    }
+    card.appendChild(btnSm('Ver ticket', 'sec', function(){
+      showTab('ticket');
+      document.getElementById('ticketPedido').value = p.id;
+      renderTicket();
+    }));
+    card.appendChild(btnSm('WhatsApp', 'wa', function(){
+      if (!c) return;
+      var urlPed = waUrl(c.telefono, 'Hola ' + c.nombre + ', le escribe ' + state.bizName + ' sobre su pedido ' + p.codigo + ' (' + p.estado + ').');
+      if (urlPed){ window.open(urlPed, '_blank'); }
+      else { window.alert('El teléfono de ' + c.nombre + ' no es válido. Revisa su ficha antes de escribirle por WhatsApp.'); }
+    }));
+    box.appendChild(card);
+  });
+}
+function renderClientes(){
+  var box = document.getElementById('listaClientes');
+  clearBox(box);
+  if (!state.clientes.length){ box.appendChild(el('p','empty','Aún no hay clientes registrados.')); return; }
+  state.clientes.forEach(function(c){
+    var nPedidos = state.pedidos.filter(function(p){ return p.clienteId === c.id; }).length;
+    var card = el('div','cliente');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', c.nombre));
+    top.appendChild(badge(nPedidos + (nPedidos === 1 ? ' pedido' : ' pedidos'), 'b-rec'));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Teléfono: ' + c.telefono));
+    card.appendChild(btnSm('WhatsApp', 'wa', function(){
+      var urlCli = waUrl(c.telefono, 'Hola ' + c.nombre + ', le escribe ' + state.bizName + '.');
+      if (urlCli){ window.open(urlCli, '_blank'); }
+      else { window.alert('El teléfono de ' + c.nombre + ' no es válido. Revisa su ficha antes de escribirle por WhatsApp.'); }
+    }));
+    box.appendChild(card);
+  });
+}
+function renderCobro(){
+  var cobrado = 0, pendiente = 0;
+  state.pedidos.forEach(function(p){ cobrado += cobradoPedido(p); pendiente += saldoPedido(p); });
+  document.getElementById('sumCobrado').textContent = '$' + cobrado;
+  document.getElementById('sumPendiente').textContent = '$' + pendiente;
+  document.getElementById('sumPedidosCobro').textContent = String(state.pedidos.length);
+  var box = document.getElementById('listaCobro');
+  clearBox(box);
+  if (!state.pedidos.length){ box.appendChild(el('p','empty','Aún no hay pedidos para cobrar.')); return; }
+  state.pedidos.forEach(function(p){
+    var c = clientePorId(p.clienteId);
+    var row = el('div','cobro-row');
+    var top = el('div','top');
+    top.appendChild(el('div','cod', p.codigo + ' · ' + (c ? c.nombre : '—')));
+    top.appendChild(badge(p.pagado ? 'Pagado' : 'Pendiente', p.pagado ? 'b-pag' : 'b-pend'));
+    row.appendChild(top);
+    var metaRow = 'Total: ' + fmtDinero(p.total) + ' · Anticipo: ' + fmtDinero(p.anticipo) + ' · Saldo: ' + fmtDinero(saldoPedido(p));
+    if (p.deuda > 0){ metaRow += ' · Deuda registrada: ' + fmtDinero(p.deuda); }
+    row.appendChild(el('div','meta', metaRow));
+    row.appendChild(el('div','meta', 'Estado del pedido: ' + p.estado + ' · Entrega: ' + fmtFecha(p.fechaEntrega)));
+    if (!p.pagado && saldoPedido(p) > 0){
+      row.appendChild(btnSm('Marcar pagado', 'amber', function(){ marcarPagado(p); }));
+    }
+    box.appendChild(row);
+  });
+}
+function renderTicket(){
+  var sel = document.getElementById('ticketPedido');
+  var box = document.getElementById('ticket');
+  clearBox(box);
+  var p = pedidoPorId(sel.value) || state.pedidos[0];
+  if (!p){
+    box.appendChild(el('p','empty','Registra un pedido para ver su ticket.'));
+    return;
+  }
+  sel.value = p.id;
+  var c = clientePorId(p.clienteId);
+  box.appendChild(el('h3', null, state.bizName));
+  box.appendChild(el('p','sub','Ticket de entrega — presenta este código al recoger'));
+  box.appendChild(el('div','codigo', p.codigo));
+  box.appendChild(el('p','sub','Cliente: ' + (c ? c.nombre : '—') + ' · Tel: ' + (c ? c.telefono : '—')));
+  box.appendChild(el('p','sub','Servicio: ' + p.servicio + ' · Entrega: ' + fmtFecha(p.fechaEntrega) + ' · Estado: ' + p.estado));
+  var table = document.createElement('table');
+  var thead = document.createElement('thead');
+  var trH = document.createElement('tr');
+  ['Prenda','Cantidad'].forEach(function(t){ trH.appendChild(el('th', null, t)); });
+  thead.appendChild(trH); table.appendChild(thead);
+  var tbody = document.createElement('tbody');
+  p.prendas.forEach(function(pr){
+    if (!prendaValida(pr)) return;
+    var tr = document.createElement('tr');
+    tr.appendChild(el('td', null, pr.tipo));
+    tr.appendChild(el('td', null, String(pr.cantidad)));
+    tbody.appendChild(tr);
+  });
+  var trT = document.createElement('tr');
+  trT.className = 'total-row';
+  trT.appendChild(el('td', null, 'Total'));
+  trT.appendChild(el('td', null, fmtDinero(p.total)));
+  tbody.appendChild(trT);
+  var trA = document.createElement('tr');
+  trA.appendChild(el('td', null, 'Anticipo'));
+  trA.appendChild(el('td', null, fmtDinero(p.anticipo)));
+  tbody.appendChild(trA);
+  var trS = document.createElement('tr');
+  trS.className = 'total-row';
+  trS.appendChild(el('td', null, 'Saldo al recoger'));
+  trS.appendChild(el('td', null, fmtDinero(saldoPedido(p))));
+  tbody.appendChild(trS);
+  table.appendChild(tbody);
+  box.appendChild(table);
+  box.appendChild(el('p','sub','Gracias por su preferencia. Conserve este ticket.'));
+}
+function renderAll(){
+  document.getElementById('bizNameHead').textContent = state.bizName || 'Mi Lavandería';
+  document.getElementById('bizNameInput').value = state.bizName || '';
+  fillClientesSelect(document.getElementById('pedCliente'));
+  var selTicket = document.getElementById('ticketPedido');
+  clearBox(selTicket);
+  state.pedidos.forEach(function(p){
+    var c = clientePorId(p.clienteId);
+    var o = el('option', null, p.codigo + ' — ' + (c ? c.nombre : '—') + ' (' + p.estado + ')');
+    o.value = p.id;
+    selTicket.appendChild(o);
+  });
+  renderResumen();
+  renderPedidos();
+  renderClientes();
+  renderCobro();
+  renderTicket();
+  renderPrendasNuevas();
+}
+window.showTab = function(tab){
+  ['pedidos','clientes','cobro','ticket','ajustes'].forEach(function(t){
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    var b = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (b) b.classList.toggle('on', t === tab);
+  });
+};
+
+/* ---- Formularios ---- */
+document.getElementById('btnAgregarPrenda').addEventListener('click', function(){
+  var tipo = document.getElementById('prendaTipo').value;
+  var cant = parseInt(document.getElementById('prendaCant').value, 10);
+  if (!tipo || !cant || cant < 1){ window.alert('Elige el tipo de prenda y una cantidad mayor a 0.'); return; }
+  prendasNuevas.push({tipo: tipo, cantidad: cant});
+  renderPrendasNuevas();
+});
+document.getElementById('formPedido').addEventListener('submit', function(e){
+  e.preventDefault();
+  var clienteId = document.getElementById('pedCliente').value;
+  var servicio = document.getElementById('pedServicio').value;
+  var fecha = document.getElementById('pedFecha').value;
+  var total = parseInt(document.getElementById('pedTotal').value, 10);
+  var anticipo = parseInt(document.getElementById('pedAnticipo').value, 10) || 0;
+  if (!clienteId || !fecha || isNaN(total) || total < 0){ window.alert('Completa cliente, fecha de entrega y total.'); return; }
+  if (!prendasNuevas.length){ window.alert('Agrega al menos una prenda al pedido.'); return; }
+  if (anticipo > total){ window.alert('El anticipo no puede ser mayor que el total.'); return; }
+  reloadFromStorage();
+  var codigo = siguienteCodigo();
+  var nuevo = {
+    id: uid('p'), codigo: codigo, clienteId: clienteId,
+    prendas: prendasNuevas.slice(), servicio: servicio,
+    fechaEntrega: fecha, estado: 'Recibido',
+    total: total, anticipo: anticipo, pagado: anticipo >= total && total > 0
+  };
+  state.pedidos.push(nuevo);
+  if (!save()){
+    state.pedidos.pop();
+    window.alert('No se pudo guardar el pedido. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  prendasNuevas = [];
+  renderAll();
+  e.target.reset();
+  document.getElementById('pedAnticipo').value = '0';
+  document.getElementById('prendaCant').value = '1';
+  window.alert('Pedido guardado con código de entrega: ' + codigo);
+});
+document.getElementById('formCliente').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('cliNombre').value.trim();
+  var tel = document.getElementById('cliTelefono').value.trim();
+  if (!nombre || !tel){ window.alert('Completa nombre y teléfono del cliente.'); return; }
+  var telNorm = normalizarTelefono(tel);
+  if (!telNorm){ window.alert('Teléfono no válido. Escribe un teléfono mexicano de 10 dígitos (ej. 3311223344, con o sin +52). No se guardó el cliente.'); return; }
+  reloadFromStorage();
+  var nuevoCliente = {id: uid('cl'), nombre: nombre, telefono: telNorm};
+  state.clientes.push(nuevoCliente);
+  if (!save()){
+    state.clientes.pop();
+    window.alert('No se pudo guardar el cliente. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  e.target.reset();
+  window.alert('Cliente guardado: ' + nombre);
+});
+
+/* ---- Ticket: select, imprimir, compartir ---- */
+document.getElementById('ticketPedido').addEventListener('change', renderTicket);
+document.getElementById('btnImprimirTicket').addEventListener('click', function(){ window.print(); });
+document.getElementById('btnCompartirTicket').addEventListener('click', function(){
+  var p = pedidoPorId(document.getElementById('ticketPedido').value) || state.pedidos[0];
+  if (!p){ window.alert('Registra un pedido primero.'); return; }
+  var c = clientePorId(p.clienteId);
+  if (!c){ window.alert('El pedido no tiene cliente.'); return; }
+  var msg = 'Ticket de ' + state.bizName + ' — Pedido ' + p.codigo + ' (' + p.estado + ')\nPrendas: ' + prendasTexto(p.prendas) + '\nServicio: ' + p.servicio + ' · Entrega: ' + fmtFecha(p.fechaEntrega) + '\nTotal: ' + fmtDinero(p.total) + ' · Saldo: ' + fmtDinero(saldoPedido(p)) + '\nPresenta este código al recoger: ' + p.codigo;
+  var urlTicket = waUrl(c.telefono, msg);
+  if (!urlTicket){ window.alert('El teléfono de ' + c.nombre + ' no es válido. Revisa su ficha antes de compartir el ticket por WhatsApp.'); return; }
+  window.open(urlTicket, '_blank');
+});
+
+/* ---- Ajustes: nombre y borrar datos ---- */
+document.getElementById('btnGuardarNombre').addEventListener('click', function(){
+  var v = document.getElementById('bizNameInput').value.trim();
+  if (!v){ window.alert('Escribe el nombre del negocio.'); return; }
+  reloadFromStorage();
+  var nombrePrevio = state.bizName;
+  state.bizName = v;
+  if (!save()){
+    state.bizName = nombrePrevio;
+    window.alert('No se pudo guardar el nombre. Inténtalo de nuevo.');
+    renderAll();
+    return;
+  }
+  renderAll();
+  document.getElementById('ajustesMsg').textContent = 'Nombre guardado: ' + v;
+});
+document.getElementById('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Borrar TODOS los datos de esta app (pedidos, prendas, clientes y cobros)? Esta acción no se puede deshacer.')) return;
+  var keys = [];
+  for (var i=0;i<window.localStorage.length;i++){ var k = window.localStorage.key(i); if (k && k.indexOf('app_lavanderia') === 0) keys.push(k); }
+  keys.forEach(function(k){ window.localStorage.removeItem(k); });
+  state = {bizName:'', clientes:[], pedidos:[]};
+  prendasNuevas = [];
+  window.state = state;
+  renderAll();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
