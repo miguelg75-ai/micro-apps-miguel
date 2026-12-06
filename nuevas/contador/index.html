@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador — Despacho Contable</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--verde:#0f4c3a;--verde2:#14684f;--dorado:#c9a227;--dorado-claro:#f5e9c8;--crema:#f7f4ec;--blanco:#fff;--texto:#1e2a24;--gris:#6b7a72;--rojo:#c0392b;--rojo-bg:#fdecea;--ambar:#b7791f;--ambar-bg:#fdf3d7;--ok:#1e7d46;--ok-bg:#e6f4ea;--borde:#e3ddd0}
+  body{font-family:Georgia,'Times New Roman',serif;background:var(--crema);color:var(--texto);max-width:560px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,var(--verde) 0%,var(--verde2) 60%,#1d7a5c 100%);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(15,76,58,.35)}
+  header h1{font-size:26px;letter-spacing:.5px}
+  header h1 span{color:var(--dorado)}
+  header p{font-size:13px;opacity:.9;margin-top:4px;font-family:Arial,Helvetica,sans-serif}
+  .negocio{display:flex;gap:8px;margin-top:12px}
+  .negocio input{flex:1;padding:9px 10px;border:none;border-radius:10px;font-size:15px;font-family:Georgia,serif}
+  .negocio button{background:var(--dorado);color:#231f08;border:none;border-radius:10px;padding:9px 14px;font-weight:bold;cursor:pointer;font-family:Arial,sans-serif}
+  nav{display:flex;gap:6px;padding:12px 12px 0;flex-wrap:wrap}
+  nav button{flex:1;min-width:80px;padding:9px 4px;border:1px solid var(--borde);background:var(--blanco);border-radius:10px;cursor:pointer;font-size:12.5px;font-family:Arial,sans-serif;color:var(--verde);font-weight:bold}
+  nav button.active{background:var(--verde);color:#fff;border-color:var(--verde)}
+  main{padding:14px 12px 40px}
+  section{display:none}
+  section.active{display:block}
+  .card{background:var(--blanco);border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(30,42,36,.06)}
+  .card h2{font-size:19px;color:var(--verde);margin-bottom:4px}
+  .card h3{font-size:16px;color:var(--verde);margin-bottom:8px}
+  .card p.sub{font-size:13px;color:var(--gris);font-family:Arial,sans-serif;margin-bottom:10px}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .kpi{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(30,42,36,.05)}
+  .kpi .lbl{font-size:12px;color:var(--gris);font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+  .kpi .val{font-size:22px;font-weight:bold;color:var(--verde);margin-top:4px}
+  .kpi.alerta .val{color:var(--rojo)}
+  form label{display:block;font-size:13px;font-family:Arial,sans-serif;color:var(--gris);margin:10px 0 4px}
+  form input,form select{width:100%;padding:10px;border:1px solid var(--borde);border-radius:10px;font-size:15px;font-family:Arial,sans-serif;background:#fff}
+  .btn{display:inline-block;background:var(--verde);color:#fff;border:none;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:Arial,sans-serif;font-weight:bold;margin-top:12px}
+  .btn.dorado{background:var(--dorado);color:#231f08}
+  .btn.rojo{background:var(--rojo)}
+  .btn.chico{padding:7px 10px;font-size:13px;margin-top:6px}
+  .btn.wa{background:#25d366;color:#fff}
+  .item{border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .item .titulo{font-weight:bold;font-size:16px}
+  .item .detalle{font-size:13px;color:var(--gris);font-family:Arial,sans-serif;margin-top:3px;line-height:1.5}
+  .badge{display:inline-block;font-size:11px;font-family:Arial,sans-serif;font-weight:bold;padding:3px 8px;border-radius:20px;margin-left:6px}
+  .badge.pendiente{background:var(--ambar-bg);color:var(--ambar)}
+  .badge.presentada{background:var(--ok-bg);color:var(--ok)}
+  .badge.recibida{background:var(--ok-bg);color:var(--ok)}
+  .badge.emitida{background:#e8eef7;color:#2c5f9e}
+  .badge.regimen{background:var(--dorado-claro);color:#6d5a10}
+  .obligacion.urgente{border:2px solid var(--rojo);background:var(--rojo-bg)}
+  .obligacion.proximo{border:2px solid var(--ambar);background:var(--ambar-bg)}
+  .obligacion .dias{font-size:13px;font-weight:bold;font-family:Arial,sans-serif}
+  .obligacion.urgente .dias{color:var(--rojo)}
+  .obligacion.proximo .dias{color:var(--ambar)}
+  .filtro{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-family:Arial,sans-serif;font-size:13px}
+  .filtro select{flex:1;padding:9px;border:1px solid var(--borde);border-radius:10px;font-size:14px}
+  .vacio{color:var(--gris);font-family:Arial,sans-serif;font-size:14px;text-align:center;padding:14px}
+  .privacidad{background:#eef3f0;border:1px dashed var(--verde2)}
+  .privacidad ul{font-family:Arial,sans-serif;font-size:13.5px;line-height:1.7;padding-left:18px;color:var(--texto)}
+  footer{text-align:center;font-family:Arial,sans-serif;font-size:12px;color:var(--gris);padding:8px 0 24px}
+  @media print{nav,.negocio button,form,.btn{display:none!important}body{max-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Contador <span>· Despacho</span></h1>
+  <p>Clientes, facturas, gastos y calendario fiscal SAT — todo en tu equipo, sin servidor.</p>
+  <div class="negocio">
+    <input id="nombreNegocio" type="text" placeholder="Nombre de tu despacho" aria-label="Nombre del despacho">
+    <button id="btnGuardarNegocio" type="button">Guardar</button>
+  </div>
+</header>
+
+<div id="avisoBloqueo" role="alert" style="display:none;margin:12px 12px 0;padding:12px 14px;background:var(--rojo-bg);border:2px solid var(--rojo);border-radius:12px;font-family:Arial,sans-serif;font-size:13.5px;line-height:1.5">⚠ <strong>Datos bloqueados:</strong> no se pudieron verificar los datos guardados. La app no guardará nada nuevo hasta recuperarlos. Revisa tus datos; si el problema continúa, usa el botón «Borrar mis datos» en Privacidad y vuelve a registrarlos.</div>
+
+<nav>
+  <button class="active" data-tab="resumen" type="button">Resumen</button>
+  <button data-tab="clientes" type="button">Clientes</button>
+  <button data-tab="facturas" type="button">Facturas</button>
+  <button data-tab="gastos" type="button">Gastos</button>
+  <button data-tab="calendario" type="button">Calendario fiscal</button>
+  <button data-tab="privacidad" type="button">Privacidad</button>
+</nav>
+
+<main>
+  <!-- RESUMEN -->
+  <section id="sec-resumen" class="active">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Ingresos del mes</div><div class="val" id="resIngresos">$0.00</div></div>
+      <div class="kpi"><div class="lbl">Gastos del mes</div><div class="val" id="resGastos">$0.00</div></div>
+      <div class="kpi"><div class="lbl">Facturas del mes</div><div class="val" id="resFacturas">0</div></div>
+      <div class="kpi alerta"><div class="lbl">Vencen en 7 días</div><div class="val" id="resVencen">0</div></div>
+    </div>
+    <div class="card">
+      <h2>Facturas pendientes de recibir por cliente</h2>
+      <p class="sub">Facturas que tus clientes aún no te han enviado este mes.</p>
+      <div id="resPendientes"></div>
+    </div>
+    <div class="card">
+      <h2>Compartir e imprimir</h2>
+      <p class="sub">Envía el resumen del mes por WhatsApp o imprímelo para tu archivo.</p>
+      <button class="btn wa" id="btnCompartirResumen" type="button">Compartir resumen por WhatsApp</button>
+      <button class="btn dorado" id="btnImprimir" type="button">Imprimir resumen</button>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="sec-clientes">
+    <div class="card">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <label for="cNombre">Nombre o razón social</label>
+        <input id="cNombre" required type="text" placeholder="Ej. Panadería La Espiga S.A. de C.V.">
+        <label for="cRfc">RFC</label>
+        <input id="cRfc" required type="text" placeholder="Ej. PES890101ABC" maxlength="13">
+        <label for="cRegimen">Régimen fiscal</label>
+        <select id="cRegimen">
+          <option value="Persona física">Persona física</option>
+          <option value="Persona moral">Persona moral</option>
+          <option value="RESICO">RESICO</option>
+          <option value="RESICO persona física">RESICO persona física</option>
+          <option value="RESICO persona moral">RESICO persona moral</option>
+        </select>
+        <label for="cTelefono">Teléfono (WhatsApp, 10 dígitos)</label>
+        <input id="cTelefono" required type="tel" placeholder="Ej. 3312345678" maxlength="10">
+        <button class="btn" type="submit">Guardar cliente</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Clientes del despacho</h2>
+      <div id="listaClientes"></div>
+    </div>
+  </section>
+
+  <!-- FACTURAS -->
+  <section id="sec-facturas">
+    <div class="card">
+      <h2>Registrar factura</h2>
+      <form id="formFactura">
+        <label for="fFolio">Folio</label>
+        <input id="fFolio" required type="text" placeholder="Ej. F-1042">
+        <label for="fCliente">Cliente</label>
+        <select id="fCliente"></select>
+        <label for="fTipo">Tipo</label>
+        <select id="fTipo">
+          <option value="Recibida">Recibida (el cliente te la envió)</option>
+          <option value="Emitida">Emitida (el despacho la cobró)</option>
+        </select>
+        <label for="fMonto">Monto ($ MXN)</label>
+        <input id="fMonto" required type="number" min="0" step="0.01" placeholder="Ej. 2500">
+        <label for="fFecha">Fecha</label>
+        <input id="fFecha" required type="date">
+        <label for="fEstado">Estado</label>
+        <select id="fEstado">
+          <option value="Pendiente de recibir">Pendiente de recibir</option>
+          <option value="Recibida">Recibida</option>
+          <option value="Emitida">Emitida</option>
+          <option value="Pagada">Pagada</option>
+        </select>
+        <button class="btn" type="submit">Guardar factura</button>
+      </form>
+      <p class="sub" style="margin-top:10px">Las facturas se capturan a mano (folio, monto y fecha). La app no lee ni procesa archivos XML ni PDF del SAT: no importa ni valida comprobantes fiscales.</p>
+    </div>
+    <div class="card">
+      <h2>Facturas</h2>
+      <div id="listaFacturas"></div>
+    </div>
+  </section>
+
+  <!-- GASTOS -->
+  <section id="sec-gastos">
+    <div class="card">
+      <h2>Registrar gasto del despacho</h2>
+      <form id="formGasto">
+        <label for="gConcepto">Concepto</label>
+        <input id="gConcepto" required type="text" placeholder="Ej. Renta de oficina">
+        <label for="gMonto">Monto ($ MXN)</label>
+        <input id="gMonto" required type="number" min="0" step="0.01" placeholder="Ej. 8000">
+        <label for="gFecha">Fecha</label>
+        <input id="gFecha" required type="date">
+        <label for="gCategoria">Categoría</label>
+        <select id="gCategoria">
+          <option value="Renta">Renta</option>
+          <option value="Servicios">Servicios</option>
+          <option value="Papelería">Papelería</option>
+          <option value="Software">Software</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <button class="btn" type="submit">Guardar gasto</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Gastos del despacho</h2>
+      <div id="listaGastos"></div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO FISCAL (PLUS) -->
+  <section id="sec-calendario">
+    <div class="card">
+      <h2>Calendario fiscal — fechas sugeridas</h2>
+      <p class="sub" id="notaFechasSugeridas"><strong>Fechas sugeridas — confirma con tu contador.</strong> Las fechas que ves aquí son sugerencias calculadas con el calendario fiscal habitual (mensual el día 17, DIOT el último día del mes, anual 31-mar/30-abr según el régimen). No son fechas oficiales del SAT ni determinan qué declaración le corresponde a cada cliente: eso lo determina el contador del cliente. Obligaciones ordenadas por fecha límite. En rojo: vencen en 3 días o menos. En ámbar: vencen en 6 días o menos. Avisa al cliente por WhatsApp antes de que venza su declaración.</p>
+      <div class="filtro">
+        <label for="filtroRegimen">Régimen:</label>
+        <select id="filtroRegimen">
+          <option value="Todos">Todos los regímenes</option>
+          <option value="Persona física">Persona física</option>
+          <option value="Persona moral">Persona moral</option>
+          <option value="RESICO">RESICO</option>
+        </select>
+      </div>
+      <div id="calendarioFiscal"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar obligación fiscal</h2>
+      <form id="formObligacion">
+        <label for="oCliente">Cliente</label>
+        <select id="oCliente"></select>
+        <label for="oTipo">Obligación</label>
+        <select id="oTipo">
+          <option value="Declaración mensual ISR e IVA">Declaración mensual ISR e IVA</option>
+          <option value="Declaración anual">Declaración anual</option>
+          <option value="DIOT">DIOT</option>
+          <option value="Declaración mensual RESICO">Declaración mensual RESICO</option>
+        </select>
+        <label for="oLimite">Fecha límite</label>
+        <input id="oLimite" required type="date">
+        <label for="oEstado">Estado</label>
+        <select id="oEstado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="Presentada">Presentada</option>
+        </select>
+        <button class="btn" type="submit">Guardar obligación</button>
+      </form>
+      <p class="sub" style="margin-top:10px">Fechas sugeridas — confirma con tu contador (no son fechas oficiales del SAT ni una determinación fiscal): las declaraciones mensuales ISR/IVA y RESICO vencen el día 17 del mes siguiente al periodo; la DIOT vence el último día del mes siguiente al mes informado y no aplica a RESICO; la declaración anual vence el 31 de marzo (persona moral y RESICO persona moral) y el 30 de abril (persona física y RESICO persona física) del año siguiente. Al elegir el tipo y el cliente, la fecha límite se sugiere sola. La app no presenta declaraciones ante el SAT: eso lo hace el contador humano.</p>
+    </div>
+  </section>
+
+  <!-- PRIVACIDAD -->
+  <section id="sec-privacidad">
+    <div class="card privacidad">
+      <h2>Privacidad</h2>
+      <p class="sub">Tus datos y los de tus clientes son tuyos. Esta app no tiene servidor ni cuentas.</p>
+      <ul>
+        <li><strong>Qué datos se guardan:</strong> nombre del despacho, clientes (nombre, RFC, régimen y teléfono), facturas, gastos y obligaciones fiscales que tú registras.</li>
+        <li><strong>Facturas:</strong> se capturan a mano (folio, monto y fecha). La app no lee ni procesa archivos XML ni PDF del SAT: no importa ni valida comprobantes fiscales.</li>
+        <li><strong>Dónde se guardan:</strong> solo en este equipo, en el almacenamiento local del navegador (localStorage, claves <code>app_contador_v1</code>, su copia de respaldo <code>app_contador_v1_respaldo</code>, que guarda el último documento verificado por si un guardado falla, y la marca de bloqueo <code>app_contador_v1_bloqueado</code>, que solo indica que los datos están bloqueados hasta verificarlos). No se envían a ningún servidor.</li>
+        <li><strong>Datos de ejemplo:</strong> al borrar tus datos la app queda vacía en este equipo. Al volver a abrirla se muestran de nuevo los datos de ejemplo, como en la primera apertura: son registros ficticios de demostración, no tus datos, y se reemplazan en cuanto registres los tuyos o vuelvas a borrar.</li>
+        <li><strong>Sin autenticación, roles ni cifrado:</strong> esta app no tiene autenticación, roles ni cifrado: cualquiera con acceso a este equipo y a este navegador puede ver estos datos.</li>
+        <li><strong>WhatsApp:</strong> al avisar a un cliente solo se abre WhatsApp con el mensaje ya escrito; la app no guarda conversaciones.</li>
+        <li><strong>Contacto del vendedor:</strong> Miguel Ángel González — miguelg75@hotmail.com</li>
+      </ul>
+      <button class="btn rojo" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="sub" style="margin-top:8px">Elimina todos los datos de esta app de este equipo. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<footer>Contador · Despacho Contable — Miguel Ángel González · miguelg75@hotmail.com</footer>
+
+<script>
+(function(){
+'use strict';
+var KEY='app_contador_v1';
+var KEY_RES=KEY+'_respaldo'; /* copia write-ahead del último documento verificado */
+var KEY_BLOQ=KEY+'_bloqueado'; /* bloqueo persistido: "1" mientras los datos no se verifiquen */
+var ultimoVerificado=null; /* JSON del último documento guardado Y verificado por lectura */
+var estadoIncierto=false; /* true tras un guardado no verificado: bloquea guardar hasta recuperar */
+var epochGuardado = 0; /* cada Borrar mis datos sube el contador y anula escrituras en vuelo */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmt(n){return '$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fechaCorta(f){var p=f.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function diasPara(f){var h=new Date();h.setHours(0,0,0,0);var p=f.split('-');var l=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((l-h)/86400000);}
+
+function semilla(){
+  var hoy=new Date();var m=String(hoy.getMonth()+1).padStart(2,'0');var y=hoy.getFullYear();
+  return {
+    negocio:'Despacho Contable González',
+    clientes:[
+      {id:'cl1',nombre:'Panadería La Espiga S.A. de C.V.',rfc:'PES890101ABC',regimen:'Persona moral',telefono:'3312345678'},
+      {id:'cl2',nombre:'María Torres Contreras',rfc:'TOCM800515XYZ',regimen:'Persona física',telefono:'3323456789'},
+      {id:'cl3',nombre:'Taller Mecánico El Pistón',rfc:'TMP210305QWE',regimen:'RESICO',telefono:'3334567890'}
+    ],
+    facturas:[
+      {folio:'F-1041',clienteId:'cl1',tipo:'Emitida',monto:4500,fecha:y+'-'+m+'-03',estado:'Pagada'},
+      {folio:'F-1042',clienteId:'cl2',tipo:'Recibida',monto:1800,fecha:y+'-'+m+'-05',estado:'Recibida'},
+      {folio:'F-1043',clienteId:'cl3',tipo:'Recibida',monto:3200,fecha:y+'-'+m+'-08',estado:'Pendiente de recibir'}
+    ],
+    gastos:[
+      {concepto:'Renta de oficina',monto:8000,fecha:y+'-'+m+'-01',categoria:'Renta'},
+      {concepto:'Papelería y tinta',monto:650,fecha:y+'-'+m+'-06',categoria:'Papelería'}
+    ],
+    obligaciones:[
+      /* Fechas fiscales SUGERIDAS (no oficiales del SAT): mensual día 17 del
+         mes siguiente al periodo, DIOT último día del mes, anual PM 31-mar /
+         PF 30-abr del año siguiente. RESICO no lleva DIOT. */
+      {clienteId:'cl1',tipo:'Declaración mensual ISR e IVA',limite:proximoDia17(hoy),estado:'Pendiente'},
+      {clienteId:'cl3',tipo:'Declaración mensual RESICO',limite:proximoDia17(hoy),estado:'Pendiente'},
+      {clienteId:'cl1',tipo:'DIOT',limite:ultimoDiaMesEnCurso(hoy),estado:'Pendiente'},
+      {clienteId:'cl1',tipo:'Declaración anual',limite:vencimientoAnual(hoy,'Persona moral'),estado:'Pendiente'}
+    ]
+  };
+}
+
+function leerRespaldoVerificado(){
+  /* Devuelve {json, doc} si el respaldo write-ahead existe, parsea y tiene
+     estructura válida; null si está ausente, es corrupto o no se puede leer. */
+  var res=null;
+  try{res=localStorage.getItem(KEY_RES);}catch(e){return null;}
+  if(!res)return null;
+  try{
+    var doc=JSON.parse(res);
+    if(!doc||!Array.isArray(doc.clientes))return null;
+    return {json:res,doc:doc};
+  }catch(e){return null;}
+}
+function recuperarDesdeRespaldo(){
+  /* Recupera los datos comerciales desde el respaldo write-ahead y los
+     verifica por lectura ANTES de habilitar la app. Devuelve true solo si
+     el documento repuesto quedó verificado; si la lectura principal sigue
+     fallando, deja los datos del respaldo en memoria (solo lectura) y la
+     app BLOQUEADA. Nunca siembra demo ni borra la clave principal. */
+  var rec=leerRespaldoVerificado();
+  if(!rec)return false;
+  try{localStorage.setItem(KEY,rec.json);}catch(e){/* no se pudo reponer */}
+  var verif=null;
+  try{verif=localStorage.getItem(KEY);}catch(e){verif=null;}
+  state=rec.doc;
+  ultimoVerificado=rec.json;
+  if(verif===rec.json){
+    estadoIncierto=false;
+    try{localStorage.removeItem(KEY_BLOQ);}catch(e){}
+    return true;
+  }
+  estadoIncierto=true;
+  try{localStorage.setItem(KEY_BLOQ,'1');}catch(e){}
+  return false;
+}
+var state, raw=null, lecturaFallo=false, bloqueadoPersistido=false;
+try{raw=localStorage.getItem(KEY);}catch(e){lecturaFallo=true;}
+try{bloqueadoPersistido=localStorage.getItem(KEY_BLOQ)==='1';}catch(e){bloqueadoPersistido=true;}
+if(lecturaFallo||bloqueadoPersistido){
+  /* Lectura inaccesible o bloqueo persistido: NUNCA cargar ni guardar datos
+     demo (semilla). Solo recuperar desde el respaldo y verificar. */
+  var recOk0=recuperarDesdeRespaldo();
+  if(!recOk0&&!state){
+    /* Sin respaldo verificable: app vacía y bloqueada, sin semilla. */
+    state={negocio:'',clientes:[],facturas:[],gastos:[],obligaciones:[]};
+    estadoIncierto=true;
+    try{localStorage.setItem(KEY_BLOQ,'1');}catch(e){}
+  }
+}else if(raw){
+  var docOk=null;
+  try{docOk=JSON.parse(raw);}catch(e){docOk=null;}
+  if(docOk&&Array.isArray(docOk.clientes)){state=docOk;ultimoVerificado=raw;}
+  else{
+    /* Lectura OK pero documento inválido: intentar el respaldo antes de sembrar. */
+    var recOk1=recuperarDesdeRespaldo();
+    if(!recOk1&&!state){state=semilla();guardar();}
+  }
+}else{
+  /* Lectura EXITOSA sin documento: comprobar el respaldo (crash a mitad de
+     escritura) antes de sembrar demo. */
+  var recOk2=recuperarDesdeRespaldo();
+  if(!recOk2&&!state){state=semilla();guardar();}
+}
+function clientePorNombre(n){return state.clientes.find(function(c){return c.nombre===n;})||null;}
+function clientePorId(id){return state.clientes.find(function(c){return c.id===id;})||null;}
+/* CONTA-003: migración de datos viejos (cliente por nombre) a IDs únicos. */
+(function migrar(){
+  var changed=false;
+  state.clientes.forEach(function(c,i){ if(!c.id){ c.id='cl'+(i+1)+'_'+uid(); changed=true; } });
+  function aId(v){
+    if(!v) return '';
+    var porId=clientePorId(v); if(porId) return porId.id;
+    var porNombre=clientePorNombre(v); return porNombre?porNombre.id:'';
+  }
+  state.facturas.forEach(function(f){ if(f.cliente&&!f.clienteId){ f.clienteId=aId(f.cliente); delete f.cliente; changed=true; } });
+  state.obligaciones.forEach(function(o){ if(o.cliente&&!o.clienteId){ o.clienteId=aId(o.cliente); delete o.cliente; changed=true; } });
+  if(changed) guardar();
+})();
+function guardar(){
+  /* Principio TotalPyME RC5 ligero: NUNCA borrar la base ante un fallo.
+     Preparar -> respaldar el último documento verificado (Y VERIFICARLO por
+     lectura) -> guardar -> verificar con lectura -> restaurar si la
+     verificación falla. Devuelve true solo si quedó guardado y verificado;
+     si falla, NO se confirma ningún alta ni cobro (el llamador revierte el
+     cambio en memoria). */
+  /* Parche único de persistencia: bloqueo PERSISTIDO. Mientras la app esté
+     bloqueada, no se escribe nada nuevo. Solo se reanuda si lo guardado
+     coincide con el último documento verificado (recuperación comprobada);
+     el bloqueo se quita solo después de esa restauración verificada. */
+  var bloqueado=false;
+  try{bloqueado=localStorage.getItem(KEY_BLOQ)==='1';}catch(e){bloqueado=true;}
+  if(bloqueado||estadoIncierto){
+    var almacenado=null, lecturaOk=false;
+    try{almacenado=localStorage.getItem(KEY);lecturaOk=true;}catch(e){lecturaOk=false;}
+    if(lecturaOk&&almacenado===ultimoVerificado&&ultimoVerificado!==null){
+      estadoIncierto=false; /* datos recuperados y verificados: se desbloquea */
+      try{localStorage.removeItem(KEY_BLOQ);}catch(e){}
+    }else{
+      window.alert('El guardado sigue bloqueado: los datos guardados no se pudieron verificar. Revisa tus datos antes de seguir; si el problema continúa, usa el botón "Borrar mis datos" y vuelve a registrarlos. No se confirmó ningún alta ni cobro.');
+      return false;
+    }
+  }
+  var ep = epochGuardado;
+  var json;
+  try { json = JSON.stringify(state); }
+  catch (e) { window.alert('No se pudo guardar: los datos no se pudieron preparar. No se confirmó ningún alta ni cobro.'); return false; }
+  /* Respaldo write-ahead ANTES de escribir: copia del último documento
+     verificado, VERIFICADA por lectura, por si la escritura o la
+     verificación fallan. Sin respaldo verificado no se escribe nada. */
+  if (ultimoVerificado !== null) {
+    try { localStorage.setItem(KEY_RES, ultimoVerificado); }
+    catch (e) { window.alert('No se pudo guardar: no se pudo escribir el respaldo de seguridad. No se confirmó ningún alta ni cobro.'); return false; }
+    var resBack = null;
+    try { resBack = localStorage.getItem(KEY_RES); } catch (e) { resBack = null; }
+    if (resBack !== ultimoVerificado) { window.alert('No se pudo guardar: el respaldo de seguridad no se pudo verificar. No se confirmó ningún alta ni cobro.'); return false; }
+  }
+  try { localStorage.setItem(KEY, json); }
+  catch (e) { window.alert('No se pudo guardar: almacenamiento lleno o no disponible. No se confirmó ningún alta ni cobro.'); return false; }
+  if (ep !== epochGuardado) return false; /* borrado en vuelo: no reescribir */
+  var back = null;
+  try { back = localStorage.getItem(KEY); } catch (e) { back = null; }
+  if (back !== json) {
+    /* Verificación fallida DESPUÉS de una escritura exitosa: la base NO se
+       borra. Se restaura el último documento verificado y se bloquea el
+       guardado (bloqueo PERSISTIDO) hasta recuperar y verificar los datos. */
+    var restaurado = false;
+    if (ultimoVerificado !== null) {
+      try { localStorage.setItem(KEY, ultimoVerificado); } catch (e) {}
+      var relectura = null;
+      try { relectura = localStorage.getItem(KEY); } catch (e) { relectura = null; }
+      restaurado = (relectura === ultimoVerificado);
+    }
+    estadoIncierto = true;
+    try { localStorage.setItem(KEY_BLOQ, '1'); } catch (e) {}
+    window.alert('No se pudo verificar el guardado: lo escrito no coincide con lo leído. ' + (restaurado ? 'Se restauraron tus datos anteriores y no se perdió nada.' : 'No se pudo comprobar la restauración de tus datos anteriores: revisa tus datos antes de seguir; lo que ves en pantalla sigue intacto, pero nada nuevo quedó guardado.') + ' No se confirmó ningún alta ni cobro.');
+    return false;
+  }
+  ultimoVerificado = json;
+  return true;
+}
+function uid(){ return 'id' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+/* CONTA-002: calendario fiscal REAL (tabla explícita por régimen).
+   No se suma días a la fecha del dispositivo: todo vencimiento se calcula
+   a partir del PERIODO FISCAL al que corresponde la obligación.
+   Excepciones y relevos conocidos (lo determina el contador del cliente,
+   la app solo sugiere fechas):
+   - DIOT: no aplica a RESICO (se rechaza en el formulario).
+   - Mensual ISR/IVA y RESICO: vencen el día 17 del mes siguiente al
+     periodo; si el 17 cae en día inhábil, el SAT lo recorre al siguiente
+     día hábil (la app sugiere el 17 y el contador confirma).
+   - Anual: persona moral y RESICO persona moral, 31-mar; persona física
+     y RESICO persona física, 30-abr, del año siguiente.
+   - Persona física solo con salarios de un solo patrón puede estar
+     relevada de la anual: lo decide el contador, no la app. */
+function proximoDia17(ref, periodo){
+  /* Vencimiento de la declaración mensual ISR/IVA y de RESICO: día 17 del
+     mes siguiente al PERIODO FISCAL (mes al que corresponde la declaración).
+     periodo: {anio: 2026, mes: 10} (mes 0-11). Sin periodo explícito se usa
+     el periodo cuya declaración vence en el próximo día 17 (el mes anterior
+     si hoy es día 17 o antes; el mes en curso si ya pasó el 17). */
+  var p;
+  if (periodo && typeof periodo.mes === 'number' && typeof periodo.anio === 'number') {
+    p = periodo;
+  } else {
+    p = ref.getDate() <= 17
+      ? { anio: ref.getMonth() === 0 ? ref.getFullYear() - 1 : ref.getFullYear(), mes: ref.getMonth() === 0 ? 11 : ref.getMonth() - 1 }
+      : { anio: ref.getFullYear(), mes: ref.getMonth() };
+  }
+  var y = p.mes === 11 ? p.anio + 1 : p.anio;
+  var m = p.mes === 11 ? 0 : p.mes + 1;
+  return y + '-' + pad2(m + 1) + '-17';
+}
+function ultimoDiaMesEnCurso(ref, periodo){
+  /* Vencimiento de la DIOT del mes informado: último día del mes siguiente
+     al periodo. Sin periodo explícito: último día del mes en curso (DIOT
+     del mes anterior). No aplica a RESICO. */
+  var p;
+  if (periodo && typeof periodo.mes === 'number' && typeof periodo.anio === 'number') {
+    p = periodo;
+  } else {
+    p = { anio: ref.getMonth() === 0 ? ref.getFullYear() - 1 : ref.getFullYear(), mes: ref.getMonth() === 0 ? 11 : ref.getMonth() - 1 };
+  }
+  var y = p.mes === 11 ? p.anio + 1 : p.anio;
+  var m = p.mes === 11 ? 0 : p.mes + 1;
+  var last = new Date(y, m + 1, 0).getDate();
+  return y + '-' + pad2(m + 1) + '-' + pad2(last);
+}
+function vencimientoAnual(ref, regimen){
+  /* Anual por régimen + tipo: persona moral 31-mar; persona física 30-abr;
+     RESICO persona física 30-abr; RESICO persona moral 31-mar.
+     RESICO sin subtipo se trata como persona física (30-abr): si el cliente
+     es RESICO persona moral, regístralo con ese subtipo. */
+  var y = ref.getFullYear() + 1;
+  if (regimen === 'Persona moral' || regimen === 'RESICO persona moral') return y + '-03-31';
+  return y + '-04-30';
+}
+/* Gancho de pruebas: expone el motor fiscal para verificarlo sin la UI. */
+window.__contadorFiscal = { proximoDia17: proximoDia17, ultimoDiaMesEnCurso: ultimoDiaMesEnCurso, vencimientoAnual: vencimientoAnual };
+function limiteSugerido(tipo, regimen){
+  var hoy = new Date();
+  if (tipo === 'DIOT') return ultimoDiaMesEnCurso(hoy);
+  if (tipo === 'Declaración anual') return vencimientoAnual(hoy, regimen);
+  return proximoDia17(hoy); /* mensual ISR e IVA y mensual RESICO: día 17 */
+}
+function regimenDeCliente(id){
+  var c = clientePorId(id);
+  return c ? c.regimen : '';
+}
+function render(){
+  var av=$('avisoBloqueo');if(av)av.style.display=estadoIncierto?'block':'none';
+  $('nombreNegocio').value=state.negocio||'';
+  // Clientes
+  var lc=$('listaClientes');
+  lc.innerHTML=state.clientes.length?state.clientes.map(function(c){
+    return '<div class="item cliente"><div class="titulo">'+esc(c.nombre)+'<span class="badge regimen">'+esc(c.regimen)+'</span></div><div class="detalle">RFC: '+esc(c.rfc)+'<br>Tel: '+esc(c.telefono)+'</div><button class="btn wa chico" type="button" data-wa-cliente="'+esc(c.nombre)+'" data-tel="'+esc(c.telefono)+'">WhatsApp</button></div>';
+  }).join(''):'<p class="vacio">Sin clientes registrados.</p>';
+  // Selects de cliente (CONTA-003: valor = ID único, no el nombre)
+  var opts=state.clientes.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.nombre)+'</option>';}).join('');
+  $('fCliente').innerHTML=opts;$('oCliente').innerHTML=opts;
+  // Facturas
+  var lf=$('listaFacturas');
+  lf.innerHTML=state.facturas.length?state.facturas.map(function(f){
+    var fc=clientePorId(f.clienteId);
+    return '<div class="item factura"><div class="titulo">'+esc(f.folio)+' — '+esc(fc?fc.nombre:'—')+'<span class="badge '+esc(f.tipo.toLowerCase())+'">'+esc(f.tipo)+'</span><span class="badge '+esc(f.estado==='Pagada'||f.estado==='Recibida'?'presentada':'pendiente')+'">'+esc(f.estado)+'</span></div><div class="detalle">'+fmt(f.monto)+' · '+fechaCorta(f.fecha)+'</div></div>';
+  }).join(''):'<p class="vacio">Sin facturas registradas.</p>';
+  // Gastos
+  var lg=$('listaGastos');
+  lg.innerHTML=state.gastos.length?state.gastos.map(function(g){
+    return '<div class="item gasto"><div class="titulo">'+esc(g.concepto)+'</div><div class="detalle">'+fmt(g.monto)+' · '+fechaCorta(g.fecha)+' · '+esc(g.categoria)+'</div></div>';
+  }).join(''):'<p class="vacio">Sin gastos registrados.</p>';
+  // Resumen del mes
+  var hoy=new Date();var pref=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0');
+  var ing=0,gas=0,nf=0;
+  /* CONTA-005: ingresos = solo facturas COBRADAS (emitidas y pagadas).
+     Una factura emitida sin cobrar no es ingreso todavía. */
+  state.facturas.forEach(function(f){if(f.fecha.indexOf(pref)===0){nf++;if(f.tipo==='Emitida'&&f.estado==='Pagada')ing+=+f.monto;}});
+  state.gastos.forEach(function(g){if(g.fecha.indexOf(pref)===0)gas+=+g.monto;});
+  $('resIngresos').textContent=fmt(ing);
+  $('resGastos').textContent=fmt(gas);
+  $('resFacturas').textContent=String(nf);
+  var vencen=state.obligaciones.filter(function(o){return o.estado==='Pendiente'&&diasPara(o.limite)>=0&&diasPara(o.limite)<=7;}).length;
+  $('resVencen').textContent=String(vencen);
+  var pend=state.facturas.filter(function(f){return f.estado==='Pendiente de recibir';});
+  $('resPendientes').innerHTML=pend.length?pend.map(function(f){
+    var fc=clientePorId(f.clienteId);
+    return '<div class="item"><div class="titulo">'+esc(f.folio)+' — '+esc(fc?fc.nombre:'—')+'</div><div class="detalle">'+fmt(f.monto)+' · fecha '+fechaCorta(f.fecha)+'</div></div>';
+  }).join(''):'<p class="vacio">No hay facturas pendientes de recibir.</p>';
+  renderCalendario();
+}
+
+function renderCalendario(){
+  var filtro=$('filtroRegimen').value||'Todos';
+  var lista=state.obligaciones.slice().sort(function(a,b){return a.limite<b.limite?-1:1;});
+  if(filtro!=='Todos'){lista=lista.filter(function(o){var c=clientePorId(o.clienteId);return c&&(c.regimen===filtro||(filtro==='RESICO'&&c.regimen.indexOf('RESICO')===0));});}
+  var cal=$('calendarioFiscal');
+  cal.innerHTML=lista.length?lista.map(function(o){
+    var d=diasPara(o.limite);
+    var cls='obligacion';var etiqueta='';
+    if(o.estado==='Pendiente'&&d>=0&&d<=3){cls+=' urgente';etiqueta='Vence en '+d+(d===1?' día':' días');}
+    else if(o.estado==='Pendiente'&&d>=0&&d<=6){cls+=' proximo';etiqueta='Vence en '+d+' días';}
+    else if(o.estado==='Pendiente'&&d<0){cls+=' urgente';etiqueta='Vencida hace '+Math.abs(d)+' días';}
+    else{etiqueta=o.estado==='Presentada'?'Presentada':'Vence en '+d+' días';}
+    var c=clientePorId(o.clienteId);
+    var reg=c?c.regimen:'';
+    var tel=c?c.telefono:'';
+    var nom=c?c.nombre:'—';
+    var idx=state.obligaciones.indexOf(o);
+    return '<div class="item '+cls+'" data-regimen="'+esc(reg)+'"><div class="titulo">'+esc(o.tipo)+'<span class="badge '+(o.estado==='Presentada'?'presentada':'pendiente')+'">'+esc(o.estado)+'</span></div><div class="detalle">'+esc(nom)+' · Régimen: '+esc(reg)+'<br>Fecha límite: '+fechaCorta(o.limite)+'</div><div class="dias">'+esc(etiqueta)+'</div>'+(o.estado==='Pendiente'?'<button class="btn chico btn-presentada" type="button" data-idx="'+idx+'">Marcar presentada</button>':'')+(o.estado==='Pendiente'&&tel?'<button class="btn wa chico btn-wa-obligacion" type="button" data-tel="'+esc(tel)+'" data-cliente="'+esc(nom)+'" data-tipo="'+esc(o.tipo)+'" data-limite="'+esc(fechaCorta(o.limite))+'">Avisar por WhatsApp</button>':'')+'</div>';
+  }).join(''):'<p class="vacio">Sin obligaciones fiscales para este filtro.</p>';
+}
+
+// Tabs
+document.querySelectorAll('nav button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    document.querySelectorAll('main section').forEach(function(s){s.classList.remove('active');});
+    $('sec-'+b.getAttribute('data-tab')).classList.add('active');
+  });
+});
+
+// Formularios
+$('formCliente').addEventListener('submit',function(e){
+  e.preventDefault();
+  var rfc=$('cRfc').value.trim().toUpperCase();
+  /* CONTA-003: RFC único (dos clientes pueden llamarse igual, pero no
+     compartir RFC). El vínculo interno es el ID único, no el nombre. */
+  if(state.clientes.some(function(c){return c.rfc===rfc;})){
+    window.alert('Ya existe un cliente con ese RFC. Revisa el RFC antes de registrarlo dos veces.');
+    return;
+  }
+  state.clientes.push({id:uid(),nombre:$('cNombre').value.trim(),rfc:rfc,regimen:$('cRegimen').value,telefono:$('cTelefono').value.trim()});
+  if(!guardar()){state.clientes.pop();render();return;}
+  render();e.target.reset();
+});
+$('formFactura').addEventListener('submit',function(e){
+  e.preventDefault();
+  var folio=$('fFolio').value.trim();
+  var cid=$('fCliente').value;
+  /* CONTA-006: duplicados en captura manual (mismo folio o mismo
+     cliente+monto+fecha). */
+  if(state.facturas.some(function(f){return f.clienteId===cid&&f.folio.toLowerCase()===folio.toLowerCase();})){
+    window.alert('Ya existe una factura con ese folio para ese cliente.');
+    return;
+  }
+  if(state.facturas.some(function(f){return f.clienteId===cid&&Number(f.monto)===+$('fMonto').value&&f.fecha===$('fFecha').value;})){
+    window.alert('Ya existe una factura de ese cliente con ese mismo monto y esa misma fecha. Puede ser una captura duplicada.');
+    return;
+  }
+  state.facturas.push({folio:folio,clienteId:cid,tipo:$('fTipo').value,monto:+$('fMonto').value,fecha:$('fFecha').value,estado:$('fEstado').value});
+  if(!guardar()){state.facturas.pop();render();return;}
+  render();e.target.reset();
+});
+$('formGasto').addEventListener('submit',function(e){
+  e.preventDefault();
+  state.gastos.push({concepto:$('gConcepto').value.trim(),monto:+$('gMonto').value,fecha:$('gFecha').value,categoria:$('gCategoria').value});
+  if(!guardar()){state.gastos.pop();render();return;}
+  render();e.target.reset();
+});
+$('formObligacion').addEventListener('submit',function(e){
+  e.preventDefault();
+  var cidO=$('oCliente').value;
+  var tipoO=$('oTipo').value;
+  /* CONTA-002: la DIOT no obliga a todos (RESICO está relevado, en
+     cualquiera de sus subtipos). */
+  if(tipoO==='DIOT'&&regimenDeCliente(cidO).indexOf('RESICO')===0){
+    window.alert('La DIOT no aplica a clientes RESICO. Elige otra obligación para ese cliente.');
+    return;
+  }
+  state.obligaciones.push({clienteId:cidO,tipo:tipoO,limite:$('oLimite').value,estado:$('oEstado').value});
+  if(!guardar()){state.obligaciones.pop();render();return;}
+  render();e.target.reset();
+});
+$('filtroRegimen').addEventListener('change',renderCalendario);
+// Sugerir la fecha límite real según el tipo de obligación y el régimen.
+function sugerirLimite(){
+  if(!$('oLimite').value||!$('oCliente').value) return;
+  $('oLimite').value=limiteSugerido($('oTipo').value,regimenDeCliente($('oCliente').value));
+}
+$('oTipo').addEventListener('change',function(){ $('oLimite').value=limiteSugerido($('oTipo').value,regimenDeCliente($('oCliente').value)); });
+$('oCliente').addEventListener('change',function(){ $('oLimite').value=limiteSugerido($('oTipo').value,regimenDeCliente($('oCliente').value)); });
+$('btnGuardarNegocio').addEventListener('click',function(){
+  var ant=state.negocio;
+  state.negocio=$('nombreNegocio').value.trim();
+  if(!guardar()){ state.negocio=ant; render(); return; }
+  render();
+  window.alert('Nombre del despacho guardado.');
+});
+
+// Marcar presentada (CONTA-004) + WhatsApp (delegación de eventos)
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var pres=t.closest?t.closest('.btn-presentada'):null;
+  if(pres){
+    var idx=+pres.getAttribute('data-idx');
+    var ob=state.obligaciones[idx];
+    if(ob&&ob.estado==='Pendiente'){
+      var ant=ob.estado; ob.estado='Presentada';
+      if(!guardar()){ ob.estado=ant; }
+      render();
+    }
+    return;
+  }
+  var aviso=t.closest?t.closest('.btn-wa-obligacion'):null;
+  if(aviso){
+    var msg='Hola '+aviso.getAttribute('data-cliente')+', le recordamos de '+(state.negocio||'su despacho contable')+' que su '+aviso.getAttribute('data-tipo')+' vence el '+aviso.getAttribute('data-limite')+'. Por favor envíenos sus documentos para presentarla a tiempo. Gracias.';
+    window.open('https://wa.me/52'+aviso.getAttribute('data-tel')+'?text='+encodeURIComponent(msg),'_blank');
+    return;
+  }
+  var cli=t.closest?t.closest('[data-wa-cliente]'):null;
+  if(cli){
+    window.open('https://wa.me/52'+cli.getAttribute('data-tel')+'?text='+encodeURIComponent('Hola '+cli.getAttribute('data-wa-cliente')+', le escribe '+(state.negocio||'su despacho contable')+'.'),'_blank');
+    return;
+  }
+});
+$('btnCompartirResumen').addEventListener('click',function(){
+  var msg='Resumen del mes — '+(state.negocio||'Despacho')+': ingresos '+$('resIngresos').textContent+', gastos '+$('resGastos').textContent+', obligaciones que vencen en 7 días: '+$('resVencen').textContent+'.';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+});
+$('btnImprimir').addEventListener('click',function(){window.print();});
+
+// Privacidad: borrar datos
+$('btnBorrarDatos').addEventListener('click',function(){
+  if(window.confirm('¿Borrar todos los datos de esta app de este equipo? Esta acción no se puede deshacer.')){
+    epochGuardado++; /* anula cualquier guardado en vuelo: no debe reescribir nada tras el borrado */
+    ultimoVerificado = null; estadoIncierto = false; /* sin documento verificado que respaldar */
+    var claves=[];for(var i=0;i<localStorage.length;i++){claves.push(localStorage.key(i));}
+    claves.forEach(function(k){if(k&&k.indexOf('app_contador_')===0)localStorage.removeItem(k);});
+    state={negocio:'',clientes:[],facturas:[],gastos:[],obligaciones:[]};
+    render();
+    window.alert('Datos borrados.');
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
