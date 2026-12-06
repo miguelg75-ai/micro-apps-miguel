@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FORZA GYM — Gestión de Gimnasio</title>
+<style>
+:root{
+  --negro:#0a0c08; --negro2:#10140c; --card:#171d13; --card2:#1e2618;
+  --lima:#b6f34a; --lima2:#8fd61f; --lima-suave:#dcf7a0;
+  --texto:#f3f6ec; --muted:#a7b39a; --muted2:#7d8a72;
+  --borde:rgba(182,243,74,.16); --borde2:rgba(255,255,255,.08);
+  --rojo:#ff6b6b; --ambar:#ffc94d; --verde:#4ade80;
+  --radio:18px; --sombra:0 10px 30px rgba(0,0,0,.45);
+  --sombra-sm:0 4px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--negro); color:var(--texto); min-height:100vh;
+  padding-bottom:96px; line-height:1.5;
+}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px}
+
+/* ---------- Encabezado ---------- */
+header{
+  background:linear-gradient(135deg,#05070a 0%,#131f0c 48%,#2c4a12 78%,#4a7a16 100%);
+  padding:26px 20px 20px; position:relative; overflow:hidden;
+  border-bottom:3px solid var(--lima);
+}
+header::after{
+  content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px;
+  border-radius:50%; background:radial-gradient(circle,rgba(182,243,74,.28),transparent 70%);
+}
+header .kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--lima);font-weight:700}
+header h1{font-size:32px;line-height:1.1;margin:4px 0 2px;color:#fff}
+header h1 span{color:var(--lima)}
+header p{color:#d7e5c3;font-size:13.5px;max-width:420px}
+header .head-stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+header .head-stats .pill{
+  background:rgba(0,0,0,.38); border:1px solid rgba(182,243,74,.35);
+  border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:600; color:#eaf7c8;
+}
+header .head-stats .pill b{color:var(--lima)}
+
+/* ---------- Navegación ---------- */
+nav{
+  position:sticky; top:0; z-index:50; display:flex; gap:6px; overflow-x:auto;
+  background:rgba(10,12,8,.94); backdrop-filter:blur(8px);
+  padding:10px 12px; border-bottom:1px solid var(--borde2); scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:0 0 auto; border:1px solid var(--borde2); background:var(--card);
+  color:var(--muted); border-radius:999px; padding:9px 14px; font-size:13.5px; font-weight:600;
+  display:flex; align-items:center; gap:6px; white-space:nowrap;
+}
+nav button svg{width:15px;height:15px;flex:0 0 auto}
+nav button.activo{background:var(--lima);color:#10140c;border-color:var(--lima)}
+nav button .n{
+  background:#10140c;color:var(--lima);border-radius:999px;min-width:19px;height:19px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;padding:0 5px;
+}
+nav button.activo .n{background:#10140c;color:var(--lima)}
+
+/* ---------- Layout ---------- */
+main{max-width:640px;margin:0 auto;padding:18px 14px 8px}
+.vista{display:none;animation:entra .25s ease}
+.vista.activa{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vista>h2{font-size:24px;margin:4px 2px 2px}
+.vista>.sub{color:var(--muted);font-size:13.5px;margin:0 2px 16px}
+.seccion{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--lima);
+  font-weight:700;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+.seccion::after{content:"";flex:1;height:1px;background:var(--borde)}
+
+/* ---------- Tarjetas ---------- */
+.card{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--borde2); border-radius:var(--radio);
+  padding:16px; margin-bottom:12px; box-shadow:var(--sombra-sm);
+}
+.card.destacada{border:1px solid rgba(182,243,74,.45);box-shadow:0 0 0 1px rgba(182,243,74,.15),var(--sombra-sm)}
+.fila{display:flex;align-items:center;gap:12px}
+.fila .crece{flex:1;min-width:0}
+.avatar{
+  width:52px;height:52px;border-radius:16px;flex:0 0 auto;
+  background:linear-gradient(135deg,#2c4a12,#10140c);
+  border:1px solid rgba(182,243,74,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,serif;font-weight:700;font-size:20px;color:var(--lima);
+}
+.avatar.sm{width:42px;height:42px;font-size:16px;border-radius:12px}
+.nombre{font-weight:700;font-size:16px;line-height:1.25}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.meta b{color:var(--texto);font-weight:600}
+
+/* ---------- Badges y botones ---------- */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.badge.verde{background:rgba(74,222,128,.16);color:#86efac;border:1px solid rgba(74,222,128,.35)}
+.badge.rojo{background:rgba(255,107,107,.14);color:#fca5a5;border:1px solid rgba(255,107,107,.4)}
+.badge.ambar{background:rgba(255,201,77,.14);color:#fcd34d;border:1px solid rgba(255,201,77,.4)}
+.badge.lima{background:var(--lima);color:#10140c}
+.badge.gris{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--borde2)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:700;
+  background:var(--lima);color:#10140c;transition:transform .08s ease,filter .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn:hover{filter:brightness(1.07)}
+.btn.secundario{background:var(--card2);color:var(--texto);border:1px solid var(--borde2)}
+.btn.peligro{background:rgba(255,107,107,.14);color:#fca5a5;border:1px solid rgba(255,107,107,.4)}
+.btn.wa{background:#25d366;color:#062b16}
+.btn.bloque{width:100%}
+.btn.chico{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn svg{width:16px;height:16px}
+.btn:disabled{opacity:.45;cursor:default}
+.icono-btn{
+  width:38px;height:38px;border-radius:11px;flex:0 0 auto;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--card2);
+  border:1px solid var(--borde2);color:var(--lima);
+}
+.icono-btn svg{width:18px;height:18px}
+
+/* ---------- Tablero ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px}
+.kpi{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--borde2);border-radius:16px;padding:14px 12px;
+  box-shadow:var(--sombra-sm);
+}
+.kpi .num{font-family:Georgia,serif;font-size:27px;font-weight:700;color:#fff;line-height:1.1}
+.kpi .num small{font-size:15px;color:var(--lima)}
+.kpi .et{font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+.kpi .ico{width:30px;height:30px;border-radius:9px;background:rgba(182,243,74,.14);
+  display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.kpi .ico svg{width:16px;height:16px;color:var(--lima)}
+.alerta{
+  display:flex;gap:12px;align-items:flex-start;
+  background:linear-gradient(180deg,rgba(255,201,77,.13),rgba(255,201,77,.05));
+  border:1px solid rgba(255,201,77,.45);border-radius:var(--radio);padding:14px 16px;margin-bottom:10px;
+}
+.alerta.roja{background:linear-gradient(180deg,rgba(255,107,107,.13),rgba(255,107,107,.05));border-color:rgba(255,107,107,.5)}
+.alerta .ico{font-size:22px;line-height:1}
+.alerta .t{font-weight:700;font-size:14.5px}
+.alerta .d{color:var(--muted);font-size:13px;margin-top:2px}
+.alerta .btn{margin-left:auto;flex:0 0 auto}
+
+.racha{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(255,140,0,.18);
+  border:1px solid rgba(255,170,60,.5);color:#ffd28a;border-radius:999px;
+  font-size:12.5px;font-weight:700;padding:5px 11px;
+}
+.racha.grande{font-size:15px;padding:8px 14px}
+.racha svg{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+.alerta .ico svg{width:22px;height:22px;stroke:currentColor}
+.lista-vacia .grande svg{width:34px;height:34px;stroke:var(--muted2)}
+.pill svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+header::before{content:"";position:absolute;right:-6px;top:10px;width:170px;height:90px;opacity:.16;pointer-events:none;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23b6f34a" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>') center/contain no-repeat}
+.med-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.med-stat{background:#0f130b;border:1px solid var(--borde2);border-radius:12px;padding:11px 12px}
+.med-stat .e{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.med-stat .v{font-size:19px;font-weight:700;color:#fff;margin-top:2px}
+.med-stat .v.lima{color:var(--lima)}
+.med-chart{background:#0f130b;border:1px solid var(--borde2);border-radius:14px;padding:12px;margin-bottom:12px}
+.med-chart svg{width:100%;height:auto;display:block}
+.med-hist{font-size:13px;color:var(--muted)}
+.med-hist b{color:var(--texto)}
+.barra{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:8px}
+.barra>i{display:block;height:100%;background:linear-gradient(90deg,var(--lima2),var(--lima));border-radius:99px;transition:width .3s}
+
+/* ---------- Formularios ---------- */
+form .campo{margin-bottom:12px}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:.3px}
+input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{
+  width:100%;background:#0f130b;border:1px solid var(--borde2);color:var(--texto);
+  border-radius:12px;padding:12px 13px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--lima);box-shadow:0 0 0 3px rgba(182,243,74,.15)}
+.fila-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Listas ---------- */
+.lista-vacia{
+  text-align:center;color:var(--muted);padding:30px 16px;border:1px dashed var(--borde2);
+  border-radius:var(--radio);font-size:14px;
+}
+.lista-vacia .grande{font-size:36px;display:block;margin-bottom:8px}
+.ejercicio{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--borde2)}
+.ejercicio:last-child{border-bottom:none}
+.check{
+  width:26px;height:26px;border-radius:8px;flex:0 0 auto;border:2px solid var(--muted2);
+  background:transparent;display:flex;align-items:center;justify-content:center;color:transparent;
+}
+.check.hecho{background:var(--lima);border-color:var(--lima);color:#10140c}
+.check svg{width:15px;height:15px}
+.ejercicio.hecho .ej-nombre{text-decoration:line-through;color:var(--muted)}
+.ej-nombre{font-weight:600;font-size:14.5px}
+.ej-detalle{color:var(--muted);font-size:12.5px}
+.checkin-hoy{display:flex;align-items:center;gap:10px}
+.checkin-hoy .dot{width:10px;height:10px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 4px rgba(182,243,74,.2)}
+.checkin-hoy .dot.no{background:var(--muted2);box-shadow:none}
+.ficha-dato{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--borde2);font-size:14px}
+.ficha-dato:last-child{border-bottom:none}
+.ficha-dato .k{color:var(--muted)}
+.ficha-dato .v{font-weight:600;text-align:right}
+.monto{font-family:Georgia,serif;font-size:19px;font-weight:700}
+.monto.lima{color:var(--lima)}
+.monto.rojo{color:var(--rojo)}
+.pie{color:var(--muted2);font-size:12px;text-align:center;padding:26px 16px 8px;line-height:1.6}
+.pie b{color:var(--muted)}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+  background:var(--lima);color:#10140c;font-weight:700;font-size:14px;padding:12px 20px;
+  border-radius:999px;box-shadow:var(--sombra);z-index:99;opacity:0;transition:all .3s;max-width:92vw;text-align:center;
+}
+.toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:380px){ .kpis{grid-template-columns:1fr 1fr} header h1{font-size:27px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">App de gestión · Gimnasio</div>
+  <h1 id="hdr-nombre">FORZA <span>GYM</span></h1>
+  <p id="hdr-sub">Miembros, pagos, asistencia y rutinas — todo en tu celular, sin mensualidades.</p>
+  <div class="head-stats">
+    <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><b id="hdr-activos">0</b> activos</span>
+    <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.5c0-1.2-1.5-1.8-3.5-1.8s-3.5.8-3.5 2.2c0 3 7 1.6 7 4.6 0 1.4-1.5 2.3-3.5 2.3s-3.5-.9-3.5-2"/></svg><b id="hdr-ingresos">$0</b> este mes</span>
+    <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><b id="hdr-hoy">0</b> hoy</span>
+  </div>
+</header>
+
+<nav id="menu" aria-label="Secciones">
+  <button data-vista="tablero" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tablero</button>
+  <button data-vista="miembros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6.3 4.7 1.9 5.5 4.4"/></svg>Miembros <span class="n" id="nav-miembros">0</span></button>
+  <button data-vista="pagos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>Pagos <span class="n" id="nav-pendientes">0</span></button>
+  <button data-vista="asistencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Asistencia</button>
+  <button data-vista="rutinas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5L17 17M6.5 17L17 6.5" stroke-linecap="round"/><circle cx="12" cy="12" r="9.2"/></svg>Rutinas</button>
+  <button data-vista="cobros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>Cobros <span class="n" id="nav-cobros">0</span></button>
+  <button data-vista="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.09a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>Ajustes</button>
+</nav>
+
+<main>
+  <!-- ============ TABLERO ============ -->
+  <section class="vista activa" id="vista-tablero">
+    <h2>¿Cómo va el gym hoy?</h2>
+    <p class="sub" id="tablero-fecha">—</p>
+    <div class="kpis">
+      <div class="kpi"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg></div><div class="num" id="kpi-activos">0</div><div class="et">Miembros activos</div></div>
+      <div class="kpi"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg></div><div class="num" id="kpi-ingresos">$0</div><div class="et">Ingresos del mes</div></div>
+      <div class="kpi"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div><div class="num" id="kpi-hoy">0</div><div class="et">Asistencia de hoy</div></div>
+    </div>
+
+    <div id="alertas-vencimiento"></div>
+
+    <div class="seccion">Rachas que prenden <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M12 22a6 6 0 0 0 6-6c0-3-2-5-3-7-.5 1.5-1.5 2.5-3 3 .5-3-1-6-3-8 .5 3-1.5 5-3 7A6 6 0 0 0 12 22z"/></svg></div>
+    <div id="top-rachas"></div>
+
+    <div class="seccion">Hoy en el gym</div>
+    <div id="hoy-lista"></div>
+
+    <div class="seccion">Pendientes de cobro</div>
+    <div id="tablero-pendientes"></div>
+  </section>
+
+  <!-- ============ MIEMBROS ============ -->
+  <section class="vista" id="vista-miembros">
+    <h2>Miembros</h2>
+    <p class="sub">Toca un miembro para ver su ficha, su evolución de medidas y su racha.</p>
+    <div class="card">
+        <input type="text" id="buscar-miembro" placeholder="Buscar por nombre…" oninput="renderMiembros()">
+    </div>
+    <div id="lista-miembros"></div>
+    <div class="seccion">Dar de alta un miembro</div>
+    <div class="card">
+      <form id="form-miembro" onsubmit="agregarMiembro(event)">
+        <div class="campo"><label>Nombre completo</label><input type="text" id="nm-nombre" required placeholder="Ej. Carlos Mendoza"></div>
+        <div class="campo"><label>Meta de peso (kg, opcional)</label><input type="number" id="nm-meta" min="30" max="200" step="0.1" placeholder="Ej. 78"></div>
+        <div class="fila-form">
+          <div class="campo"><label>WhatsApp (10 dígitos)</label><input type="tel" id="nm-tel" placeholder="33 1234 5678" maxlength="13"></div>
+          <div class="campo"><label>Membresía</label><select id="nm-tipo"></select></div>
+        </div>
+        <button class="btn bloque" type="submit">＋ Dar de alta</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ FICHA DE MIEMBRO ============ -->
+  <section class="vista" id="vista-ficha">
+    <button class="btn secundario chico" onclick="ir('miembros')">← Volver a miembros</button>
+    <div style="height:14px"></div>
+    <div id="ficha-contenido"></div>
+  </section>
+
+  <!-- ============ PAGOS ============ -->
+  <section class="vista" id="vista-pagos">
+    <h2>Membresías y pagos</h2>
+    <p class="sub">Quién está al corriente, quién debe y cuándo vence cada quien.</p>
+    <div class="card destacada">
+      <form id="form-pago" onsubmit="registrarPago(event)">
+        <div class="campo"><label>Miembro</label><select id="pg-miembro"></select></div>
+        <div class="fila-form">
+          <div class="campo"><label>Monto (MXN)</label><input type="number" id="pg-monto" min="1" required></div>
+          <div class="campo"><label>Concepto</label><input type="text" id="pg-concepto" value="Mensualidad"></div>
+        </div>
+        <button class="btn bloque" type="submit">Registrar pago</button>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:9px;text-align:center">Los abonos se acumulan: la membresía se renueva cuando lo abonado completa su precio. Un monto mayor a lo que falta no se acepta.</p>
+      </form>
+    </div>
+    <div class="seccion">Estado de membresías</div>
+    <div id="lista-pagos"></div>
+    <div class="seccion">Historial de pagos</div>
+    <div id="historial-pagos"></div>
+  </section>
+
+  <!-- ============ ASISTENCIA ============ -->
+  <section class="vista" id="vista-asistencia">
+    <h2>Asistencia de hoy</h2>
+    <p class="sub" id="asistencia-fecha">—</p>
+    <div class="card destacada" style="text-align:center">
+      <div style="font-size:13px;color:var(--muted)">Ya entrenaron hoy</div>
+      <div class="monto lima" style="font-size:34px" id="asis-contador">0</div>
+      <div style="font-size:13px;color:var(--muted)" id="asis-total">de 0 miembros</div>
+    </div>
+    <div id="lista-asistencia"></div>
+  </section>
+
+  <!-- ============ RUTINAS ============ -->
+  <section class="vista" id="vista-rutinas">
+    <h2>Rutinas</h2>
+    <p class="sub">Elige un miembro, marca los ejercicios que ya hizo y ve su avance.</p>
+    <div class="card"><label>Miembro</label><select id="rt-miembro" onchange="renderRutinas()"></select></div>
+    <div id="rutina-contenido"></div>
+  </section>
+
+  <!-- ============ COBROS ============ -->
+  <section class="vista" id="vista-cobros">
+    <h2>Avisos de cobro</h2>
+    <p class="sub">Los que deben o están por vencer. Toca el botón y se abre WhatsApp con el mensaje listo para enviar.</p>
+    <div id="lista-cobros"></div>
+  </section>
+
+  <!-- ============ AJUSTES ============ -->
+  <section class="vista" id="vista-ajustes">
+    <h2>Ajustes del gym</h2>
+    <p class="sub">El nombre que pongas aquí aparece en el encabezado y en las fichas de miembro.</p>
+    <div class="card">
+      <form onsubmit="guardarAjustes(event)">
+        <div class="campo"><label>Nombre del gimnasio</label><input type="text" id="aj-nombre" required></div>
+        <div class="campo"><label>WhatsApp del gym (10 dígitos, para los avisos)</label><input type="tel" id="aj-tel" placeholder="33 1234 5678"></div>
+        <div class="campo"><label>Frase del encabezado</label><input type="text" id="aj-frase"></div>
+        <button class="btn bloque" type="submit">Guardar cambios</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="nombre" style="margin-bottom:4px">Precios de membresías</div>
+      <p class="meta" style="margin-bottom:10px">Estos son los montos que se sugieren al registrar un pago.</p>
+      <div id="lista-tipos"></div>
+    </div>
+    <div class="card" id="privacidad">
+      <div class="nombre" style="margin-bottom:4px">Privacidad</div>
+      <p class="meta" style="margin-bottom:10px">Esta aplicación guarda tus datos <b>solo en tu propio dispositivo</b>, en el almacenamiento local del navegador (localStorage). <b>No se envía ningún dato a ningún servidor ni a terceros.</b> Al tocar un botón de WhatsApp, tu navegador abre WhatsApp con los datos que tú elegiste compartir en ese momento (nombre, teléfono y mensaje de cobro).</p>
+      <p class="meta" style="margin-bottom:10px"><b>Qué datos se guardan:</b> nombre y teléfono de cada miembro, tipo de membresía, fechas de inicio y vencimiento, pagos (monto, concepto y fecha), asistencias (check-ins), medidas (peso y cintura) y rutinas (ejercicios, series y repeticiones), además de los ajustes del gimnasio (nombre, WhatsApp y frase del encabezado).</p>
+      <p class="meta" style="margin-bottom:10px"><b>Para qué se usan:</b> únicamente para que la aplicación funcione (mostrar tus registros, hacer sus cálculos y recordarte tus datos cuando vuelvas a abrirla).</p>
+      <p class="meta" style="margin-bottom:10px"><b>Sin cifrado:</b> los datos viven <b>sin cifrar</b> en este dispositivo. Cualquiera con acceso al dispositivo o a las herramientas del navegador puede leerlos.</p>
+      <p class="meta" style="margin-bottom:10px"><b>Tú tienes el control:</b> puedes borrar todos tus datos cuando quieras con el botón "Borrar mis datos" de esta misma sección. Al borrarlos, la aplicación vuelve a su estado inicial, como recién instalada (al volver a abrirla se muestran de nuevo los datos de ejemplo, como en la primera apertura).</p>
+      <p class="meta" style="margin-bottom:12px"><b>Contacto:</b> Miguel Ángel González — miguelg75@hotmail.com</p>
+      <button class="btn peligro bloque" onclick="borrarMisDatos()">Borrar mis datos</button>
+    </div>
+    <div class="card">
+      <div class="nombre" style="margin-bottom:4px">Datos de ejemplo</div>
+      <p class="meta" style="margin-bottom:12px">La app trae miembros, pagos, asistencias y rutinas de ejemplo para que se vea viva. Puedes borrarlos y empezar de cero.</p>
+      <button class="btn peligro bloque" onclick="restablecerDatos()">↺ Restablecer datos de ejemplo</button>
+    </div>
+  </section>
+
+  <div class="pie">
+    <b id="pie-nombre">FORZA GYM</b> · Hecha para gimnasios de México<br>
+    Pago único · Sin mensualidad · Tus datos viven en este equipo<br>
+    Precio sugerido de venta: Trial $90 · Standard $250 · Premium $550 USD
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   FORZA GYM — Gestión de gimnasio (1 archivo, sin dependencias)
+   Datos en localStorage: app5_gimnasio_v1
+   ============================================================ */
+var CLAVE = "app5_gimnasio_v1";
+var HOY = new Date();
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+
+function fechaISO(d){ var y=d.getFullYear(), m=("0"+(d.getMonth()+1)).slice(-2), dd=("0"+d.getDate()).slice(-2); return y+"-"+m+"-"+dd; }
+function hoyISO(){ return fechaISO(new Date()); }
+function masDias(iso, n){ var d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return fechaISO(d); }
+function diasHasta(iso){ var a=new Date(hoyISO()+"T12:00:00"), b=new Date(iso+"T12:00:00"); return Math.round((b-a)/86400000); }
+function fechaBonita(iso){ if(!iso) return "—"; var p=iso.split("-"); return parseInt(p[2],10)+" de "+MESES[parseInt(p[1],10)-1]+" de "+p[0]; }
+function fechaCorta(iso){ if(!iso) return "—"; var p=iso.split("-"); return p[2]+"/"+p[1]+"/"+p[0]; }
+function dinero(n){ return "$"+Number(n||0).toLocaleString("es-MX"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function uid(){ return "id"+Date.now().toString(36)+Math.floor(Math.random()*9999).toString(36); }
+
+/* ---------- Datos de ejemplo ---------- */
+function semilla(){
+  var hoy = hoyISO();
+  var miembros = [
+    {id:"m1", nombre:"Carlos Mendoza",  tel:"3312345678", tipo:"mensual",    inicio:masDias(hoy,-27), vence:masDias(hoy,3),   pagado:false, metaPeso:78},
+    {id:"m2", nombre:"Ana Torres",     tel:"3323456789", tipo:"mensual",    inicio:masDias(hoy,-24), vence:masDias(hoy,6),   pagado:false, metaPeso:62},
+    {id:"m3", nombre:"Luis Ramírez",   tel:"3334567890", tipo:"trimestral", inicio:masDias(hoy,-65), vence:masDias(hoy,25),  pagado:true,  metaPeso:76},
+    {id:"m4", nombre:"Mariana López",  tel:"3345678901", tipo:"mensual",    inicio:masDias(hoy,-32), vence:masDias(hoy,-2),  pagado:false, metaPeso:""},
+    {id:"m5", nombre:"Jorge Peña",     tel:"3356789012", tipo:"anual",      inicio:masDias(hoy,-165),vence:masDias(hoy,200), pagado:true,  metaPeso:""},
+    {id:"m6", nombre:"Sofía Herrera",  tel:"3367890123", tipo:"mensual",    inicio:masDias(hoy,-12), vence:masDias(hoy,18),  pagado:true,  metaPeso:60},
+    {id:"m7", nombre:"Diego Fuentes",  tel:"3378901234", tipo:"trimestral", inicio:masDias(hoy,-50), vence:masDias(hoy,40),  pagado:true,  metaPeso:82},
+    {id:"m8", nombre:"Valeria Ruiz",   tel:"3389012345", tipo:"mensual",    inicio:masDias(hoy,-18), vence:masDias(hoy,12),  pagado:false, metaPeso:""}
+  ];
+  // Asistencias: rachas reales — Carlos 5 días seguidos, Ana 3, Luis vino ayer
+  var asist = [];
+  function asis(id, diasAtras){ diasAtras.forEach(function(n){ asist.push({miembroId:id, fecha:masDias(hoy,-n)}); }); }
+  asis("m1",[0,1,2,3,4]); asis("m2",[0,1,2]); asis("m3",[1]); asis("m4",[3,4,5]);
+  asis("m5",[0,2]); asis("m6",[0,1]); asis("m7",[2]); asis("m8",[1,2,3]);
+  return {
+    gym:{nombre:"FORZA GYM", tel:"3312415255", frase:"Miembros, pagos, asistencia y rutinas — todo en tu celular, sin mensualidades."},
+    tipos:[
+      {id:"mensual",    nombre:"Mensual",    precio:450,  dias:30},
+      {id:"trimestral", nombre:"Trimestral", precio:1150, dias:90},
+      {id:"semestral",  nombre:"Semestral",  precio:2100, dias:180},
+      {id:"anual",      nombre:"Anual",      precio:3800, dias:365}
+    ],
+    miembros:miembros,
+    pagos:[
+      {id:"p1", miembroId:"m3", fecha:masDias(hoy,-4), monto:1150, concepto:"Trimestral"},
+      {id:"p2", miembroId:"m6", fecha:masDias(hoy,-3), monto:450,  concepto:"Mensualidad"},
+      {id:"p3", miembroId:"m7", fecha:masDias(hoy,-2), monto:1150, concepto:"Trimestral"}
+    ],
+    asistencias:asist,
+    medidas:[
+      {miembroId:"m1", fecha:masDias(hoy,-28), peso:84.0, cintura:96},
+      {miembroId:"m1", fecha:masDias(hoy,-21), peso:83.2, cintura:95},
+      {miembroId:"m1", fecha:masDias(hoy,-14), peso:82.4, cintura:94},
+      {miembroId:"m1", fecha:masDias(hoy,-7),  peso:81.5, cintura:93},
+      {miembroId:"m1", fecha:hoy,              peso:81.0, cintura:92},
+      {miembroId:"m2", fecha:masDias(hoy,-21), peso:64.5, cintura:78},
+      {miembroId:"m2", fecha:masDias(hoy,-14), peso:63.8, cintura:77},
+      {miembroId:"m2", fecha:masDias(hoy,-7),  peso:63.1, cintura:76},
+      {miembroId:"m2", fecha:hoy,              peso:62.8, cintura:76},
+      {miembroId:"m3", fecha:masDias(hoy,-10), peso:78.5, cintura:90}
+    ],
+    rutinas:[
+      {miembroId:"m1", nombre:"Fuerza total", ejercicios:[
+        {nombre:"Sentadilla con barra", series:4, reps:"12", hecho:false},
+        {nombre:"Press de banca", series:4, reps:"10", hecho:true},
+        {nombre:"Peso muerto", series:3, reps:"8", hecho:false},
+        {nombre:"Dominadas", series:3, reps:"8", hecho:false},
+        {nombre:"Plancha", series:3, reps:"60 seg", hecho:false}]},
+      {miembroId:"m2", nombre:"Piernas y glúteo", ejercicios:[
+        {nombre:"Sentadilla libre", series:4, reps:"15", hecho:true},
+        {nombre:"Prensa", series:4, reps:"12", hecho:true},
+        {nombre:"Peso muerto rumano", series:3, reps:"12", hecho:false},
+        {nombre:"Puente de glúteo", series:4, reps:"15", hecho:false},
+        {nombre:"Zancadas", series:3, reps:"10 por pierna", hecho:false}]},
+      {miembroId:"m3", nombre:"Tren superior", ejercicios:[
+        {nombre:"Press militar", series:4, reps:"10", hecho:false},
+        {nombre:"Remo con mancuerna", series:4, reps:"12", hecho:false},
+        {nombre:"Curl de bíceps", series:3, reps:"12", hecho:false},
+        {nombre:"Fondos en paralelas", series:3, reps:"10", hecho:false}]},
+      {miembroId:"m4", nombre:"Movilidad y core", ejercicios:[
+        {nombre:"Saludo al sol", series:3, reps:"5", hecho:false},
+        {nombre:"Plancha lateral", series:3, reps:"30 seg", hecho:false},
+        {nombre:"Puente", series:3, reps:"15", hecho:false},
+        {nombre:"Estiramiento de cadera", series:3, reps:"60 seg", hecho:false}]},
+      {miembroId:"m5", nombre:"Resistencia en bici", ejercicios:[
+        {nombre:"Calentamiento suave", series:1, reps:"10 min", hecho:true},
+        {nombre:"Intervalos fuertes", series:6, reps:"2 min", hecho:false},
+        {nombre:"Pedaleo constante", series:1, reps:"20 min", hecho:false},
+        {nombre:"Enfriamiento", series:1, reps:"5 min", hecho:false}]},
+      {miembroId:"m6", nombre:"Full body", ejercicios:[
+        {nombre:"Sentadilla goblet", series:3, reps:"15", hecho:false},
+        {nombre:"Flexiones", series:3, reps:"12", hecho:false},
+        {nombre:"Remo TRX", series:3, reps:"12", hecho:false},
+        {nombre:"Burpees", series:3, reps:"10", hecho:false}]},
+      {miembroId:"m7", nombre:"Box y fuerza", ejercicios:[
+        {nombre:"Sombra con guantes", series:3, reps:"3 min", hecho:false},
+        {nombre:"Saco pesado", series:4, reps:"3 min", hecho:false},
+        {nombre:"Press de banca", series:4, reps:"8", hecho:false},
+        {nombre:"Abdominales", series:4, reps:"20", hecho:false}]},
+      {miembroId:"m8", nombre:"Natación + fuerza", ejercicios:[
+        {nombre:"Nado libre", series:4, reps:"100 m", hecho:false},
+        {nombre:"Sentadilla", series:3, reps:"12", hecho:false},
+        {nombre:"Jalón al pecho", series:3, reps:"12", hecho:false},
+        {nombre:"Plancha", series:3, reps:"45 seg", hecho:false}]}
+    ]
+  };
+}
+
+var estado;
+/* Validación de forma al leer localStorage: un dato manipulado (tipo
+   incorrecto, JSON roto, array que es string) no debe romper la app:
+   se descarta y se siembra el estado inicial. */
+function estadoValido(e){
+  if(!e || typeof e!=="object" || Array.isArray(e)) return false;
+  if(!e.gym || typeof e.gym!=="object") return false;
+  if(!Array.isArray(e.tipos) || !e.tipos.length) return false;
+  if(!Array.isArray(e.miembros) || !Array.isArray(e.pagos) || !Array.isArray(e.asistencias) || !Array.isArray(e.medidas) || !Array.isArray(e.rutinas)) return false;
+  for(var i=0;i<e.tipos.length;i++){ var t=e.tipos[i]; if(!t || typeof t!=="object" || typeof t.id!=="string" || !isFinite(Number(t.precio)) || Number(t.precio)<0 || Number(t.precio)>1000000 || !isFinite(Number(t.dias)) || Number(t.dias)<=0) return false; }
+  return true;
+}
+/* Sanea valores numéricos que vienen de localStorage (pueden estar
+   manipulados): medidas/pagos inválidos se descartan, metas y series se acotan. */
+function sanearEstado(){
+  estado.medidas = estado.medidas.filter(function(x){ return x && typeof x==="object" && isFinite(Number(x.peso)) && Number(x.peso)>=30 && Number(x.peso)<=300 && (x.cintura==="" || x.cintura==null || (isFinite(Number(x.cintura)) && Number(x.cintura)>=40 && Number(x.cintura)<=200)); });
+  estado.medidas.forEach(function(x){ x.peso=Number(x.peso); if(x.cintura!=="" && x.cintura!=null) x.cintura=Number(x.cintura); });
+  estado.pagos = estado.pagos.filter(function(p){ return p && isFinite(Number(p.monto)) && Number(p.monto)>0 && Number(p.monto)<=1000000; });
+  estado.miembros.forEach(function(m){ var mp=Number(m.metaPeso); m.metaPeso=(isFinite(mp)&&mp>=30&&mp<=300)?mp:""; });
+  estado.rutinas.forEach(function(r){ (r.ejercicios||[]).forEach(function(e){ var s=Number(e.series); e.series=isFinite(s)?Math.max(1,Math.min(50,Math.round(s))):3; }); });
+}
+function cargar(){
+  try{ var raw=localStorage.getItem(CLAVE); if(raw){ var p=JSON.parse(raw); if(estadoValido(p)){ estado=p; sanearEstado(); migrarAbonos(); guardar(); return; } } }catch(e){}
+  estado=semilla(); guardar();
+}
+/* Datos guardados antes de GYM-001b no traen m.abonado: se reconstruye desde el
+   historial (abonos desde el último pago completo de cada socio). */
+function migrarAbonos(){
+  if(!estado || !Array.isArray(estado.miembros) || !Array.isArray(estado.pagos)) return;
+  var cambio=false;
+  estado.miembros.forEach(function(m){
+    if(typeof m.abonado==="number") return;
+    var acum=0;
+    estado.pagos.forEach(function(p){ if(p.miembroId!==m.id) return; if(p.abono) acum+=Number(p.monto)||0; else acum=0; });
+    m.abonado=Math.round(acum*100)/100; cambio=true;
+  });
+  if(cambio) guardar();
+}
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(estado)); }catch(e){} }
+
+/* ---------- Consultas ---------- */
+function tipoDe(id){ return estado.tipos.find(function(t){ return t.id===id; }) || estado.tipos[0]; }
+function miembro(id){ return estado.miembros.find(function(m){ return m.id===id; }); }
+function activo(m){ return diasHasta(m.vence) >= 0; }
+function porVencer(m){ var d=diasHasta(m.vence); return d>=0 && d<7; }
+function vencida(m){ return diasHasta(m.vence) < 0; }
+function yaVino(id, fecha){ return estado.asistencias.some(function(a){ return a.miembroId===id && a.fecha===fecha; }); }
+function asistenciaHoy(){ var h=hoyISO(); return estado.asistencias.filter(function(a){ return a.fecha===h; }); }
+function ingresosMes(){
+  var h=new Date(); var mes=h.getMonth(), anio=h.getFullYear();
+  return estado.pagos.reduce(function(s,p){
+    var d=new Date(p.fecha+"T12:00:00");
+    return (d.getMonth()===mes && d.getFullYear()===anio) ? s+Number(p.monto||0) : s;
+  },0);
+}
+/* Iniciales para el avatar (sin emoji): primeras letras del nombre y primer apellido */
+/* GYM-001b: los abonos SE ACUMULAN. m.abonado es lo ya pagado a cuenta de la
+   próxima renovación; cuando llega al precio de la membresía, renueva. */
+function r2(n){ return Math.round((Number(n)||0)*100)/100; }
+function faltanteMembresia(m){ var t=tipoDe(m.tipo); return Math.max(0, r2(t.precio - (Number(m.abonado)||0))); }
+function textoAbonado(m){
+  var ab=Number(m.abonado)||0; if(ab<=0) return "";
+  return " · abonado "+dinero(ab)+" · faltan "+dinero(faltanteMembresia(m));
+}
+function iniciales(nombre){
+  var partes = String(nombre||"").trim().split(/\s+/).filter(Boolean);
+  if(!partes.length) return "?";
+  var ini = partes[0].replace(/[^A-Za-zÀ-ÿ0-9]/g,"").charAt(0) + (partes.length > 1 ? partes[1].replace(/[^A-Za-zÀ-ÿ0-9]/g,"").charAt(0) : "");
+  return (ini||"?").toUpperCase();
+}
+/* safeId: ids solo [A-Za-z0-9_-]; un id manipulado en localStorage no puede romper un handler inline onclick="...('id')". */
+function safeId(id){ return String(id==null?"":id).replace(/[^A-Za-z0-9_-]/g,""); }
+function flamaSVG(){
+  return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a6 6 0 0 0 6-6c0-3-2-5-3-7-.5 1.5-1.5 2.5-3 3 .5-3-1-6-3-8 .5 3-1.5 5-3 7A6 6 0 0 0 12 22z"/></svg>';
+}
+/* Racha: días seguidos con asistencia, contando desde hoy (o desde ayer si hoy aún no vino) */
+function racha(id){
+  var fechas={}; estado.asistencias.forEach(function(a){ if(a.miembroId===id) fechas[a.fecha]=true; });
+  var d=new Date(); var n=0;
+  if(!fechas[fechaISO(d)]) d.setDate(d.getDate()-1); // si hoy no vino, la racha se mide hasta ayer
+  while(fechas[fechaISO(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function rutinaDe(id){
+  var r=estado.rutinas.find(function(x){ return x.miembroId===id; });
+  if(!r){ r={miembroId:id, nombre:"Rutina general", ejercicios:[
+    {nombre:"Calentamiento", series:1, reps:"10 min", hecho:false},
+    {nombre:"Sentadilla", series:3, reps:"12", hecho:false},
+    {nombre:"Press de banca", series:3, reps:"10", hecho:false},
+    {nombre:"Plancha", series:3, reps:"30 seg", hecho:false}]};
+    estado.rutinas.push(r); }
+  return r;
+}
+function waLink(tel, texto){
+  var num=String(tel||"").replace(/\D/g,"");
+  if(num.length===10) num="521"+num;
+  return "https://wa.me/"+num+"?text="+encodeURIComponent(texto);
+}
+function mensajeCobro(m){
+  var t=tipoDe(m.tipo);
+  var estadoTxt = vencida(m) ? ("tu membresía venció el "+fechaBonita(m.vence)) : ("tu membresía vence el "+fechaBonita(m.vence));
+  return "Hola "+m.nombre.split(" ")[0]+", te escribe "+estado.gym.nombre+" 💪\n\nTe recordamos que "+estadoTxt+". Tu "+t.nombre.toLowerCase()+" es de "+dinero(t.precio)+" MXN"+((Number(m.abonado)||0)>0?" (llevas abonados "+dinero(m.abonado)+"; faltan "+dinero(faltanteMembresia(m))+")":"")+".\n\n¿Te ayudo a renovarla hoy? Quedamos al pendiente. ¡Gracias por entrenar con nosotros! 🏋️";
+}
+
+/* ---------- Navegación ---------- */
+var vistaActual="tablero", fichaId=null;
+function ir(v){
+  vistaActual=v;
+  document.querySelectorAll(".vista").forEach(function(s){ s.classList.remove("activa"); });
+  var el=document.getElementById("vista-"+v); if(el) el.classList.add("activa");
+  document.querySelectorAll("#menu button").forEach(function(b){ b.classList.toggle("activo", b.dataset.vista===v); });
+  if(v==="tablero") renderTablero();
+  if(v==="miembros") renderMiembros();
+  if(v==="pagos") renderPagos();
+  if(v==="asistencia") renderAsistencia();
+  if(v==="rutinas") renderRutinas();
+  if(v==="cobros") renderCobros();
+  if(v==="ajustes") renderAjustes();
+  window.scrollTo({top:0});
+}
+document.getElementById("menu").addEventListener("click", function(e){
+  var b=e.target.closest("button[data-vista]"); if(b) ir(b.dataset.vista);
+});
+
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("ver");
+  setTimeout(function(){ t.classList.remove("ver"); }, 2600);
+}
+
+/* ---------- Tablero ---------- */
+function renderTablero(){
+  var ahora=new Date();
+  document.getElementById("tablero-fecha").textContent =
+    "Hoy es "+DIAS[ahora.getDay()]+" "+ahora.getDate()+" de "+MESES[ahora.getMonth()]+" de "+ahora.getFullYear()+" · "+estado.gym.nombre;
+  var activos=estado.miembros.filter(activo).length;
+  var ing=ingresosMes(), hoyN=asistenciaHoy().length;
+  document.getElementById("kpi-activos").textContent=activos;
+  document.getElementById("kpi-ingresos").textContent=dinero(ing);
+  document.getElementById("kpi-hoy").textContent=hoyN;
+  document.getElementById("hdr-activos").textContent=activos;
+  document.getElementById("hdr-ingresos").textContent=dinero(ing);
+  document.getElementById("hdr-hoy").textContent=hoyN;
+  document.getElementById("nav-miembros").textContent=estado.miembros.length;
+  var pendientes=estado.miembros.filter(function(m){ return !m.pagado || vencida(m); }).length;
+  document.getElementById("nav-pendientes").textContent=pendientes;
+  document.getElementById("nav-cobros").textContent=pendientes;
+
+  // Alertas: por vencer (<7 días) y vencidas
+  var alertas=document.getElementById("alertas-vencimiento");
+  var html="";
+  estado.miembros.forEach(function(m){
+    var d=diasHasta(m.vence);
+    if(vencida(m)){
+      html+='<div class="alerta roja" data-alerta="vencida"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></div><div><div class="t">'+esc(m.nombre)+' — membresía vencida</div><div class="d">Venció el '+fechaBonita(m.vence)+' ('+Math.abs(d)+' día'+(Math.abs(d)===1?"":"s")+'). Hay que cobrarle.</div></div><button class="btn chico wa" onclick="abrirFicha(\''+safeId(m.id)+'\')">Ver</button></div>';
+    } else if(porVencer(m)){
+      html+='<div class="alerta" data-alerta="por-vencer"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="t">'+esc(m.nombre)+' — vence en '+d+' día'+(d===1?"":"s")+'</div><div class="d">Su '+esc(tipoDe(m.tipo).nombre.toLowerCase())+' de '+dinero(tipoDe(m.tipo).precio)+' vence el '+fechaBonita(m.vence)+'. Avísale antes de que se le pase.</div></div><button class="btn chico" onclick="abrirFicha(\''+safeId(m.id)+'\')">Ver</button></div>';
+    }
+  });
+  alertas.innerHTML = html || '<div class="card" style="text-align:center;color:var(--muted)">Nadie está por vencer. Todas las membresías van al corriente.</div>';
+
+  // Top rachas
+  var conRacha=estado.miembros.map(function(m){ return {m:m, r:racha(m.id)}; })
+    .filter(function(x){ return x.r>0; }).sort(function(a,b){ return b.r-a.r; }).slice(0,3);
+  document.getElementById("top-rachas").innerHTML = conRacha.length ?
+    conRacha.map(function(x){
+      return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(x.m.nombre)+'</div><div class="crece"><div class="nombre">'+esc(x.m.nombre)+'</div><div class="meta">'+esc(tipoDe(x.m.tipo).nombre)+' · vence '+fechaCorta(x.m.vence)+'</div></div><span class="racha grande">'+flamaSVG()+' '+x.r+' día'+(x.r===1?"":"s")+'</span></div></div>';
+    }).join("") :
+    '<div class="lista-vacia"><span class="grande">'+flamaSVG()+'</span>Nadie tiene racha todavía. Haz el primer check-in en Asistencia.</div>';
+
+  // Hoy en el gym
+  var hoyA=asistenciaHoy();
+  document.getElementById("hoy-lista").innerHTML = hoyA.length ?
+    hoyA.map(function(a){
+      var m=miembro(a.miembroId); if(!m) return "";
+      return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(m.nombre)+'</div><div class="crece"><div class="nombre">'+esc(m.nombre)+'</div><div class="meta">'+esc(tipoDe(m.tipo).nombre)+' · racha '+flamaSVG()+' '+racha(m.id)+' día'+(racha(m.id)===1?"":"s")+'</div></div><span class="badge verde">✓ Ya vino</span></div></div>';
+    }).join("") :
+    '<div class="lista-vacia"><span class="grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></span>Todavía nadie llega hoy. Registra el primer check-in en Asistencia.</div>';
+
+  // Pendientes de cobro (resumen)
+  var pend=estado.miembros.filter(function(m){ return !m.pagado || vencida(m); });
+  document.getElementById("tablero-pendientes").innerHTML = pend.length ?
+    pend.map(function(m){
+      return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(m.nombre)+'</div><div class="crece"><div class="nombre">'+esc(m.nombre)+'</div><div class="meta">'+esc(tipoDe(m.tipo).nombre)+' · '+dinero(tipoDe(m.tipo).precio)+' · vence '+fechaCorta(m.vence)+'</div></div><button class="btn chico wa" onclick="cobrarPorWa(\''+safeId(m.id)+'\')">WhatsApp</button></div></div>';
+    }).join("") :
+    '<div class="lista-vacia"><span class="grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Todos al corriente. ¡Así da gusto!</div>';
+}
+
+/* ---------- Miembros ---------- */
+function renderMiembros(){
+  var q=(document.getElementById("buscar-miembro").value||"").toLowerCase();
+  var lista=estado.miembros.filter(function(m){ return m.nombre.toLowerCase().indexOf(q)>=0; });
+  document.getElementById("lista-miembros").innerHTML = lista.length ? lista.map(function(m){
+    var t=tipoDe(m.tipo), r=racha(m.id), d=diasHasta(m.vence);
+    var badge = vencida(m) ? '<span class="badge rojo">Vencida</span>'
+      : porVencer(m) ? '<span class="badge ambar">Vence en '+d+'d</span>'
+      : (!m.pagado ? '<span class="badge ambar">Pendiente</span>' : '<span class="badge verde">Al corriente</span>');
+    return '<div class="card" onclick="abrirFicha(\''+safeId(m.id)+'\')" style="cursor:pointer"><div class="fila">'
+      +'<div class="avatar">'+iniciales(m.nombre)+'</div>'
+      +'<div class="crece"><div class="nombre">'+esc(m.nombre)+'</div>'
+      +'<div class="meta">'+esc(t.nombre)+' · '+dinero(t.precio)+' · vence '+fechaCorta(m.vence)+'</div>'
+      +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+badge
+      +(r>0?'<span class="racha">'+flamaSVG()+' '+r+' día'+(r===1?"":"s")+'</span>':"")
+      +'</div></div>'
+      +'<span style="color:var(--muted);font-size:20px">›</span></div></div>';
+  }).join("") :     '<div class="lista-vacia"><span class="grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>No hay miembros con ese nombre.</div>';
+  // Select de tipos en el formulario
+  var sel=document.getElementById("nm-tipo");
+  sel.innerHTML=estado.tipos.map(function(t){ return '<option value="'+safeId(t.id)+'">'+esc(t.nombre)+' — '+dinero(t.precio)+'</option>'; }).join("");
+}
+function agregarMiembro(ev){
+  ev.preventDefault();
+  var nombre=document.getElementById("nm-nombre").value.trim();
+  if(!nombre) return;
+  var tel=document.getElementById("nm-tel").value.replace(/\D/g,"");
+  var tipo=document.getElementById("nm-tipo").value;
+  var meta=parseFloat(document.getElementById("nm-meta").value); meta=(isFinite(meta)&&meta>=30&&meta<=300)?meta:"";
+  var t=tipoDe(tipo);
+  var hoy=hoyISO();
+  estado.miembros.push({id:uid(), nombre:nombre, tel:tel, tipo:tipo, inicio:hoy, vence:masDias(hoy,t.dias), pagado:false, metaPeso:meta});
+  guardar();
+  document.getElementById("form-miembro").reset();
+  renderMiembros(); renderTablero();
+  toast("✓ "+nombre+" dado de alta");
+}
+
+/* ---------- Evolución de medidas (PLUS): gráfica de peso y meta ---------- */
+function medidasDe(id){
+  if(!estado.medidas) estado.medidas = [];
+  return estado.medidas.filter(function(x){ return x.miembroId === id; })
+    .sort(function(a,b){ return a.fecha.localeCompare(b.fecha); });
+}
+function graficaMedidas(meds, meta){
+  if(meds.length < 2) return '<p class="med-hist">Registra al menos 2 medidas para ver la gráfica de evolución.</p>';
+  var vals = meds.map(function(x){ return x.peso; });
+  if(meta) vals.push(Number(meta));
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  var pad = Math.max(1, (max - min) * 0.4); min -= pad; max += pad;
+  var W = 320, H = 140, L = 34, R = 8, T = 12, B = 22;
+  function X(i){ return L + (W - L - R) * (meds.length === 1 ? 0.5 : i / (meds.length - 1)); }
+  function Y(v){ return T + (H - T - B) * (1 - (v - min) / (max - min)); }
+  var pts = meds.map(function(x, i){ return X(i).toFixed(1) + "," + Y(x.peso).toFixed(1); }).join(" ");
+  var dots = meds.map(function(x, i){
+    return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.peso).toFixed(1) + '" r="4" fill="#b6f34a" stroke="#0f130b" stroke-width="1.5"/>';
+  }).join("");
+  var metaLine = "";
+  if(meta){
+    var y = Y(Number(meta));
+    metaLine = '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="#ffc94d" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+      '<text x="' + (W - R) + '" y="' + (y - 5).toFixed(1) + '" fill="#ffc94d" font-size="10" text-anchor="end">Meta ' + Number(meta) + ' kg</text>';
+  }
+  var f = function(iso){ var d = new Date(iso + "T12:00:00"); return d.getDate() + "/" + (d.getMonth() + 1); };
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de evolución de peso">' +
+    '<text x="4" y="' + (Y(max) + 3).toFixed(1) + '" fill="#7d8a72" font-size="10">' + max.toFixed(0) + '</text>' +
+    '<text x="4" y="' + (Y(min) + 3).toFixed(1) + '" fill="#7d8a72" font-size="10">' + min.toFixed(0) + '</text>' +
+    '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="rgba(255,255,255,.12)"/>' +
+    '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="rgba(255,255,255,.12)"/>' +
+    metaLine +
+    '<polyline points="' + pts + '" fill="none" stroke="#b6f34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' + dots +
+    '<text x="' + L + '" y="' + (H - 6) + '" fill="#7d8a72" font-size="10">' + f(meds[0].fecha) + '</text>' +
+    '<text x="' + (W - R) + '" y="' + (H - 6) + '" fill="#7d8a72" font-size="10" text-anchor="end">' + f(meds[meds.length - 1].fecha) + '</text>' +
+    '</svg>';
+}
+function agregarMedida(ev, id){
+  ev.preventDefault();
+  var peso = parseFloat(document.getElementById("md-peso").value);
+  var cintura = parseFloat(document.getElementById("md-cintura").value); cintura = (isFinite(cintura) && cintura >= 40 && cintura <= 200) ? cintura : "";
+  var fecha = document.getElementById("md-fecha").value || hoyISO();
+  if(isNaN(peso) || peso < 30 || peso > 300){ toast("Pon un peso válido (30–300 kg)"); return; }
+  if(!estado.medidas) estado.medidas = [];
+  estado.medidas = estado.medidas.filter(function(x){ return !(x.miembroId === id && x.fecha === fecha); });
+  estado.medidas.push({miembroId:id, fecha:fecha, peso:peso, cintura:cintura});
+  guardar(); renderFicha(); toast("Medida registrada: " + peso + " kg");
+}
+function evolucionHTML(m){
+  var meds = medidasDe(m.id);
+  var meta = Number(m.metaPeso) || "";
+  var ult = meds.length ? meds[meds.length - 1] : null;
+  var prim = meds.length ? meds[0] : null;
+  var cambio = (ult && prim && meds.length > 1) ? +(ult.peso - prim.peso).toFixed(1) : null;
+  var faltan = (ult && meta) ? +(ult.peso - meta).toFixed(1) : null;
+  var html = '<div class="seccion" style="margin-top:4px">Evolución de medidas <span style="letter-spacing:.5px;text-transform:none">· Plus</span></div>';
+  html += '<div class="med-grid">' +
+    '<div class="med-stat"><div class="e">Peso actual</div><div class="v lima">' + (ult ? Number(ult.peso) + " kg" : "—") + '</div></div>' +
+    '<div class="med-stat"><div class="e">Cambio total</div><div class="v">' + (cambio === null ? "—" : (cambio > 0 ? "+" : "") + cambio + " kg") + '</div></div>' +
+    '<div class="med-stat"><div class="e">Meta de peso</div><div class="v">' + (meta ? meta + " kg" + (faltan !== null ? " · faltan " + Math.abs(faltan) + " kg" : "") : "Sin meta") + '</div></div></div>';
+  html += '<div class="med-chart">' + graficaMedidas(meds, meta) + '</div>';
+  if(meds.length){
+    html += '<p class="med-hist" style="margin-bottom:12px">' + meds.map(function(x){
+      return "<b>" + fechaCorta(x.fecha) + ":</b> " + Number(x.peso) + " kg" + (x.cintura ? " · cintura " + Number(x.cintura) + " cm" : "");
+    }).join(" &nbsp;·&nbsp; ") + '</p>';
+  }
+  html += '<div class="card"><div class="nombre" style="margin-bottom:8px">Registrar medida de hoy</div>' +
+    '<form onsubmit="agregarMedida(event,\'' + safeId(m.id) + '\')"><div class="fila-form">' +
+    '<div class="campo"><label>Fecha</label><input type="date" id="md-fecha" value="' + hoyISO() + '" required></div>' +
+    '<div class="campo"><label>Peso (kg)</label><input type="number" id="md-peso" min="30" max="300" step="0.1" placeholder="Ej. 81.5" required></div>' +
+    '<div class="campo"><label>Cintura (cm)</label><input type="number" id="md-cintura" min="40" max="200" step="0.5" placeholder="Ej. 92"></div>' +
+    '</div><button class="btn bloque" type="submit">＋ Registrar medida</button></form></div>';
+  return html;
+}
+
+/* ---------- Ficha de miembro ---------- */
+function abrirFicha(id){ fichaId=id; ir("ficha"); renderFicha(); }
+function renderFicha(){
+  var m=miembro(fichaId); if(!m){ ir("miembros"); return; }
+  var t=tipoDe(m.tipo), r=racha(m.id), d=diasHasta(m.vence);
+  var ruti=rutinaDe(m.id);
+  var hechos=ruti.ejercicios.filter(function(e){ return e.hecho; }).length;
+  var avance=ruti.ejercicios.length? Math.round(hechos/ruti.ejercicios.length*100):0;
+  var estadoTxt = vencida(m) ? '<span class="badge rojo">Vencida hace '+Math.abs(d)+' día'+(Math.abs(d)===1?"":"s")+'</span>'
+    : porVencer(m) ? '<span class="badge ambar">Vence en '+d+' día'+(d===1?"":"s")+'</span>'
+    : (!m.pagado ? '<span class="badge ambar">Pendiente de pago</span>' : '<span class="badge verde">Al corriente</span>');
+  document.getElementById("ficha-contenido").innerHTML =
+    evolucionHTML(m)
+    +(porVencer(m) ? '<div class="alerta" data-alerta="por-vencer"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="t">¡Ojo! Su membresía vence en '+d+' día'+(d===1?"":"s")+'</div><div class="d">Vence el '+fechaBonita(m.vence)+'. Avísale por WhatsApp antes de que se le pase.</div></div></div>' : "")
+    +(vencida(m) ? '<div class="alerta roja" data-alerta="vencida"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></div><div><div class="t">Membresía vencida</div><div class="d">Venció el '+fechaBonita(m.vence)+'. Registra su pago para reactivarla.</div></div></div>' : "")
+    +'<div class="card"><div class="fila"><div class="avatar">'+iniciales(m.nombre)+'</div><div class="crece"><div class="nombre">'+esc(m.nombre)+'</div><div class="meta">Miembro desde '+fechaBonita(m.inicio)+'</div></div>'+estadoTxt+'</div>'
+    +'<div style="margin-top:12px">'
+    +'<div class="ficha-dato"><span class="k">Membresía</span><span class="v">'+esc(t.nombre)+' · '+dinero(t.precio)+'</span></div>'
+    +'<div class="ficha-dato"><span class="k">Vencimiento</span><span class="v">'+fechaBonita(m.vence)+'</span></div>'
+    +'<div class="ficha-dato"><span class="k">WhatsApp</span><span class="v">'+esc(m.tel||"—")+'</span></div>'
+    +'<div class="ficha-dato"><span class="k">Racha de asistencia</span><span class="v">'+flamaSVG()+' '+r+' día'+(r===1?"":"s")+' seguido'+(r===1?"":"s")+'</span></div>'
+    +'<div class="ficha-dato"><span class="k">Asistencias totales</span><span class="v">'+estado.asistencias.filter(function(a){ return a.miembroId===m.id; }).length+' días</span></div>'
+    +'<div class="ficha-dato"><span class="k">Rutina actual</span><span class="v">'+esc(ruti.nombre)+' · '+avance+'%</span></div>'
+    +'</div>'
+    +'<div class="barra"><i style="width:'+avance+'%"></i></div>'
+    +'<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
+    +'<button class="btn chico" onclick="checkin(\''+safeId(m.id)+'\')">'+(yaVino(m.id,hoyISO())?"✓ Ya vino hoy":"Check-in hoy")+'</button>'
+    +'<button class="btn secundario chico" onclick="pagoRapido(\''+safeId(m.id)+'\')">Registrar pago</button>'
+    +'<button class="btn secundario chico" onclick="ir(\'rutinas\');document.getElementById(\'rt-miembro\').value=\''+safeId(m.id)+'\';renderRutinas()">Ver rutina</button>'
+    +'</div></div>';
+}
+/* ---------- Pagos ---------- */
+function renderPagos(){
+  var sel=document.getElementById("pg-miembro");
+  sel.innerHTML=estado.miembros.map(function(m){ return '<option value="'+safeId(m.id)+'">'+esc(m.nombre)+' — '+esc(tipoDe(m.tipo).nombre)+' '+dinero(tipoDe(m.tipo).precio)+((Number(m.abonado)||0)>0?' (faltan '+dinero(faltanteMembresia(m))+')':'')+'</option>'; }).join("");
+  var selM=miembro(sel.value)||estado.miembros[0];
+  if(selM) document.getElementById("pg-monto").value=faltanteMembresia(selM)||tipoDe(selM.tipo).precio;
+  sel.onchange=function(){ var mm=miembro(sel.value); if(mm) document.getElementById("pg-monto").value=faltanteMembresia(mm)||tipoDe(mm.tipo).precio; };
+
+  document.getElementById("lista-pagos").innerHTML = estado.miembros.map(function(m){
+    var t=tipoDe(m.tipo), d=diasHasta(m.vence);
+    var badge = vencida(m) ? '<span class="badge rojo">Vencida</span>'
+      : porVencer(m) ? '<span class="badge ambar">Vence en '+d+'d</span>'
+      : (!m.pagado ? '<span class="badge ambar">Pendiente</span>' : '<span class="badge verde">Pagado ✓</span>');
+    return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(m.nombre)+'</div>'
+      +'<div class="crece"><div class="nombre">'+esc(m.nombre)+'</div>'
+      +'<div class="meta">'+esc(t.nombre)+' · <b>'+dinero(t.precio)+'</b> · vence '+fechaBonita(m.vence)+esc(textoAbonado(m))+'</div>'
+      +'<div style="margin-top:6px">'+badge+'</div></div>'
+      +'<button class="btn chico" onclick="pagoRapido(\''+safeId(m.id)+'\')">Cobrar</button></div></div>';
+  }).join("");
+
+  var hist=estado.pagos.slice().sort(function(a,b){ return b.fecha.localeCompare(a.fecha); });
+  document.getElementById("historial-pagos").innerHTML = hist.length ? hist.map(function(p){
+    var m=miembro(p.miembroId);
+    return '<div class="card"><div class="fila"><div class="crece"><div class="nombre" style="font-size:15px">'+esc(m?m.nombre:"—")+'</div><div class="meta">'+esc(p.concepto)+' · '+fechaBonita(p.fecha)+'</div></div><span class="monto lima">'+dinero(p.monto)+'</span></div></div>';
+  }).join("") : '<div class="lista-vacia"><span class="grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.5c0-1.2-1.5-1.8-3.5-1.8s-3.5.8-3.5 2.2c0 3 7 1.6 7 4.6 0 1.4-1.5 2.3-3.5 2.3s-3.5-.9-3.5-2"/></svg></span>Aún no hay pagos registrados este mes.</div>';
+}
+function pagoRapido(id){
+  var m=miembro(id); if(!m) return;
+  var t=tipoDe(m.tipo);
+  var falta=faltanteMembresia(m), conAbonos=(Number(m.abonado)||0)>0;
+  var monto = conAbonos ? falta : t.precio;
+  if(monto>0) estado.pagos.push({id:uid(), miembroId:id, fecha:hoyISO(), monto:monto, concepto:conAbonos?("Complemento de abonos — "+t.nombre):t.nombre});
+  m.abonado=0;
+  m.pagado=true;
+  var base = diasHasta(m.vence)>=0 ? m.vence : hoyISO();
+  m.vence = masDias(base, t.dias);
+  guardar(); renderPagos(); if(vistaActual==="ficha") renderFicha(); renderTablero();
+  toast((monto>0?"Pago de "+dinero(monto):"Membresía cubierta con abonos")+" registrado · vence "+fechaCorta(m.vence));
+}
+function registrarPago(ev){
+  ev.preventDefault();
+  var id=document.getElementById("pg-miembro").value;
+  var monto=Number(document.getElementById("pg-monto").value)||0;
+  var concepto=document.getElementById("pg-concepto").value.trim()||"Mensualidad";
+  if(!id || !isFinite(monto) || monto<=0 || monto>1000000) return;
+  var m=miembro(id), t=tipoDe(m.tipo);
+  // GYM-001/001b: se renueva cuando lo PAGADO (abonos acumulados + este pago)
+  // alcanza el precio de la membresía. Un monto mayor a lo que falta se
+  // rechaza (no se registra ni renueva); uno menor se suma a los abonos.
+  var falta=faltanteMembresia(m);
+  if(falta<=0){
+    toast(m.nombre+" ya cubrió su "+t.nombre+" con abonos. Pulsa «Cobrar» en su tarjeta para renovar.");
+    return;
+  }
+  if(monto>falta){
+    toast("El monto "+dinero(monto)+" supera lo que falta por pagar: "+dinero(falta)+" ("+t.nombre+" "+dinero(t.precio)+(m.abonado>0?", ya abonado "+dinero(m.abonado):"")+"). Registra "+dinero(falta)+" o un abono menor.");
+    return;
+  }
+  if(monto<falta){
+    estado.pagos.push({id:uid(), miembroId:id, fecha:hoyISO(), monto:monto, concepto:"Abono — "+concepto, abono:true});
+    m.abonado=r2((Number(m.abonado)||0)+monto);
+    guardar(); renderPagos(); renderTablero();
+    toast("Abono de "+dinero(monto)+" registrado para "+m.nombre+" · abonado "+dinero(m.abonado)+" · faltan "+dinero(faltanteMembresia(m))+" para renovar su "+t.nombre);
+    return;
+  }
+  estado.pagos.push({id:uid(), miembroId:id, fecha:hoyISO(), monto:monto, concepto:(Number(m.abonado)||0)>0?("Complemento de abonos — "+concepto):concepto});
+  m.abonado=0;
+  m.pagado=true;
+  var base = diasHasta(m.vence)>=0 ? m.vence : hoyISO();
+  m.vence = masDias(base, t.dias);
+  guardar(); renderPagos(); renderTablero();
+  toast("Pago de "+dinero(monto)+" registrado para "+m.nombre+" · vence "+fechaCorta(m.vence));
+}
+
+/* ---------- Asistencia ---------- */
+function renderAsistencia(){
+  var ahora=new Date();
+  document.getElementById("asistencia-fecha").textContent =
+    DIAS[ahora.getDay()]+" "+ahora.getDate()+" de "+MESES[ahora.getMonth()]+" de "+ahora.getFullYear();
+  var h=hoyISO();
+  var n=asistenciaHoy().length;
+  document.getElementById("asis-contador").textContent=n;
+  document.getElementById("asis-total").textContent="de "+estado.miembros.length+" miembros";
+  document.getElementById("lista-asistencia").innerHTML = estado.miembros.map(function(m){
+    var vino=yaVino(m.id,h), r=racha(m.id);
+    return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(m.nombre)+'</div>'
+      +'<div class="crece"><div class="nombre">'+esc(m.nombre)+'</div>'
+      +'<div class="meta"><span class="checkin-hoy"><span class="dot'+(vino?"":" no")+'"></span>'+(vino?"Ya entrenó hoy":"Aún no llega")+'</span> · '+flamaSVG()+' '+r+' día'+(r===1?"":"s")+'</div></div>'
+      +(vino
+        ? '<button class="btn secundario chico" onclick="quitarCheckin(\''+safeId(m.id)+'\')">Quitar</button>'
+        : '<button class="btn chico" onclick="checkin(\''+safeId(m.id)+'\')">Check-in</button>')
+      +'</div></div>';
+  }).join("");
+}
+function checkin(id){
+  var h=hoyISO();
+  if(!yaVino(id,h)){ estado.asistencias.push({miembroId:id, fecha:h}); guardar(); }
+  var m=miembro(id);
+  toast("✓ "+(m?m.nombre:"")+" registrado · racha de "+racha(id)+" días");
+  if(vistaActual==="asistencia") renderAsistencia();
+  if(vistaActual==="ficha") renderFicha();
+  renderTablero();
+}
+function quitarCheckin(id){
+  var h=hoyISO();
+  estado.asistencias=estado.asistencias.filter(function(a){ return !(a.miembroId===id && a.fecha===h); });
+  guardar(); renderAsistencia(); renderTablero();
+}
+
+/* ---------- Rutinas ---------- */
+function renderRutinas(){
+  var sel=document.getElementById("rt-miembro");
+  if(!estado.miembros.length){ sel.innerHTML=""; document.getElementById("rutina-contenido").innerHTML='<div class="lista-vacia">Aún no hay miembros. Da de alta al primero en Miembros.</div>'; return; }
+  if(!sel.options.length){
+    sel.innerHTML=estado.miembros.map(function(m){ return '<option value="'+safeId(m.id)+'">'+esc(m.nombre)+'</option>'; }).join("");
+  }
+  var id=sel.value||estado.miembros[0].id;
+  var m=miembro(id); if(!m) return;
+  var r=rutinaDe(id);
+  var hechos=r.ejercicios.filter(function(e){ return e.hecho; }).length;
+  var avance=r.ejercicios.length? Math.round(hechos/r.ejercicios.length*100):0;
+  document.getElementById("rutina-contenido").innerHTML =
+    '<div class="card destacada"><div class="fila"><div class="avatar">'+iniciales(m.nombre)+'</div>'
+    +'<div class="crece"><div class="nombre serif" style="font-size:19px">'+esc(r.nombre)+'</div>'
+    +'<div class="meta">'+esc(m.nombre)+' · '+hechos+' de '+r.ejercicios.length+' ejercicios · '+avance+'%</div></div></div>'
+    +'<div class="barra"><i style="width:'+avance+'%"></i></div></div>'
+    +'<div class="card">'
+    + r.ejercicios.map(function(e,i){
+        return '<div class="ejercicio'+(e.hecho?" hecho":"")+'">'
+          +'<button class="check'+(e.hecho?" hecho":"")+'" onclick="toggleEjercicio(\''+safeId(id)+'\','+i+')" aria-label="Marcar ejercicio">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></button>'
+          +'<div class="crece"><div class="ej-nombre">'+esc(e.nombre)+'</div><div class="ej-detalle">'+(Number(e.series)||0)+' series × '+esc(e.reps)+'</div></div>'
+          +'<span class="badge '+(e.hecho?"verde":"gris")+'">'+(e.hecho?"Hecho ✓":"Pendiente")+'</span></div>';
+      }).join("")
+    +'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button class="btn secundario" onclick="reiniciarRutina(\''+safeId(id)+'\')">↺ Reiniciar rutina</button>'
+    +'<button class="btn" onclick="abrirFicha(\''+safeId(id)+'\')">Ver ficha del miembro</button>'
+    +'</div>'
+    +'<div class="card"><div class="nombre" style="margin-bottom:8px">Agregar ejercicio</div>'
+    +'<form onsubmit="agregarEjercicio(event,\''+safeId(id)+'\')"><div class="fila-form">'
+    +'<div class="campo"><label>Ejercicio</label><input type="text" id="ej-nombre" required placeholder="Ej. Sentadilla"></div>'
+    +'<div class="campo"><label>Series</label><input type="number" id="ej-series" min="1" value="3" required></div></div>'
+    +'<div class="campo"><label>Repeticiones</label><input type="text" id="ej-reps" value="12" required placeholder="12 o 60 seg"></div>'
+    +'<button class="btn bloque" type="submit">＋ Agregar a la rutina</button></form></div>';
+}
+function toggleEjercicio(id,i){
+  var r=rutinaDe(id); r.ejercicios[i].hecho=!r.ejercicios[i].hecho;
+  guardar(); renderRutinas();
+}
+function reiniciarRutina(id){
+  var r=rutinaDe(id); r.ejercicios.forEach(function(e){ e.hecho=false; });
+  guardar(); renderRutinas(); toast("↺ Rutina reiniciada, ¡a darle!");
+}
+function agregarEjercicio(ev,id){
+  ev.preventDefault();
+  var r=rutinaDe(id);
+  r.ejercicios.push({nombre:document.getElementById("ej-nombre").value.trim(),
+    series:Math.max(1,Math.min(50,Math.round(Number(document.getElementById("ej-series").value)||3))),
+    reps:document.getElementById("ej-reps").value.trim()||"12", hecho:false});
+  guardar(); renderRutinas(); toast("Ejercicio agregado");
+}
+
+/* ---------- Cobros por WhatsApp ---------- */
+function cobrarPorWa(id){
+  var m=miembro(id); if(!m) return;
+  window.open(waLink(m.tel, mensajeCobro(m)), "_blank");
+}
+function renderCobros(){
+  var lista=estado.miembros.filter(function(m){ return !m.pagado || vencida(m) || porVencer(m); });
+  document.getElementById("lista-cobros").innerHTML = lista.length ? lista.map(function(m){
+    var t=tipoDe(m.tipo), d=diasHasta(m.vence);
+    var txt = vencida(m) ? "Vencida hace "+Math.abs(d)+" día"+(Math.abs(d)===1?"":"s")
+      : porVencer(m) ? "Vence en "+d+" día"+(d===1?"":"s")
+      : "Pendiente de pago";
+    var badge = vencida(m) ? '<span class="badge rojo">'+txt+'</span>' : '<span class="badge ambar">'+txt+'</span>';
+    return '<div class="card"><div class="fila"><div class="avatar sm">'+iniciales(m.nombre)+'</div>'
+      +'<div class="crece"><div class="nombre">'+esc(m.nombre)+'</div>'
+      +'<div class="meta">'+esc(t.nombre)+' · '+dinero(t.precio)+' · vence '+fechaBonita(m.vence)+esc(textoAbonado(m))+'</div>'
+      +'<div style="margin-top:6px">'+badge+'</div></div></div>'
+      +'<div style="display:flex;gap:8px;margin-top:12px">'
+      +'<button class="btn wa chico" style="flex:1" onclick="cobrarPorWa(\''+safeId(m.id)+'\')">Avisar por WhatsApp</button>'
+      +'<button class="btn secundario chico" onclick="pagoRapido(\''+safeId(m.id)+'\')">Cobrado</button>'
+      +'</div></div>';
+  }).join("") : '<div class="lista-vacia"><span class="grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Nadie debe nada. Todos al corriente.</div>';
+}
+
+/* ---------- Ajustes ---------- */
+function renderAjustes(){
+  document.getElementById("aj-nombre").value=estado.gym.nombre;
+  document.getElementById("aj-tel").value=estado.gym.tel||"";
+  document.getElementById("aj-frase").value=estado.gym.frase||"";
+  document.getElementById("lista-tipos").innerHTML = estado.tipos.map(function(t){
+    return '<div class="ficha-dato"><span class="k">'+esc(t.nombre)+' ('+t.dias+' días)</span><span class="v">'+dinero(t.precio)+'</span></div>';
+  }).join("");
+}
+function guardarAjustes(ev){
+  ev.preventDefault();
+  estado.gym.nombre=document.getElementById("aj-nombre").value.trim()||"FORZA GYM";
+  estado.gym.tel=document.getElementById("aj-tel").value.replace(/\D/g,"");
+  estado.gym.frase=document.getElementById("aj-frase").value.trim();
+  guardar(); aplicarNombre(); toast("Ajustes guardados");
+}
+function aplicarNombre(){
+  var n=estado.gym.nombre;
+  var partes=n.split(" ");
+  document.getElementById("hdr-nombre").innerHTML = esc(partes.slice(0,-1).join(" ")||n) + (partes.length>1 ? ' <span>'+esc(partes[partes.length-1])+'</span>' : "");
+  document.getElementById("hdr-sub").textContent=estado.gym.frase||"";
+  document.getElementById("pie-nombre").textContent=n;
+  document.title=n+" — Gestión de Gimnasio";
+}
+function restablecerDatos(){
+  if(!confirm("¿Borrar todos los datos y volver a los de ejemplo?")) return;
+  localStorage.removeItem(CLAVE);
+  estado=semilla(); guardar(); aplicarNombre(); ir("tablero");
+  toast("↺ Datos de ejemplo restablecidos");
+}
+
+/* ---------- Privacidad: borrar todos mis datos ----------
+   Borra TODAS las claves de la app y deja la app en su estado inicial
+   (sin miembros, pagos ni rutinas). No guarda nada: localStorage queda
+   vacío hasta que se vuelva a guardar algo. */
+function borrarMisDatos(){
+  if(!confirm("¿Seguro que quieres borrar TODOS tus datos? Esta acción no se puede deshacer.")) return false;
+  try{ localStorage.removeItem(CLAVE); }catch(e){}
+  estado={ gym:{nombre:"FORZA GYM", tel:"", frase:"Miembros, pagos, asistencia y rutinas — todo en tu celular, sin mensualidades."}, tipos: semilla().tipos, miembros:[], pagos:[], asistencias:[], medidas:[], rutinas:[] };
+  fichaId=null; aplicarNombre(); ir("tablero");
+  toast("Todos tus datos fueron borrados");
+  return true;
+}
+
+/* ---------- Inicio ---------- */
+cargar();
+aplicarNombre();
+renderTablero();
+window.__app = { estado:function(){ return estado; }, racha:racha, diasHasta:diasHasta, ingresosMes:ingresosMes, checkin:checkin, pagoRapido:pagoRapido, ir:ir, CLAVE:CLAVE, borrarMisDatos:borrarMisDatos, estadoValido:estadoValido, safeId:safeId, medidasDe:medidasDe, graficaMedidas:graficaMedidas, agregarMedida:agregarMedida, iniciales:iniciales };
+</script>
+</body>
+</html>
