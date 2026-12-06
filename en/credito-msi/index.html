@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit &amp; Installments Calculator</title>
+<style>
+  :root{
+    --green-950:#06231a; --green-900:#0a2e22; --green-800:#0f3d2c; --green-700:#14532d;
+    --green-bright:#16a34a; --green:#15803d; --green-soft:#e9f7ee; --green-line:#bfe6cb;
+    --gold:#c9a227; --gold-deep:#a8861a; --gold-bright:#e3c766; --gold-soft:#fdf8e7; --gold-line:#ecd98f;
+    --ink:#182420; --muted:#5b6b62; --faint:#8a9a90;
+    --bg:#eef2ee; --card:#ffffff; --line:#e3e9e4; --line-soft:#edf2ed;
+    --coral:#dc2626; --coral-soft:#fef2f2; --amber:#b45309; --amber-soft:#fef6e0;
+    --wa:#22c55e;
+    --radius:16px; --radius-sm:10px;
+    --shadow-sm:0 1px 2px rgba(6,35,26,.06),0 1px 3px rgba(6,35,26,.08);
+    --shadow-md:0 4px 14px rgba(6,35,26,.09),0 1px 4px rgba(6,35,26,.06);
+    --shadow-lg:0 12px 32px rgba(6,35,26,.2);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);background-image:radial-gradient(1200px 300px at 50% -80px,rgba(10,46,34,.12),transparent 70%);color:var(--ink);padding:0 0 90px;line-height:1.5}
+  header{background:linear-gradient(135deg,var(--green-950) 0%,var(--green-900) 55%,#3a2f07 100%);color:#fff;padding:26px 16px 30px;text-align:center;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) 0%,var(--gold-bright) 50%,var(--gold) 100%)}
+  header h1{font-family:var(--serif);font-size:1.5rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:10px}
+  header h1 svg{flex:none}
+  header p{font-size:.9rem;opacity:.82;margin-top:6px;letter-spacing:.02em}
+  .hero-art{margin:14px 0 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  .wrap{max-width:640px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+  .card h2{font-family:var(--serif);font-size:1.2rem;margin-bottom:6px}
+  .card h3{font-family:var(--serif);font-size:1rem;margin:14px 0 6px}
+  label{display:block;font-size:.82rem;font-weight:700;letter-spacing:.02em;margin:12px 0 5px;color:var(--green-800)}
+  input,select{width:100%;padding:11px 12px;border:1px solid #c4d2c7;border-radius:var(--radius-sm);font-size:1rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.22)}
+  input:disabled{background:#f1f4f1;color:var(--faint)}
+  button{border:none;border-radius:var(--radius-sm);padding:12px 14px;font-size:1rem;cursor:pointer;font-weight:700;transition:transform .08s,box-shadow .15s,background .15s,filter .15s}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--green-700) 0%,var(--green-900) 100%);color:#fff;width:100%;margin-top:14px;box-shadow:0 4px 12px rgba(10,46,34,.35)}
+  .btn-primary:hover{box-shadow:0 6px 16px rgba(10,46,34,.42)}
+  .btn-wa{background:linear-gradient(135deg,#2bd46b,#1eb856);color:#fff;width:100%;margin-top:10px;box-shadow:0 3px 10px rgba(34,197,94,.3)}
+  .btn-ghost{background:#edf2ed;color:var(--green-900)}
+  .btn-ghost:hover{background:#dfe8df}
+  .btn-danger{background:var(--coral-soft);color:var(--coral)}
+  .btn-danger:hover{background:#fde3e3}
+  .btn-sm{padding:8px 11px;font-size:.85rem}
+  .row2{display:flex;gap:8px}
+  .row2>*{flex:1}
+  .toggle{display:flex;align-items:center;gap:10px;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:12px;padding:12px;margin-top:14px;font-size:.95rem}
+  .toggle input{width:auto;accent-color:var(--gold-deep);min-width:18px;height:18px}
+  .resultado{background:linear-gradient(150deg,var(--green-900) 0%,var(--green-800) 60%,#1d3a10 100%);color:#fff;text-align:center;padding:24px 18px 20px;border:1px solid var(--gold);box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+  .resultado::before{content:"";position:absolute;top:-50px;right:-50px;width:160px;height:160px;border-radius:50%;background:rgba(201,162,39,.18)}
+  .resultado h2{color:#fff}
+  .resultado .grid{display:flex;gap:10px;margin-top:14px}
+  .resultado .celda{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 4px}
+  .resultado .celda small{display:block;font-size:.72rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+  .resultado .celda b{font-family:var(--serif);font-size:1.2rem}
+  .resultado .celda:first-child{border-color:rgba(227,199,102,.55);background:rgba(201,162,39,.14)}
+  .resultado .celda:first-child b{font-size:1.7rem;color:var(--gold-bright)}
+  /* PLUS — double gold certificate-style frame on the result card */
+  .resultado{box-shadow:var(--shadow-md),inset 0 0 0 1px rgba(227,199,102,.65),inset 0 0 0 5px rgba(227,199,102,.14)}
+  .resultado .msi{display:inline-block;background:linear-gradient(110deg,var(--gold-bright) 20%,var(--gold) 40%,#f4e3a1 50%,var(--gold) 60%,var(--gold-bright) 80%);background-size:200% 100%;color:#3a2f07;font-weight:800;font-size:.82rem;padding:5px 14px;border-radius:20px;margin-top:12px;letter-spacing:.03em;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:brillo-dorado 3.2s linear infinite}
+  @keyframes brillo-dorado{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:center}
+  th{background:var(--green-soft);color:var(--green-900);text-align:right;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+  th:first-child{text-align:center}
+  tbody tr:nth-child(even){background:#f8faf8}
+  tbody tr:last-child td{border-bottom:none}
+  tfoot td{border-top:2px solid var(--gold);border-bottom:none;font-weight:700;background:var(--gold-soft)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .tablewrap table{margin-top:0}
+  .comp{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+  .comp .col{flex:1;min-width:150px;border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;background:#fff;box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s}
+  .comp .col:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+  .comp .col.destacada{border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold-soft),#fff)}
+  .comp .col .plazo{font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--green-900)}
+  .comp .col .mens{font-family:var(--serif);font-size:1.4rem;font-weight:700;color:var(--green-700);margin:8px 0}
+  .comp .col small{color:var(--muted);display:block;line-height:1.6}
+  .comp .col .ahorro{color:var(--green);font-weight:700;font-size:.85rem;margin-top:6px}
+  .hist-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:.88rem;line-height:1.65;background:#fff;transition:box-shadow .15s}
+  .hist-item:hover{box-shadow:var(--shadow-sm)}
+  .hist-item .top{display:flex;justify-content:space-between;gap:8px}
+  .hist-item b{font-family:var(--serif);font-size:.98rem}
+  .empty{text-align:center;color:var(--muted);padding:24px 12px;font-size:.92rem;background:#f8faf8;border:1px dashed #c4d2c7;border-radius:var(--radius)}
+  .settings-toggle{text-align:center}
+  .settings-toggle button{background:none;color:var(--gold-deep);text-decoration:underline;font-size:.9rem;padding:6px}
+  .settings-toggle button:hover{filter:none;color:var(--gold)}
+  footer{text-align:center;font-size:.75rem;color:var(--faint);margin-top:18px}
+  .nota{font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.6}
+  @media print{.card{box-shadow:none}.btn-wa,.btn-ghost,#cardComp{display:none}}
+  @media (max-width:420px){.resultado .celda:first-child b{font-size:1.4rem}.resultado .celda b{font-size:1rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e3c766" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg> Credit &amp; Installments Calculator</h1>
+  <p id="hdrNegocio">Your business</p>
+</header>
+
+<div class="wrap">
+  <div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Calculator and rising payment chart">
+<defs><linearGradient id="crg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f7ee"/><stop offset="1" stop-color="#fdf8e7"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#crg)"/>
+<rect x="120" y="66" width="26" height="40" rx="4" fill="#c9a227" opacity=".55"/><rect x="154" y="50" width="26" height="56" rx="4" fill="#16a34a" opacity=".7"/><rect x="188" y="32" width="26" height="74" rx="4" fill="#0f3d2c"/>
+<path d="M118 62 L152 46 L186 28" stroke="#c9a227" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M178 22 l10 2 -6 9" stroke="#c9a227" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="400" y="16" width="96" height="90" rx="12" fill="#0a2e22"/><rect x="412" y="28" width="72" height="22" rx="6" fill="#e3c766"/><text x="448" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#0a2e22" font-family="system-ui, sans-serif">$500</text>
+<circle cx="420" cy="64" r="5" fill="#e9f7ee"/><circle cx="448" cy="64" r="5" fill="#e9f7ee"/><circle cx="476" cy="64" r="5" fill="#e3c766"/><circle cx="420" cy="84" r="5" fill="#e9f7ee"/><circle cx="448" cy="84" r="5" fill="#e3c766"/><circle cx="476" cy="84" r="5" fill="#e9f7ee"/>
+<circle cx="540" cy="40" r="4" fill="#c9a227" opacity=".7"/><circle cx="90" cy="34" r="4" fill="#16a34a" opacity=".6"/><circle cx="560" cy="88" r="3" fill="#0f3d2c" opacity=".35"/>
+</svg></div>
+  <div class="card">
+    <h2>📦 Quote a product</h2>
+    <form id="formCotiza">
+      <label for="fProducto">Product *</label>
+      <input id="fProducto" required placeholder="e.g. 14 cu. ft. refrigerator">
+      <label for="fPrecio">Product price (USD) *</label>
+      <input id="fPrecio" required type="number" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 12000">
+      <label for="fEnganche">Down payment (USD)</label>
+      <input id="fEnganche" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0 if no down payment">
+      <div class="row2">
+        <div>
+          <label for="fPlazo">Term (months) *</label>
+          <select id="fPlazo">
+            <option value="3">3 months</option>
+            <option value="6" selected>6 months</option>
+            <option value="9">9 months</option>
+            <option value="12">12 months</option>
+            <option value="18">18 months</option>
+            <option value="24">24 months</option>
+            <option value="36">36 months</option>
+          </select>
+        </div>
+        <div>
+          <label for="fTasa">Monthly rate (%)</label>
+          <input id="fTasa" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+        </div>
+      </div>
+      <div class="toggle">
+        <input type="checkbox" id="fConInteres">
+        <label for="fConInteres" style="margin:0;font-weight:600">Charge interest <span style="font-weight:400;color:#4b5563">(if off, it is 0% interest-free installments)</span></label>
+      </div>
+      <label for="fCliente">Customer (optional, to share the quote)</label>
+      <input id="fCliente" placeholder="e.g. Mrs. Marta">
+      <label for="fTelCliente">Customer WhatsApp (optional, 10 digits)</label>
+      <input id="fTelCliente" inputmode="tel" placeholder="e.g. 2125551234">
+      <button class="btn-primary" type="submit">Calculate monthly payment</button>
+    </form>
+  </div>
+
+  <div class="card resultado" id="cardResultado" style="display:none">
+    <h2 style="color:#fff">✅ Your quote</h2>
+    <div id="resProducto" style="font-size:.95rem;opacity:.9"></div>
+    <div class="grid">
+      <div class="celda"><small>Monthly payment</small><b id="resMensualidad">$0</b></div>
+      <div class="celda"><small>Total to pay</small><b id="resTotal">$0</b></div>
+      <div class="celda"><small>Interest</small><b id="resIntereses">$0</b></div>
+    </div>
+    <div id="resMsi"></div>
+    <button class="btn-wa" id="btnCompartir" type="button">📲 Share quote via WhatsApp</button>
+    <button class="btn-ghost" id="btnImprimir" type="button" style="width:100%;margin-top:8px">🖨️ Print quote</button>
+  </div>
+
+  <div class="card" id="cardTabla" style="display:none">
+    <h2>📅 Payment schedule, month by month</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Month</th><th>Starting balance</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Ending balance</th></tr></thead>
+        <tbody id="tablaBody"></tbody>
+        <tfoot><tr><td><b>Total</b></td><td></td><td id="totPago"><b>$0</b></td><td id="totInteres"><b>$0</b></td><td></td><td><b>$0</b></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="nota">The payments in the table add up to the total to pay. The last payment is adjusted so the ending balance is $0.</p>
+  </div>
+
+  <div class="card" id="cardComp" style="display:none">
+    <h2>⚖️ Compare terms</h2>
+    <p style="font-size:.88rem;color:#4b5563">Same price, down payment and rate — only the term changes.</p>
+    <div class="row2" style="margin-top:8px">
+      <button class="btn-ghost btn-sm" type="button" data-plazos="3,6,12">3, 6 and 12 months</button>
+      <button class="btn-ghost btn-sm" type="button" data-plazos="6,12,18">6, 12 and 18 months</button>
+      <button class="btn-ghost btn-sm" type="button" data-plazos="12,18,24">12, 18 and 24 months</button>
+    </div>
+    <div class="comp" id="compBody" style="margin-top:12px"></div>
+    <p class="nota">The highlighted term is the one in your current quote.</p>
+  </div>
+
+  <div class="card" id="cardInversa">
+    <h2>🔄 Inverse calculator: How much can I buy?</h2>
+    <p style="font-size:.88rem;color:#4b5563">Tell me what you can pay per month and I will tell you the maximum product price.</p>
+    <form id="formInversa">
+      <label for="fInvMensualidad">What I can pay per month (USD) *</label>
+      <input id="fInvMensualidad" required type="number" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 1000">
+      <label for="fInvEnganche">Down payment (USD)</label>
+      <input id="fInvEnganche" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0 if no down payment">
+      <div class="row2">
+        <div>
+          <label for="fInvPlazo">Term (months) *</label>
+          <select id="fInvPlazo">
+            <option value="3">3 months</option>
+            <option value="6" selected>6 months</option>
+            <option value="9">9 months</option>
+            <option value="12">12 months</option>
+            <option value="18">18 months</option>
+            <option value="24">24 months</option>
+            <option value="36">36 months</option>
+          </select>
+        </div>
+        <div>
+          <label for="fInvTasa">Monthly rate (%)</label>
+          <input id="fInvTasa" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+        </div>
+      </div>
+      <div class="toggle">
+        <input type="checkbox" id="fInvConInteres">
+        <label for="fInvConInteres" style="margin:0;font-weight:600">With interest <span style="font-weight:400;color:#4b5563">(if off, it is 0% interest-free installments)</span></label>
+      </div>
+      <button class="btn-primary" type="submit">Calculate maximum price</button>
+    </form>
+    <div id="invResultado" style="display:none;margin-top:14px">
+      <div class="card resultado" style="margin-bottom:0">
+        <small style="opacity:.85;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem;font-weight:600">Maximum price you can buy</small>
+        <div id="invResPrecio" style="font-family:Georgia,'Times New Roman',serif;font-size:2.3rem;font-weight:700;color:#e3c766;margin:6px 0;line-height:1.1">$0</div>
+        <div style="font-size:.9rem;opacity:.92" id="invResDetalle"></div>
+        <div id="invResMsi"></div>
+      </div>
+      <button class="btn-ghost" id="btnUsarPrecio" type="button" style="width:100%;margin-top:10px">🛒 Quote a product at this price</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🕘 Quote history</h2>
+    <div id="historial"></div>
+    <button class="btn-danger btn-sm" id="btnLimpiarHist" type="button">🗑 Clear history</button>
+  </div>
+
+  <div class="card">
+    <div class="settings-toggle"><button id="btnAjustes" type="button">⚙️ Business settings</button></div>
+    <div id="ajustes" style="display:none">
+      <label for="aNegocio">Business name</label>
+      <input id="aNegocio" placeholder="e.g. Oak Furniture Store">
+      <label for="aWhatsapp">Business WhatsApp (10 digits)</label>
+      <input id="aWhatsapp" inputmode="tel" placeholder="e.g. 2125551234">
+      <button class="btn-primary" id="btnGuardarAjustes" type="button">Save settings</button>
+    </div>
+  </div>
+
+  <footer>Data is stored only on this phone (no internet).</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='app_credito_v1';
+
+function hoyISO(){var d=new Date();return d.toISOString().slice(0,10);}
+function fmt(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function r2(n){return Math.round(n*100)/100;}
+function limpiarTel(t){return String(t||'').replace(/\D/g,'');}
+function telWa(t){var c=limpiarTel(t);if(c.length===10)c='1'+c;return c;}
+function uid(){return 'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+
+function seed(){
+  function mk(producto,precio,enganche,plazo,tasa,conInteres,cliente,telCliente){
+    var c=calcular(precio,enganche,plazo,tasa);
+    return {id:uid(),producto:producto,precio:precio,enganche:enganche,plazo:plazo,tasa:tasa,conInteres:conInteres,cliente:cliente,telCliente:telCliente,mensualidad:c.mensualidad,total:c.total,intereses:c.intereses,fecha:hoyISO()};
+  }
+  var h=[
+    mk('14 cu. ft. refrigerator',12000,2000,12,0,false,'Mrs. Marta','2125551234'),
+    mk('3-2-1 living room set',18000,0,18,1.5,true,'John Smith','')
+  ];
+  return {
+    negocio:'My Business',
+    whatsapp:'',
+    ultima:h[h.length-1],
+    historial:h
+  };
+}
+
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){state=null;}
+if(!state||!Array.isArray(state.historial)){state=seed();guardar();}
+function guardar(){localStorage.setItem(KEY,JSON.stringify(state));}
+
+/* Calculation: French system (fixed payment). i = monthly rate as a decimal.
+   If i = 0 → monthly payment = principal / n. */
+function calcular(precio,enganche,plazo,tasaMensual){
+  var capital=r2(precio-enganche);
+  var i=tasaMensual/100;
+  var mensualidad;
+  if(i===0){mensualidad=r2(capital/plazo);}
+  else{mensualidad=r2(capital*i/(1-Math.pow(1+i,-plazo)));}
+  // Month-by-month table, last payment adjusted to close at 0
+  var tabla=[],saldo=capital,totalPagado=0,totalInteres=0;
+  for(var m=1;m<=plazo;m++){
+    var interes=r2(saldo*i);
+    var pago,capitalPago;
+    if(m===plazo){capitalPago=saldo;pago=r2(capitalPago+interes);}
+    else{capitalPago=r2(mensualidad-interes);pago=mensualidad;}
+    var saldoFinal=r2(saldo-capitalPago);
+    if(m===plazo)saldoFinal=0;
+    tabla.push({mes:m,saldoInicial:saldo,pago:pago,interes:interes,capital:capitalPago,saldoFinal:saldoFinal});
+    saldo=saldoFinal;totalPagado=r2(totalPagado+pago);totalInteres=r2(totalInteres+interes);
+  }
+  var total=r2(enganche+totalPagado);
+  return {capital:capital,mensualidad:mensualidad,total:total,intereses:r2(total-precio),tabla:tabla,totalPagado:totalPagado,totalInteres:totalInteres};
+}
+
+var cotActual=null; // {producto,precio,enganche,plazo,tasa,conInteres,cliente,telCliente,calc}
+
+function mostrarResultado(cot){
+  cotActual=cot;
+  var c=cot.calc;
+  document.getElementById('cardResultado').style.display='block';
+  document.getElementById('resProducto').textContent=cot.producto+' • '+cot.plazo+' months • Down payment '+fmt(cot.enganche);
+  document.getElementById('resMensualidad').textContent=fmt(c.mensualidad);
+  document.getElementById('resTotal').textContent=fmt(c.total);
+  document.getElementById('resIntereses').textContent=fmt(c.intereses);
+  document.getElementById('resMsi').innerHTML=cot.tasa===0
+    ? '<span class="msi">✨ INTEREST-FREE INSTALLMENTS</span>'
+    : '<span class="msi" style="background:#f59e0b">Rate '+cot.tasa+'% monthly</span>';
+
+  // Table
+  document.getElementById('cardTabla').style.display='block';
+  var tb=document.getElementById('tablaBody');tb.innerHTML='';
+  c.tabla.forEach(function(f){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+f.mes+'</td><td>'+fmt(f.saldoInicial)+'</td><td>'+fmt(f.pago)+'</td><td>'+fmt(f.interes)+'</td><td>'+fmt(f.capital)+'</td><td>'+fmt(f.saldoFinal)+'</td>';
+    tb.appendChild(tr);
+  });
+  document.getElementById('totPago').innerHTML='<b>'+fmt(c.totalPagado)+'</b>';
+  document.getElementById('totInteres').innerHTML='<b>'+fmt(c.totalInteres)+'</b>';
+
+  // Default comparison 6, 12, 18
+  comparar([6,12,18]);
+  document.getElementById('cardComp').style.display='block';
+}
+
+function comparar(plazos){
+  var body=document.getElementById('compBody');body.innerHTML='';
+  var minTotal=Infinity;
+  var resultados=plazos.map(function(p){var r=calcular(cotActual.precio,cotActual.enganche,p,cotActual.tasa);if(r.total<minTotal)minTotal=r.total;return {plazo:p,calc:r};});
+  resultados.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='col'+(r.plazo===cotActual.plazo?' destacada':'');
+    div.innerHTML='<div class="plazo">'+r.plazo+' months</div>'+
+      '<div class="mens">'+fmt(r.calc.mensualidad)+'</div>'+
+      '<small>per month<br>Total: '+fmt(r.calc.total)+'<br>Interest: '+fmt(r.calc.intereses)+'</small>'+
+      (r.calc.total===minTotal?'<div class="ahorro">💰 Lowest total</div>':'');
+    body.appendChild(div);
+  });
+}
+
+function renderHistorial(){
+  document.getElementById('hdrNegocio').textContent=state.negocio||'Your business';
+  var h=document.getElementById('historial');
+  if(!state.historial.length){h.innerHTML='<div class="empty">No quotes saved yet.</div>';return;}
+  h.innerHTML='';
+  state.historial.slice().reverse().forEach(function(c){
+    var div=document.createElement('div');
+    div.className='hist-item';
+    div.innerHTML='<div class="top"><b></b><span>'+c.fecha+'</span></div>'+
+      '<div>'+fmt(c.mensualidad)+' x '+c.plazo+' months • Total '+fmt(c.total)+(c.tasa===0?' • Interest-free':' • '+c.tasa+'% monthly')+
+      (c.cliente?' • Customer: <span class="cli"></span>':'')+'</div>'+
+      '<div style="margin-top:6px"><button class="btn-ghost btn-sm btn-cargar">View again</button> '+
+      '<button class="btn-danger btn-sm btn-borrar">Delete</button></div>';
+    div.querySelector('b').textContent=c.producto+' — '+fmt(c.precio);
+    if(c.cliente)div.querySelector('.cli').textContent=c.cliente;
+    div.querySelector('.btn-cargar').addEventListener('click',function(){
+      var calc=calcular(c.precio,c.enganche,c.plazo,c.tasa);
+      mostrarResultado({producto:c.producto,precio:c.precio,enganche:c.enganche,plazo:c.plazo,tasa:c.tasa,conInteres:c.conInteres,cliente:c.cliente||'',telCliente:c.telCliente||'',calc:calc});
+      document.getElementById('fProducto').value=c.producto;
+      document.getElementById('fPrecio').value=c.precio;
+      document.getElementById('fEnganche').value=c.enganche;
+      document.getElementById('fPlazo').value=c.plazo;
+      document.getElementById('fTasa').value=c.tasa;
+      document.getElementById('fConInteres').checked=!!c.conInteres;
+      document.getElementById('fCliente').value=c.cliente||'';
+      document.getElementById('fTelCliente').value=c.telCliente||'';
+      document.getElementById('cardResultado').scrollIntoView({behavior:'smooth'});
+    });
+    div.querySelector('.btn-borrar').addEventListener('click',function(){
+      if(confirm('Delete this quote?')){
+        state.historial=state.historial.filter(function(x){return x.id!==c.id;});
+        guardar();renderHistorial();
+      }
+    });
+    h.appendChild(div);
+  });
+}
+
+// Interest toggle: if off, rate 0 and disabled
+var chk=document.getElementById('fConInteres'), tasaInput=document.getElementById('fTasa');
+function syncTasa(){
+  if(chk.checked){tasaInput.disabled=false;if(Number(tasaInput.value)===0)tasaInput.value='1.5';}
+  else{tasaInput.disabled=true;tasaInput.value='0';}
+}
+chk.addEventListener('change',syncTasa);
+syncTasa();
+
+document.getElementById('formCotiza').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var producto=document.getElementById('fProducto').value.trim();
+  var precio=r2(Number(document.getElementById('fPrecio').value));
+  var enganche=r2(Number(document.getElementById('fEnganche').value)||0);
+  var plazo=parseInt(document.getElementById('fPlazo').value,10);
+  var conInteres=chk.checked;
+  var tasa=conInteres?r2(Number(tasaInput.value)||0):0;
+  var cliente=document.getElementById('fCliente').value.trim();
+  var telCliente=limpiarTel(document.getElementById('fTelCliente').value);
+  if(!producto||!precio||precio<=0||enganche<0||enganche>=precio||!plazo||tasa<0){
+    alert('Check the data: the price must be greater than the down payment and the rate cannot be negative.');return;
+  }
+  var calc=calcular(precio,enganche,plazo,tasa);
+  var cot={producto:producto,precio:precio,enganche:enganche,plazo:plazo,tasa:tasa,conInteres:conInteres,cliente:cliente,telCliente:telCliente,calc:calc};
+  mostrarResultado(cot);
+  var registro={id:uid(),producto:producto,precio:precio,enganche:enganche,plazo:plazo,tasa:tasa,conInteres:conInteres,cliente:cliente,telCliente:telCliente,mensualidad:calc.mensualidad,total:calc.total,intereses:calc.intereses,fecha:hoyISO()};
+  state.ultima=registro;
+  state.historial.push(registro);
+  guardar();renderHistorial();
+  document.getElementById('cardResultado').scrollIntoView({behavior:'smooth'});
+});
+
+// Comparison: term buttons
+document.getElementById('cardComp').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-plazos]');if(!b||!cotActual)return;
+  comparar(b.dataset.plazos.split(',').map(function(x){return parseInt(x,10);}));
+});
+
+// Share via WhatsApp
+document.getElementById('btnCompartir').addEventListener('click',function(){
+  if(!cotActual)return;
+  var c=cotActual.calc,neg=state.negocio||'';
+  var texto='Hi'+(cotActual.cliente?' '+cotActual.cliente:'')+', good morning! 👋\n'+
+    'Here is the quote from '+(neg||'our business')+':\n\n'+
+    '🛒 Product: '+cotActual.producto+'\n'+
+    '💲 Price: '+fmt(cotActual.precio)+'\n'+
+    '💵 Down payment: '+fmt(cotActual.enganche)+'\n'+
+    '📅 Term: '+cotActual.plazo+' months\n'+
+    (cotActual.tasa===0?'✨ INTEREST-FREE INSTALLMENTS\n':'📈 Rate: '+cotActual.tasa+'% monthly\n')+
+    '💳 Monthly payment: '+fmt(c.mensualidad)+'\n'+
+    '🧾 Total to pay: '+fmt(c.total)+'\n'+
+    (c.intereses>0?('💸 Interest: '+fmt(c.intereses)+'\n'):'')+
+    '\nShall I reserve it for you? 😊';
+  var dest=telWa(cotActual.telCliente)||telWa(state.whatsapp);
+  if(dest){window.open('https://wa.me/'+dest+'?text='+encodeURIComponent(texto),'_blank');}
+  else{window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');}
+});
+
+// Print
+document.getElementById('btnImprimir').addEventListener('click',function(){window.print();});
+
+// History: clear
+document.getElementById('btnLimpiarHist').addEventListener('click',function(){
+  if(confirm('Delete all quote history?')){
+    state.historial=[];state.ultima=null;guardar();renderHistorial();
+  }
+});
+
+// Settings
+document.getElementById('btnAjustes').addEventListener('click',function(){
+  var aj=document.getElementById('ajustes');
+  var show=aj.style.display==='none';
+  aj.style.display=show?'block':'none';
+  if(show){
+    document.getElementById('aNegocio').value=state.negocio||'';
+    document.getElementById('aWhatsapp').value=state.whatsapp||'';
+  }
+});
+document.getElementById('btnGuardarAjustes').addEventListener('click',function(){
+  state.negocio=document.getElementById('aNegocio').value.trim()||'My Business';
+  state.whatsapp=limpiarTel(document.getElementById('aWhatsapp').value);
+  guardar();renderHistorial();
+  alert('✅ Settings saved.');
+});
+
+/* Inverse calculator: given what can be paid per month, maximum price.
+   Inverse of the French system: principal = monthly payment*(1-(1+i)^-n)/i ; if i=0, principal = monthly payment*n. */
+function calcularInversa(mensualidad,enganche,plazo,tasaMensual){
+  var i=tasaMensual/100;
+  var capital;
+  if(i===0){capital=r2(mensualidad*plazo);}
+  else{capital=r2(mensualidad*(1-Math.pow(1+i,-plazo))/i);}
+  var precio=r2(capital+enganche);
+  var total=r2(enganche+mensualidad*plazo);
+  return {capital:capital,precio:precio,total:total,intereses:r2(total-precio)};
+}
+
+var invActual=null;
+var chkInv=document.getElementById('fInvConInteres'), tasaInv=document.getElementById('fInvTasa');
+function syncTasaInv(){
+  if(chkInv.checked){tasaInv.disabled=false;if(Number(tasaInv.value)===0)tasaInv.value='1.5';}
+  else{tasaInv.disabled=true;tasaInv.value='0';}
+}
+chkInv.addEventListener('change',syncTasaInv);
+syncTasaInv();
+
+document.getElementById('formInversa').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var mensualidad=r2(Number(document.getElementById('fInvMensualidad').value));
+  var enganche=r2(Number(document.getElementById('fInvEnganche').value)||0);
+  var plazo=parseInt(document.getElementById('fInvPlazo').value,10);
+  var conInteres=chkInv.checked;
+  var tasa=conInteres?r2(Number(tasaInv.value)||0):0;
+  if(!mensualidad||mensualidad<=0||enganche<0||!plazo||tasa<0){
+    alert('Check the data: the monthly payment must be greater than 0 and the rate cannot be negative.');return;
+  }
+  var r=calcularInversa(mensualidad,enganche,plazo,tasa);
+  invActual={mensualidad:mensualidad,enganche:enganche,plazo:plazo,tasa:tasa,conInteres:conInteres,res:r};
+  document.getElementById('invResultado').style.display='block';
+  document.getElementById('invResPrecio').textContent=fmt(r.precio);
+  document.getElementById('invResDetalle').textContent='Paying '+fmt(mensualidad)+' per month x '+plazo+' months • Down payment '+fmt(enganche)+' • Total to pay '+fmt(r.total)+(r.intereses>0?' • Interest '+fmt(r.intereses):'');
+  document.getElementById('invResMsi').innerHTML=tasa===0
+    ? '<span class="msi">✨ INTEREST-FREE INSTALLMENTS</span>'
+    : '<span class="msi" style="background:#f59e0b">Rate '+tasa+'% monthly</span>';
+});
+
+// Pass the maximum price to the regular quote
+document.getElementById('btnUsarPrecio').addEventListener('click',function(){
+  if(!invActual)return;
+  document.getElementById('fPrecio').value=invActual.res.precio;
+  document.getElementById('fEnganche').value=invActual.enganche;
+  document.getElementById('fPlazo').value=invActual.plazo;
+  document.getElementById('fTasa').value=invActual.tasa;
+  document.getElementById('fConInteres').checked=!!invActual.conInteres;
+  syncTasa();
+  document.getElementById('formCotiza').scrollIntoView({behavior:'smooth'});
+  alert('Maximum price copied to the quote. Enter the product and calculate the monthly payment.');
+});
+
+// Restore last quote on open
+renderHistorial();
+if(state.ultima){
+  var u=state.ultima;
+  document.getElementById('fProducto').value=u.producto;
+  document.getElementById('fPrecio').value=u.precio;
+  document.getElementById('fEnganche').value=u.enganche;
+  document.getElementById('fPlazo').value=u.plazo;
+  document.getElementById('fTasa').value=u.tasa;
+  document.getElementById('fConInteres').checked=!!u.conInteres;
+  document.getElementById('fCliente').value=u.cliente||'';
+  document.getElementById('fTelCliente').value=u.telCliente||'';
+  syncTasa();
+  var calc=calcular(u.precio,u.enganche,u.plazo,u.tasa);
+  mostrarResultado({producto:u.producto,precio:u.precio,enganche:u.enganche,plazo:u.plazo,tasa:u.tasa,conInteres:u.conInteres,cliente:u.cliente||'',telCliente:u.telCliente||'',calc:calc});
+}
+})();
+</script>
+</body>
+</html>
