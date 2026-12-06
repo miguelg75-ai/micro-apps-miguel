@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Despacho de Abogados — Gestión de casos</title>
+<style>
+  :root{
+    --navy:#1b2a4a; --navy2:#24365e; --gold:#c9a227; --gold-soft:#f3e9c8;
+    --cream:#f7f4ec; --card:#ffffff; --ink:#232a35; --muted:#6b7280;
+    --line:#e5e0d3; --green:#1e7d4f; --green-bg:#e6f4ec; --red:#b42318;
+    --red-bg:#fdecea; --amber:#9a6b00; --amber-bg:#fff4d6; --blue:#1d4ed8;
+    --radius:14px; --shadow:0 2px 10px rgba(27,42,74,.10),0 1px 3px rgba(27,42,74,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#3a2f5e 100%);color:#fff;padding:20px 16px 26px;text-align:center;border-bottom:3px solid var(--gold)}
+  header h1{margin:0;font-size:22px;letter-spacing:.3px}
+  header .sub{margin:6px 0 0;font-size:13px;color:#d8d3c3}
+  header .biz{margin-top:10px;display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(201,162,39,.7);border-radius:999px;padding:5px 12px;font-size:13px}
+  header .biz button{background:none;border:none;color:var(--gold-soft);font-size:12px;cursor:pointer;text-decoration:underline;margin-left:6px}
+  .wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--navy)}
+  .stat span{font-size:11px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+  .tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+  .tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .sec{display:none}
+  .sec.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+  .card h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+  .card h3{margin:14px 0 8px;font-size:15px;color:var(--navy)}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #cfc9b8;border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:inline-block;border:none;border-radius:10px;padding:11px 16px;font-size:14px;cursor:pointer;background:var(--navy);color:#fff}
+  .btn.gold{background:var(--gold);color:#1b2a4a;font-weight:700}
+  .btn.green{background:var(--green);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--navy);color:var(--navy)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.small{padding:7px 10px;font-size:12px;border-radius:8px}
+  .btn.block{width:100%;margin-top:12px}
+  .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .item .t{font-weight:700;color:var(--navy);font-size:15px}
+  .item .m{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .item .acts{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+  .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+  .b-abierto{background:var(--green-bg);color:var(--green)}
+  .b-tramite{background:var(--amber-bg);color:var(--amber)}
+  .b-cerrado{background:#e8e8e8;color:#555}
+  .b-pagado{background:var(--green-bg);color:var(--green)}
+  .b-pendiente{background:var(--red-bg);color:var(--red)}
+  .alert{border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.5}
+  .alert.red{background:var(--red-bg);border:1px solid #f5c6c0;color:#7a1a12}
+  .alert.amber{background:var(--amber-bg);border:1px solid #ecd28a;color:#6b4a00}
+  .alert.ok{background:var(--green-bg);border:1px solid #bfe3cd;color:#14532d}
+  .alert .acts{margin-top:8px}
+  .timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--gold);margin-left:8px}
+  .timeline li{position:relative;padding:0 0 18px 16px}
+  .timeline li::before{content:"";position:absolute;left:-24px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--navy);border:2px solid var(--gold-soft)}
+  .timeline li.ev-audiencia::before{background:var(--red)}
+  .timeline li.ev-vencimiento::before{background:var(--amber)}
+  .timeline li.ev-documento::before{background:var(--blue)}
+  .timeline .fecha{font-size:12px;color:var(--muted);font-weight:700}
+  .timeline .tit{font-weight:700;color:var(--navy);font-size:14px}
+  .timeline .det{font-size:13px;color:var(--muted);line-height:1.45}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:18px 0}
+  .totals{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .totals .pill{background:var(--gold-soft);border:1px solid #e3d49a;border-radius:999px;padding:6px 12px;font-size:13px;color:#5c4a08}
+  .priv{font-size:13px;line-height:1.6;color:#3d4654}
+  .priv b{color:var(--navy)}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 0 8px}
+  @media print{ .tabs,.btn,header .biz button{display:none!important} body{background:#fff} }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚖️ Despacho de Abogados</h1>
+  <p class="sub">Clientes, expedientes, audiencias, documentos y honorarios en un solo lugar</p>
+  <span class="biz">🏛️ <span id="bizName">Despacho Jurídico</span><button id="btnEditBiz" type="button">Editar nombre</button></span>
+</header>
+
+<div class="wrap">
+  <div class="summary">
+    <div class="stat"><b id="stClientes">0</b><span>Clientes</span></div>
+    <div class="stat"><b id="stExpedientes">0</b><span>Expedientes</span></div>
+    <div class="stat"><b id="stAudiencias">0</b><span>Audiencias</span></div>
+    <div class="stat"><b id="stPendiente">$0</b><span>Por cobrar</span></div>
+  </div>
+
+  <div id="alertas"></div>
+
+  <div id="avisoBloqueo" class="alert red" style="display:none">⚠️ El guardado está bloqueado: el último guardado no se pudo verificar o los datos no se pudieron recuperar. Tus datos están protegidos y no se guardará ningún cambio hasta recuperarlos y verificarlos. Recarga la app; si el problema continúa, avisa al despacho.</div>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="clientes" class="active">Clientes</button>
+    <button type="button" data-tab="expedientes">Expedientes</button>
+    <button type="button" data-tab="audiencias">Audiencias</button>
+    <button type="button" data-tab="timeline">Línea de tiempo</button>
+    <button type="button" data-tab="cobros">Cobros</button>
+    <button type="button" data-tab="privacidad">Privacidad</button>
+  </nav>
+
+  <!-- CLIENTES -->
+  <section class="sec active" id="sec-clientes">
+    <div class="card">
+      <h2>Nuevo cliente</h2>
+      <p class="hint">Registra al cliente con su teléfono y el tipo de asunto.</p>
+      <form id="formCliente">
+        <label for="cliNombre">Nombre completo</label>
+        <input id="cliNombre" required maxlength="80" placeholder="Ej. María López Hernández">
+        <div class="row">
+          <div>
+            <label for="cliTelefono">Teléfono (WhatsApp)</label>
+            <input id="cliTelefono" required inputmode="tel" maxlength="15" placeholder="Ej. 3312345678">
+          </div>
+          <div>
+            <label for="cliAsunto">Tipo de asunto</label>
+            <select id="cliAsunto">
+              <option>Civil</option><option>Familiar</option><option>Laboral</option><option>Mercantil</option><option>Otro</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn gold block" type="submit">Agregar cliente</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Clientes</h2>
+      <div id="listaClientes"></div>
+    </div>
+  </section>
+
+  <!-- EXPEDIENTES -->
+  <section class="sec" id="sec-expedientes">
+    <div class="card">
+      <h2>Nuevo expediente</h2>
+      <form id="formExpediente">
+        <div class="row">
+          <div>
+            <label for="expNumero">Número de expediente</label>
+            <input id="expNumero" required maxlength="40" placeholder="Ej. 245/2026">
+          </div>
+          <div>
+            <label for="expMateria">Materia</label>
+            <select id="expMateria">
+              <option>Civil</option><option>Familiar</option><option>Laboral</option><option>Mercantil</option>
+            </select>
+          </div>
+        </div>
+        <label for="expCliente">Cliente</label>
+        <select id="expCliente"></select>
+        <div class="row">
+          <div>
+            <label for="expEstado">Estado</label>
+            <select id="expEstado">
+              <option value="abierto">Abierto</option>
+              <option value="en tramite">En trámite</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+          </div>
+          <div>
+            <label for="expFecha">Fecha de apertura</label>
+            <input id="expFecha" type="date" required>
+          </div>
+        </div>
+        <button class="btn gold block" type="submit">Abrir expediente</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Expedientes</h2>
+      <div id="listaExpedientes"></div>
+    </div>
+    <div class="card" id="cardDocumentos">
+      <h2>Documentos del expediente</h2>
+      <p class="hint">Agrega documentos al expediente seleccionado.</p>
+      <form id="formDocumento">
+        <label for="docExp">Expediente</label>
+        <select id="docExp"></select>
+        <label for="docNombre">Nombre del documento</label>
+        <input id="docNombre" required maxlength="100" placeholder="Ej. Demanda inicial">
+        <div class="row">
+          <div>
+            <label for="docTipo">Tipo</label>
+            <select id="docTipo">
+              <option>Demanda</option><option>Contestación</option><option>Prueba</option><option>Sentencia</option><option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="docFecha">Fecha</label>
+            <input id="docFecha" type="date" required>
+          </div>
+        </div>
+        <button class="btn block" type="submit">Agregar documento</button>
+      </form>
+      <h3>Documentos registrados</h3>
+      <div id="listaDocumentos"></div>
+    </div>
+  </section>
+
+  <!-- AUDIENCIAS -->
+  <section class="sec" id="sec-audiencias">
+    <div class="card">
+      <h2>Agendar audiencia</h2>
+      <form id="formAudiencia">
+        <label for="audExp">Expediente</label>
+        <select id="audExp"></select>
+        <div class="row">
+          <div>
+            <label for="audFecha">Fecha</label>
+            <input id="audFecha" type="date" required>
+          </div>
+          <div>
+            <label for="audHora">Hora</label>
+            <input id="audHora" type="time" required>
+          </div>
+        </div>
+        <label for="audJuzgado">Juzgado</label>
+        <input id="audJuzgado" required maxlength="100" placeholder="Ej. Juzgado Décimo Civil de Guadalajara">
+        <label for="audNotas">Notas</label>
+        <textarea id="audNotas" rows="2" maxlength="200" placeholder="Ej. Audiencia de conciliación; llevar original de contrato"></textarea>
+        <button class="btn gold block" type="submit">Agendar audiencia</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Próximas audiencias</h2>
+      <div id="listaAudiencias"></div>
+    </div>
+  </section>
+
+  <!-- LÍNEA DE TIEMPO (PLUS) -->
+  <section class="sec" id="sec-timeline">
+    <div class="card">
+      <h2>⏱️ Línea de tiempo del caso</h2>
+      <p class="hint">Vista cronológica del expediente: apertura, audiencias, documentos y
+      vencimientos de honorarios, con alertas de lo próximo.</p>
+      <label for="tlExp">Expediente</label>
+      <select id="tlExp"></select>
+      <div id="tlAlertas"></div>
+      <ul class="timeline" id="timeline"></ul>
+      <button class="btn ghost block" id="btnImprimir" type="button">🖨️ Imprimir línea de tiempo</button>
+    </div>
+  </section>
+
+  <!-- COBROS -->
+  <section class="sec" id="sec-cobros">
+    <div class="card">
+      <h2>Registrar honorario</h2>
+      <form id="formHonorario">
+        <label for="honExp">Expediente</label>
+        <select id="honExp"></select>
+        <label for="honConcepto">Concepto</label>
+        <input id="honConcepto" required maxlength="100" placeholder="Ej. Honorarios por demanda civil">
+        <div class="row">
+          <div>
+            <label for="honMonto">Monto ($ MXN)</label>
+            <input id="honMonto" type="number" min="1" step="0.01" required placeholder="5000">
+          </div>
+          <div>
+            <label for="honVenc">Fecha de vencimiento</label>
+            <input id="honVenc" type="date" required>
+          </div>
+        </div>
+        <label for="honEstado">Estado</label>
+        <select id="honEstado">
+          <option value="pendiente">Pendiente</option>
+          <option value="pagado">Pagado</option>
+        </select>
+        <button class="btn gold block" type="submit">Registrar honorario</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Honorarios</h2>
+      <div class="totals">
+        <span class="pill" id="totCobrado">Cobrado: $0</span>
+        <span class="pill" id="totPendiente">Pendiente: $0</span>
+      </div>
+      <div id="listaHonorarios"></div>
+    </div>
+  </section>
+
+  <!-- PRIVACIDAD -->
+  <section class="sec" id="sec-privacidad">
+    <div class="card">
+      <h2>🔒 Privacidad</h2>
+      <div class="priv">
+        <p><b>¿Qué datos se guardan?</b> Solo los datos que el despacho captura en esta app:
+        nombre y teléfono de los clientes, expedientes, audiencias, documentos y honorarios.
+        No se guardan contraseñas, credenciales ni datos bancarios.</p>
+        <p><b>¿Dónde se guardan?</b> Únicamente en este equipo, en el almacenamiento local
+        del navegador (localStorage, clave <b>app_abogados_v1</b>). No hay servidor.
+        Ningún dato sale de este equipo salvo los mensajes de WhatsApp que el
+        despacho decide enviar. Además se guarda una copia de respaldo del último
+        documento verificado (clave <b>app_abogados_v1_respaldo</b>) para recuperar
+        los datos si un guardado falla; esa copia se borra junto con todo al usar
+        "Borrar mis datos". Si un guardado no se puede verificar, la app guarda una
+        marca de bloqueo (clave <b>app_abogados_v1_bloqueado</b>) y no escribe nada
+        nuevo hasta recuperar y verificar tus datos; esa marca se borra al
+        recuperarlos y también al usar "Borrar mis datos".</p>
+        <p><b>Datos de ejemplo:</b> al borrar tus datos la app queda vacía en este equipo.
+        Al volver a abrirla se muestran de nuevo los datos de ejemplo, como en la primera
+        apertura: son registros ficticios de demostración, no tus datos, y se reemplazan
+        en cuanto registres los tuyos o vuelvas a borrar.</p>
+        <p><b>Sin autenticación, roles ni cifrado:</b> esta app no tiene autenticación, roles ni cifrado: cualquiera con acceso a este equipo y a este navegador puede ver estos datos.</p>
+        <p><b>¿Con quién se comparten?</b> Con nadie. Los mensajes de WhatsApp solo se
+        envían cuando el despacho decide avisar a un cliente.</p>
+        <p><b>Contacto del responsable:</b> Miguel Ángel González —
+        <b>miguelg75@hotmail.com</b></p>
+      </div>
+      <button class="btn danger block" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint" style="margin-top:8px">Elimina todos los datos de esta app de este equipo
+      (clientes, expedientes, audiencias, documentos y honorarios). Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+
+  <footer>Despacho de Abogados · Agente de WhatsApp + app de gestión · Miguel Ángel González · miguelg75@hotmail.com</footer>
+</div>
+
+<script>
+'use strict';
+var KEY = 'app_abogados_v1';
+var KEY_RESPALDO = KEY + '_respaldo'; /* copia write-ahead del documento anterior */
+var CLAVE_BLOQUEO = KEY + '_bloqueado'; /* "1" = guardado bloqueado hasta recuperar y verificar */
+var guardadoBloqueado = false; /* estado incierto: se bloquea el guardado hasta recuperar y verificar */
+var epochGuardado = 0; /* cada Borrar mis datos sube el contador y anula escrituras en vuelo */
+var state = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function money(n){ return '$' + Number(n || 0).toLocaleString('es-MX',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function hoyISO(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function isoDias(n){ var d = new Date(); d.setDate(d.getDate()+n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function fmtFecha(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function diasHasta(iso){ var a = new Date(hoyISO() + 'T00:00:00'); var b = new Date(iso + 'T00:00:00'); return Math.round((b - a) / 86400000); }
+function uid(){ return 'id' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function waLink(tel, msg){ return 'https://wa.me/52' + String(tel).replace(/\D/g,'') + '?text=' + encodeURIComponent(msg); }
+
+function seed(){
+  return {
+    negocio: 'Despacho Jurídico González',
+    clientes: [
+      {id:'c1', nombre:'María López Hernández', telefono:'3312345678', asunto:'Civil'},
+      {id:'c2', nombre:'Jorge Ramírez Torres', telefono:'3323456789', asunto:'Laboral'},
+      {id:'c3', nombre:'Ana Soto Vega', telefono:'3334567890', asunto:'Familiar'}
+    ],
+    expedientes: [
+      {id:'e1', numero:'245/2026', materia:'Civil', clienteId:'c1', estado:'en tramite', fechaApertura: isoDias(-20)},
+      {id:'e2', numero:'118/2026', materia:'Laboral', clienteId:'c2', estado:'abierto', fechaApertura: isoDias(-8)},
+      {id:'e3', numero:'302/2026', materia:'Familiar', clienteId:'c3', estado:'abierto', fechaApertura: isoDias(-3)}
+    ],
+    audiencias: [
+      {id:'a1', expId:'e1', fecha: isoDias(3), hora:'10:00', juzgado:'Juzgado Décimo Civil de Guadalajara', notas:'Audiencia de conciliación; llevar original del contrato.'},
+      {id:'a2', expId:'e2', fecha: isoDias(12), hora:'12:30', juzgado:'Junta Local de Conciliación y Arbitraje', notas:'Audiencia inicial de demanda laboral.'}
+    ],
+    documentos: [
+      {id:'d1', expId:'e1', nombre:'Demanda inicial', fecha: isoDias(-20), tipo:'Demanda'},
+      {id:'d2', expId:'e1', nombre:'Contrato de arrendamiento', fecha: isoDias(-15), tipo:'Prueba'},
+      {id:'d3', expId:'e2', nombre:'Escrito de demanda laboral', fecha: isoDias(-8), tipo:'Demanda'}
+    ],
+    honorarios: [
+      {id:'h1', expId:'e1', concepto:'Honorarios por demanda civil', monto:8000, estado:'pendiente', vencimiento: isoDias(5)},
+      {id:'h2', expId:'e1', concepto:'Anticipo de honorarios', monto:4000, estado:'pagado', vencimiento: isoDias(-10)},
+      {id:'h3', expId:'e2', concepto:'Honorarios por demanda laboral', monto:6500, estado:'pendiente', vencimiento: isoDias(20)}
+    ]
+  };
+}
+
+function leerClave(clave){
+  /* Lectura que distingue "éxito sin documento" de "excepción": devuelve
+     {ok:true, valor} si la lectura tuvo ÉXITO (valor null = no había
+     documento) o {ok:false} si LANZÓ excepción (base INACCESIBLE, no
+     inexistente). Parche único de persistencia (Tanda A). */
+  try { return { ok: true, valor: localStorage.getItem(clave) }; }
+  catch (e) { return { ok: false, valor: null }; }
+}
+function escribirClave(clave, valor){
+  try { localStorage.setItem(clave, valor); return true; }
+  catch (e) { return false; }
+}
+function leerVerificado(clave){
+  /* Lee un documento y lo valida: JSON válido con la forma de la app.
+     Devuelve {obj, json} o null si no se pudo leer o no es válido. */
+  var r = leerClave(clave);
+  if (!r.ok || r.valor === null) return null;
+  try {
+    var obj = JSON.parse(r.valor);
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.clientes) ||
+        !Array.isArray(obj.expedientes) || !Array.isArray(obj.audiencias) ||
+        !Array.isArray(obj.documentos) || !Array.isArray(obj.honorarios)) return null;
+    return { obj: obj, json: r.valor };
+  } catch (e) { return null; }
+}
+function bloqueoPersistido(){
+  var r = leerClave(CLAVE_BLOQUEO);
+  return r.ok && r.valor === '1';
+}
+function fijarBloqueo(){
+  /* Bloqueo PERSISTIDO: mientras esté, la app no escribe nada nuevo. Solo
+     se quita tras recuperar y verificar los datos comerciales. */
+  guardadoBloqueado = true;
+  escribirClave(CLAVE_BLOQUEO, '1');
+}
+function quitarBloqueo(){
+  /* Solo se llama después de una restauración verificada. */
+  guardadoBloqueado = false;
+  try { localStorage.removeItem(CLAVE_BLOQUEO); } catch (e) {}
+}
+
+function load(){
+  /* Parche único de persistencia (Tanda A):
+     - Solo una lectura EXITOSA que devolvió null significa "no había base
+       anterior". Si la lectura LANZA excepción, la base es INACCESIBLE.
+     - Nunca se carga ni se guarda demo (semilla) si hay incertidumbre sobre
+       una base comercial: ante lectura fallida o estado incierto se intenta
+       recuperar desde el respaldo write-ahead, se verifica, y la app queda
+       bloqueada hasta recuperar.
+     - La clave principal nunca se borra aquí: solo una lectura exitosa que
+       comprobó que no había documento (y sin respaldo) permite sembrar. */
+  var bloqueadoAntes = bloqueoPersistido();
+
+  /* 1) Documento principal válido: es la base comercial. */
+  var principal = leerVerificado(KEY);
+  if (principal) {
+    state = principal.obj;
+    if (bloqueadoAntes) quitarBloqueo(); /* base verificada: desbloquear */
+    return;
+  }
+
+  /* ¿La lectura del principal tuvo éxito sin documento, o lanzó excepción? */
+  var lecturaPrincipal = leerClave(KEY);
+  var sinDocumento = lecturaPrincipal.ok && lecturaPrincipal.valor === null;
+
+  /* 2) Recuperar desde el respaldo write-ahead (último documento verificado). */
+  var respaldo = leerVerificado(KEY_RESPALDO);
+  if (respaldo) {
+    state = respaldo.obj;
+    if (lecturaPrincipal.ok) {
+      /* La lectura del principal tuvo ÉXITO (sin documento o corrupto): se
+         puede reponer el principal desde el respaldo y verificarlo por
+         lectura antes de habilitar la app. */
+      var repuesto = false;
+      if (escribirClave(KEY, respaldo.json)) {
+        var comprobado = leerVerificado(KEY);
+        repuesto = !!(comprobado && comprobado.json === respaldo.json);
+      }
+      if (repuesto) quitarBloqueo();
+      else fijarBloqueo(); /* respaldo verificado en memoria, pero la reposición
+        del principal no se pudo verificar: no se habilitan escrituras */
+    } else {
+      /* La lectura del principal LANZÓ excepción: su contenido es
+         desconocido y podría ser la base comercial intacta; NO se
+         sobrescribe. Se muestra el respaldo verificado y la app queda
+         bloqueada hasta que la lectura vuelva a funcionar. */
+      fijarBloqueo();
+    }
+    return;
+  }
+
+  /* 3) Sin documento principal válido ni respaldo válido. */
+  if (sinDocumento && !bloqueadoAntes) {
+    /* Lectura EXITOSA que comprobó que no había documento y no hay respaldo
+       que recuperar: primera apertura (o borrado). Sembrar demo. */
+    state = seed();
+    save();
+    return;
+  }
+  /* Estado incierto (lectura inaccesible, documento corrupto o bloqueo
+     persistido sin recuperación posible): NO sembrar demo ni guardar nada. */
+  state = { negocio: 'Despacho Jurídico', clientes: [], expedientes: [], audiencias: [], documentos: [], honorarios: [] };
+  fijarBloqueo();
+}
+function save(){
+  /* Preparar -> respaldar lo anterior (y VERIFICAR el respaldo por lectura)
+     -> guardar el principal -> verificar el principal por lectura.
+     Devuelve true solo si quedó guardado y verificado; si falla, NO se
+     confirma ningún alta ni cobro (el llamador revierte el cambio en memoria).
+     Ante un fallo de VERIFICACIÓN nunca se borra la base: se restaura el
+     documento anterior desde el respaldo. El bloqueo es PERSISTIDO
+     (CLAVE_BLOQUEO): sobrevive al reinicio y solo se quita tras recuperar y
+     verificar los datos comerciales en load(). */
+  if (guardadoBloqueado) {
+    window.alert('El guardado está bloqueado: el último guardado no se pudo verificar. Recarga la app para recuperar tus datos; si el problema continúa, avisa al despacho. No se confirmó ningún alta ni cobro.');
+    return false;
+  }
+  var ep = epochGuardado;
+  var json;
+  try { json = JSON.stringify(state); }
+  catch (e) { window.alert('No se pudo guardar: los datos no se pudieron preparar. No se confirmó ningún alta ni cobro.'); return false; }
+  /* Respaldo write-ahead: copia del documento anterior ANTES de escribir el
+     principal, VERIFICADA por lectura. Si la lectura del anterior LANZA
+     excepción, la base es inaccesible (no inexistente): no se escribe nada. */
+  var anterior = null, hayAnterior = false;
+  var lecturaAnt = leerClave(KEY);
+  if (lecturaAnt.ok && lecturaAnt.valor !== null) { anterior = lecturaAnt.valor; hayAnterior = true; }
+  else if (!lecturaAnt.ok) {
+    fijarBloqueo();
+    window.alert('No se pudo guardar: no se pudo leer el documento anterior para respaldarlo. El guardado queda bloqueado hasta recuperar tus datos. No se confirmó ningún alta ni cobro.');
+    return false;
+  }
+  if (hayAnterior) {
+    if (!escribirClave(KEY_RESPALDO, anterior)) {
+      window.alert('No se pudo guardar: no se pudo escribir el respaldo de tus datos. No se confirmó ningún alta ni cobro.');
+      return false;
+    }
+    var respaldoLeido = leerClave(KEY_RESPALDO);
+    if (!respaldoLeido.ok || respaldoLeido.valor !== anterior) {
+      window.alert('No se pudo guardar: el respaldo no se pudo verificar por lectura. No se confirmó ningún alta ni cobro.');
+      return false;
+    }
+  }
+  if (!escribirClave(KEY, json)) {
+    window.alert('No se pudo guardar: almacenamiento lleno o no disponible. No se confirmó ningún alta ni cobro.');
+    return false;
+  }
+  if (ep !== epochGuardado) return false; /* borrado en vuelo: no reescribir */
+  var verificado = leerClave(KEY);
+  if (!verificado.ok || verificado.valor !== json) {
+    /* Fallo de VERIFICACIÓN (la escritura no falló): restaurar el documento
+       anterior y avisar. NUNCA se borra la base. */
+    if (hayAnterior) {
+      var restaurado = false;
+      if (escribirClave(KEY, anterior)) {
+        var comprobado = leerClave(KEY);
+        restaurado = comprobado.ok && comprobado.valor === anterior;
+      }
+      if (restaurado) {
+        window.alert('No se pudo verificar el guardado; se conservaron tus datos anteriores. No se confirmó ningún alta ni cobro.');
+        return false;
+      }
+    }
+    /* Sin documento anterior que restaurar, o la restauración tampoco se pudo
+       verificar: bloquear el guardado (persistido) hasta recuperar y verificar. */
+    fijarBloqueo();
+    window.alert('No se pudo verificar el guardado ni recuperar tus datos anteriores. El guardado queda bloqueado hasta recargar la app. No se confirmó ningún alta ni cobro.');
+    return false;
+  }
+  return true;
+}
+/* ABO-005: abonos parciales de honorarios. pagadoDe() suma los abonos
+   registrados; un honorario sin abonos y con estado pagado cuenta completo
+   (datos anteriores a los abonos). El saldo nunca se oculta. */
+function pagadoDe(h){
+  if (Array.isArray(h.abonos) && h.abonos.length) {
+    return h.abonos.reduce(function(s, a){ return s + Number(a.monto || 0); }, 0);
+  }
+  return h.estado === 'pagado' ? Number(h.monto || 0) : 0;
+}
+function saldoHonorario(h){ return Math.max(0, Number(h.monto || 0) - pagadoDe(h)); }
+function estadoHonorario(h){
+  var p = pagadoDe(h);
+  if (p <= 0) return 'pendiente';
+  if (p >= Number(h.monto || 0)) return 'pagado';
+  return 'parcial';
+}
+
+function clienteDe(exp){ return state.clientes.find(function(c){ return c.id === exp.clienteId; }) || null; }
+function expDe(id){ return state.expedientes.find(function(e){ return e.id === id; }) || null; }
+function etiquetaEstado(est){
+  /* ABO-002: devuelve TEXTO PLANO y la clase; la insignia se crea por DOM.
+     Antes devolvía HTML y se mostraba literal ("<span class=...>"). */
+  if (est === 'abierto') return { texto: 'Abierto', clase: 'b-abierto' };
+  if (est === 'en tramite') return { texto: 'En trámite', clase: 'b-tramite' };
+  return { texto: 'Cerrado', clase: 'b-cerrado' };
+}
+function insigniaEstado(est){
+  var et = etiquetaEstado(est);
+  var s = document.createElement('span');
+  s.className = 'badge ' + et.clase;
+  s.textContent = et.texto;
+  return s;
+}
+function nombreExp(e){ var c = clienteDe(e); return 'Exp. ' + e.numero + ' · ' + e.materia + (c ? ' · ' + c.nombre : ''); }
+
+/* ---------- Render ---------- */
+function renderResumen(){
+  $('stClientes').textContent = state.clientes.length;
+  $('stExpedientes').textContent = state.expedientes.length;
+  var prox = state.audiencias.filter(function(a){ return diasHasta(a.fecha) >= 0; }).length;
+  $('stAudiencias').textContent = prox;
+  var pend = state.honorarios.reduce(function(s,h){ return s + saldoHonorario(h); }, 0);
+  $('stPendiente').textContent = money(pend);
+}
+
+function renderAlertas(){
+  var box = $('alertas'); box.innerHTML = '';
+  var items = [];
+  state.audiencias.forEach(function(a){
+    var d = diasHasta(a.fecha);
+    if (d >= 0 && d <= 7) {
+      var e = expDe(a.expId); var c = e ? clienteDe(e) : null;
+      items.push({tipo:'aud', d:d, exp:e, cli:c, aud:a});
+    }
+  });
+  state.honorarios.forEach(function(h){
+    if (saldoHonorario(h) <= 0) return;
+    var d = diasHasta(h.vencimiento);
+    if (d <= 7) {
+      var e = expDe(h.expId); var c = e ? clienteDe(e) : null;
+      items.push({tipo:'hon', d:d, exp:e, cli:c, hon:h});
+    }
+  });
+  if (!items.length) {
+    var ok = document.createElement('div');
+    ok.className = 'alert ok';
+    ok.textContent = '✓ Sin alertas: no hay audiencias ni vencimientos en los próximos 7 días.';
+    box.appendChild(ok);
+    return;
+  }
+  items.forEach(function(it){
+    var div = document.createElement('div');
+    div.className = 'alert ' + (it.d < 0 ? 'red' : 'amber');
+    var txt = '';
+    var btn = null;
+    if (it.tipo === 'aud') {
+      txt = '⚠️ Audiencia ' + (it.d === 0 ? 'HOY' : 'en ' + it.d + ' día' + (it.d === 1 ? '' : 's')) +
+        ': ' + (it.exp ? 'Exp. ' + it.exp.numero : '') + ' · ' + fmtFecha(it.aud.fecha) + ' ' + it.aud.hora +
+        ' · ' + it.aud.juzgado;
+      if (it.cli) btn = {tel: it.cli.telefono, msg: 'Hola ' + it.cli.nombre + ', le recordamos su audiencia el ' + fmtFecha(it.aud.fecha) + ' a las ' + it.aud.hora + ' en ' + it.aud.juzgado + ' (Exp. ' + (it.exp ? it.exp.numero : '') + '). ' + $('bizName').textContent};
+    } else {
+      txt = (it.d < 0 ? '🔴 Honorario VENCIDO hace ' + (-it.d) + ' día(s)' : '⚠️ Honorario por vencer en ' + it.d + ' día(s)') +
+        ': ' + it.hon.concepto + ' · saldo ' + money(saldoHonorario(it.hon)) + ' de ' + money(it.hon.monto) + ' · Exp. ' + (it.exp ? it.exp.numero : '') +
+        ' · vence ' + fmtFecha(it.hon.vencimiento);
+      if (it.cli) btn = {tel: it.cli.telefono, msg: 'Hola ' + it.cli.nombre + ', le recordamos el pago de ' + money(saldoHonorario(it.hon)) + ' por ' + it.hon.concepto + ' (Exp. ' + (it.exp ? it.exp.numero : '') + '), con vencimiento el ' + fmtFecha(it.hon.vencimiento) + '. ' + $('bizName').textContent};
+    }
+    div.appendChild(document.createTextNode(txt));
+    if (btn) {
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn green small';
+      b.textContent = 'Avisar por WhatsApp';
+      b.setAttribute('data-wa', waLink(btn.tel, btn.msg));
+      b.addEventListener('click', function(){ window.open(this.getAttribute('data-wa'), '_blank'); });
+      acts.appendChild(b); div.appendChild(acts);
+    }
+    box.appendChild(div);
+  });
+}
+
+function renderClientes(){
+  var box = $('listaClientes'); box.innerHTML = '';
+  if (!state.clientes.length) { box.innerHTML = '<p class="empty">Aún no hay clientes. Agrega el primero arriba.</p>'; return; }
+  state.clientes.forEach(function(c){
+    var div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<div class="t">' + esc(c.nombre) + '<span class="badge b-tramite">' + esc(c.asunto) + '</span></div>' +
+      '<div class="m">📱 ' + esc(c.telefono) + '</div>';
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn green small';
+    b.textContent = 'WhatsApp';
+    b.setAttribute('data-wa', waLink(c.telefono, 'Hola ' + c.nombre + ', le escribe ' + state.negocio + '.'));
+    b.addEventListener('click', function(){ window.open(this.getAttribute('data-wa'), '_blank'); });
+    acts.appendChild(b); div.appendChild(acts);
+    box.appendChild(div);
+  });
+}
+
+function llenarSelects(){
+  var optsCli = state.clientes.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.nombre) + '</option>'; }).join('');
+  $('expCliente').innerHTML = optsCli || '<option value="">— Sin clientes —</option>';
+  var optsExp = state.expedientes.map(function(e){ return '<option value="' + esc(e.id) + '">' + esc(nombreExp(e)) + '</option>'; }).join('');
+  ['audExp','docExp','honExp','tlExp'].forEach(function(id){
+    $(id).innerHTML = optsExp || '<option value="">— Sin expedientes —</option>';
+  });
+}
+
+function renderExpedientes(){
+  var box = $('listaExpedientes'); box.innerHTML = '';
+  if (!state.expedientes.length) { box.innerHTML = '<p class="empty">Aún no hay expedientes.</p>'; return; }
+  state.expedientes.forEach(function(e){
+    var c = clienteDe(e);
+    var div = document.createElement('div'); div.className = 'item';
+    var tDiv = document.createElement('div'); tDiv.className = 't';
+    tDiv.appendChild(document.createTextNode('Exp. ' + e.numero + ' · ' + e.materia + ' '));
+    tDiv.appendChild(insigniaEstado(e.estado));
+    div.appendChild(tDiv);
+    var mDiv = document.createElement('div'); mDiv.className = 'm';
+    mDiv.textContent = '👤 ' + (c ? c.nombre : 'Sin cliente') + ' · Apertura: ' + fmtFecha(e.fechaApertura);
+    div.appendChild(mDiv);
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn ghost small';
+    b1.textContent = 'Ver línea de tiempo';
+    b1.addEventListener('click', function(){
+      showTab('timeline'); $('tlExp').value = e.id; renderTimeline();
+    });
+    acts.appendChild(b1);
+    if (e.estado !== 'cerrado') {
+      /* ABO-004: cerrado es terminal. Avanzar solo va abierto -> en trámite -> cerrado. */
+      var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn small';
+      b2.textContent = 'Avanzar estado';
+      b2.addEventListener('click', function(){
+        var ant = e.estado;
+        e.estado = e.estado === 'abierto' ? 'en tramite' : 'cerrado';
+        if (!save()) { e.estado = ant; }
+        renderAll();
+      });
+      acts.appendChild(b2);
+    } else {
+      var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn danger small';
+      b3.textContent = 'Reabrir expediente';
+      b3.addEventListener('click', function(){
+        if (!window.confirm('Este expediente está CERRADO. Reabrirlo lo devuelve a "En trámite" y queda registrado como reapertura. ¿Confirmas la reapertura?')) return;
+        var ant = e.estado;
+        e.estado = 'en tramite';
+        /* La reapertura queda registrada en el historial del expediente y se
+           muestra en su línea de tiempo (no solo en el diálogo). */
+        if (!Array.isArray(e.historial)) e.historial = [];
+        e.historial.push({fecha: hoyISO(), tipo:'reapertura', detalle:'Expediente reabierto por el despacho; quedó registrado como reapertura.'});
+        if (!save()) { e.estado = ant; e.historial.pop(); }
+        renderAll();
+      });
+      acts.appendChild(b3);
+    }
+    div.appendChild(acts);
+    box.appendChild(div);
+  });
+}
+
+function renderDocumentos(){
+  var box = $('listaDocumentos'); box.innerHTML = '';
+  if (!state.documentos.length) { box.innerHTML = '<p class="empty">Aún no hay documentos.</p>'; return; }
+  state.documentos.forEach(function(d){
+    var e = expDe(d.expId);
+    var div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<div class="t">📄 ' + esc(d.nombre) + ' <span class="badge b-tramite">' + esc(d.tipo) + '</span></div>' +
+      '<div class="m">Exp. ' + esc(e ? e.numero : '—') + ' · ' + fmtFecha(d.fecha) + '</div>';
+    box.appendChild(div);
+  });
+}
+
+function renderAudiencias(){
+  var box = $('listaAudiencias'); box.innerHTML = '';
+  var list = state.audiencias.slice().sort(function(a,b){ return (a.fecha + a.hora).localeCompare(b.fecha + b.hora); });
+  if (!list.length) { box.innerHTML = '<p class="empty">Aún no hay audiencias agendadas.</p>'; return; }
+  list.forEach(function(a){
+    var e = expDe(a.expId); var c = e ? clienteDe(e) : null;
+    var d = diasHasta(a.fecha);
+    var div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<div class="t">📅 ' + fmtFecha(a.fecha) + ' · ' + esc(a.hora) +
+      (d >= 0 && d <= 7 ? ' <span class="badge b-pendiente">En ' + d + ' día(s)</span>' : '') + '</div>' +
+      '<div class="m">Exp. ' + esc(e ? e.numero : '—') + ' · ' + esc(c ? c.nombre : '') + '<br>⚖️ ' + esc(a.juzgado) +
+      (a.notas ? '<br>📝 ' + esc(a.notas) : '') + '</div>';
+    if (c) {
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn green small';
+      b.textContent = 'Recordar por WhatsApp';
+      var msg = 'Hola ' + c.nombre + ', le recordamos su audiencia el ' + fmtFecha(a.fecha) + ' a las ' + a.hora + ' en ' + a.juzgado + ' (Exp. ' + (e ? e.numero : '') + '). ' + state.negocio;
+      b.setAttribute('data-wa', waLink(c.telefono, msg));
+      b.addEventListener('click', function(){ window.open(this.getAttribute('data-wa'), '_blank'); });
+      acts.appendChild(b); div.appendChild(acts);
+    }
+    box.appendChild(div);
+  });
+}
+
+function eventosDe(expId){
+  var evs = [];
+  var e = expDe(expId);
+  if (!e) return evs;
+  evs.push({fecha: e.fechaApertura, tipo:'apertura', cls:'', titulo:'Apertura del expediente', det:'Exp. ' + e.numero + ' · ' + e.materia + ' · Estado: ' + etiquetaEstado(e.estado).texto});
+  (e.historial || []).forEach(function(mv){
+    evs.push({fecha: mv.fecha, tipo: mv.tipo || 'movimiento', cls:'', titulo: mv.tipo === 'reapertura' ? 'Reapertura del expediente' : 'Movimiento del expediente', det: mv.detalle || ''});
+  });
+  state.audiencias.filter(function(a){ return a.expId === expId; }).forEach(function(a){
+    evs.push({fecha: a.fecha, hora: a.hora, tipo:'audiencia', cls:'ev-audiencia', titulo:'Audiencia · ' + a.hora, det: a.juzgado + (a.notas ? ' — ' + a.notas : '')});
+  });
+  state.documentos.filter(function(d){ return d.expId === expId; }).forEach(function(d){
+    evs.push({fecha: d.fecha, tipo:'documento', cls:'ev-documento', titulo:'Documento: ' + d.nombre, det:'Tipo: ' + d.tipo});
+  });
+  state.honorarios.filter(function(h){ return h.expId === expId; }).forEach(function(h){
+    evs.push({fecha: h.vencimiento, tipo:'vencimiento', cls:'ev-vencimiento', titulo:'Vencimiento de honorario · ' + money(h.monto), det: h.concepto + ' · ' + estadoHonorario(h) + ' (pagado ' + money(pagadoDe(h)) + ' de ' + money(h.monto) + ')'});
+  });
+  evs.sort(function(x,y){ return (x.fecha + ' ' + (x.hora || '')).localeCompare(y.fecha + ' ' + (y.hora || '')); });
+  return evs;
+}
+
+function renderTimeline(){
+  var expId = $('tlExp').value;
+  var box = $('timeline'); box.innerHTML = '';
+  var alb = $('tlAlertas'); alb.innerHTML = '';
+  var e = expDe(expId);
+  if (!e) { box.innerHTML = '<p class="empty">Selecciona un expediente para ver su línea de tiempo.</p>'; return; }
+  var c = clienteDe(e);
+  // Alertas propias del expediente
+  var alertas = [];
+  state.audiencias.filter(function(a){ return a.expId === expId; }).forEach(function(a){
+    var d = diasHasta(a.fecha);
+    if (d >= 0 && d <= 7) alertas.push({cls:'amber', txt:'⚠️ Audiencia ' + (d === 0 ? 'HOY' : 'en ' + d + ' día(s)') + ': ' + fmtFecha(a.fecha) + ' ' + a.hora + ' · ' + a.juzgado, wa: c ? waLink(c.telefono, 'Hola ' + c.nombre + ', le recordamos su audiencia el ' + fmtFecha(a.fecha) + ' a las ' + a.hora + ' en ' + a.juzgado + ' (Exp. ' + e.numero + '). ' + state.negocio) : null});
+  });
+  state.honorarios.filter(function(h){ return h.expId === expId && saldoHonorario(h) > 0; }).forEach(function(h){
+    var d = diasHasta(h.vencimiento);
+    if (d <= 7) alertas.push({cls: d < 0 ? 'red' : 'amber', txt: (d < 0 ? '🔴 Honorario VENCIDO: ' : '⚠️ Honorario por vencer en ' + d + ' día(s): ') + h.concepto + ' · saldo ' + money(saldoHonorario(h)) + ' de ' + money(h.monto) + ' · vence ' + fmtFecha(h.vencimiento), wa: c ? waLink(c.telefono, 'Hola ' + c.nombre + ', le recordamos el pago de ' + money(saldoHonorario(h)) + ' por ' + h.concepto + ' (Exp. ' + e.numero + '), con vencimiento el ' + fmtFecha(h.vencimiento) + '. ' + state.negocio) : null});
+  });
+  if (!alertas.length) {
+    var ok = document.createElement('div'); ok.className = 'alert ok'; ok.textContent = '✓ Sin alertas para este expediente en los próximos 7 días.'; alb.appendChild(ok);
+  } else {
+    alertas.forEach(function(al){
+      var div = document.createElement('div'); div.className = 'alert ' + al.cls;
+      div.appendChild(document.createTextNode(al.txt));
+      if (al.wa) {
+        var acts = document.createElement('div'); acts.className = 'acts';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn green small';
+        b.textContent = 'Avisar por WhatsApp';
+        b.setAttribute('data-wa', al.wa);
+        b.addEventListener('click', function(){ window.open(this.getAttribute('data-wa'), '_blank'); });
+        acts.appendChild(b); div.appendChild(acts);
+      }
+      alb.appendChild(div);
+    });
+  }
+  // Eventos ordenados
+  eventosDe(expId).forEach(function(ev){
+    var li = document.createElement('li'); li.className = ev.cls;
+    var f = document.createElement('div'); f.className = 'fecha'; f.textContent = fmtFecha(ev.fecha) + (ev.hora ? ' · ' + ev.hora : '');
+    var t = document.createElement('div'); t.className = 'tit'; t.textContent = ev.titulo;
+    var d2 = document.createElement('div'); d2.className = 'det';
+    d2.textContent = ev.det;
+    li.appendChild(f); li.appendChild(t); li.appendChild(d2);
+    box.appendChild(li);
+  });
+}
+
+function renderHonorarios(){
+  var box = $('listaHonorarios'); box.innerHTML = '';
+  var cob = 0, pend = 0;
+  state.honorarios.forEach(function(h){ cob += pagadoDe(h); pend += saldoHonorario(h); });
+  $('totCobrado').textContent = 'Cobrado: ' + money(cob);
+  $('totPendiente').textContent = 'Pendiente: ' + money(pend);
+  if (!state.honorarios.length) { box.innerHTML = '<p class="empty">Aún no hay honorarios registrados.</p>'; return; }
+  var list = state.honorarios.slice().sort(function(a,b){ return a.vencimiento.localeCompare(b.vencimiento); });
+  list.forEach(function(h){
+    var e = expDe(h.expId); var c = e ? clienteDe(e) : null;
+    var d = diasHasta(h.vencimiento);
+    var estH = estadoHonorario(h);
+    var div = document.createElement('div'); div.className = 'item';
+    var tDiv = document.createElement('div'); tDiv.className = 't';
+    tDiv.appendChild(document.createTextNode(h.concepto + ' · ' + money(h.monto) + ' '));
+    var badgeH = document.createElement('span');
+    badgeH.className = 'badge ' + (estH === 'pagado' ? 'b-pagado' : (estH === 'parcial' ? 'b-tramite' : 'b-pendiente'));
+    badgeH.textContent = estH === 'pagado' ? 'Pagado' : (estH === 'parcial' ? 'Parcial' : 'Pendiente');
+    tDiv.appendChild(badgeH);
+    div.appendChild(tDiv);
+    var mDiv = document.createElement('div'); mDiv.className = 'm';
+    var abonosTxt = (Array.isArray(h.abonos) && h.abonos.length)
+      ? ' · Abonos: ' + h.abonos.map(function(a){ return money(a.monto) + ' (' + fmtFecha(a.fecha) + ')'; }).join(', ')
+      : '';
+    mDiv.textContent = 'Exp. ' + (e ? e.numero : '—') + ' · ' + (c ? c.nombre : '') + ' · Vence: ' + fmtFecha(h.vencimiento) +
+      ' · Pagado ' + money(pagadoDe(h)) + ' de ' + money(h.monto) + ' · Saldo ' + money(saldoHonorario(h)) + abonosTxt +
+      (estH !== 'pagado' && d <= 7 ? ' · ' + (d < 0 ? 'VENCIDO hace ' + (-d) + ' día(s)' : 'Vence en ' + d + ' día(s)') : '');
+    div.appendChild(mDiv);
+    var acts = document.createElement('div'); acts.className = 'acts';
+    if (estH !== 'pagado') {
+      /* ABO-005: abono parcial (monto menor o igual al saldo) o pago total. */
+      var inpAb = document.createElement('input');
+      inpAb.type = 'number'; inpAb.min = '1'; inpAb.step = '0.01';
+      inpAb.placeholder = 'Abono $'; inpAb.className = 'abono-monto';
+      inpAb.style.cssText = 'width:110px;padding:7px 10px;font-size:12px';
+      inpAb.setAttribute('aria-label', 'Monto del abono');
+      acts.appendChild(inpAb);
+      var ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn small';
+      ba.textContent = 'Registrar abono';
+      ba.addEventListener('click', function(){
+        var monto = Number(inpAb.value);
+        if (!isFinite(monto) || monto <= 0) { window.alert('Escribe un abono mayor a $0.'); return; }
+        if (monto > saldoHonorario(h)) { window.alert('El abono no puede ser mayor al saldo pendiente (' + money(saldoHonorario(h)) + ').'); return; }
+        if (!Array.isArray(h.abonos)) h.abonos = [];
+        h.abonos.push({ monto: Math.round(monto * 100) / 100, fecha: hoyISO() });
+        if (saldoHonorario(h) <= 0) h.estado = 'pagado'; else if (h.estado === 'pagado') h.estado = 'pendiente';
+        if (!save()) { h.abonos.pop(); if (saldoHonorario(h) > 0 && h.estado === 'pagado') h.estado = 'pendiente'; }
+        renderAll();
+      });
+      acts.appendChild(ba);
+      var bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn green small';
+      bp.textContent = 'Marcar pagado';
+      bp.addEventListener('click', function(){
+        var antAb = h.abonos ? h.abonos.slice() : [];
+        var antEst = h.estado;
+        if (!Array.isArray(h.abonos)) h.abonos = [];
+        h.abonos.push({ monto: saldoHonorario(h), fecha: hoyISO() });
+        h.estado = 'pagado';
+        if (!save()) { h.abonos = antAb; h.estado = antEst; }
+        renderAll();
+      });
+      acts.appendChild(bp);
+      if (c) {
+        var bw = document.createElement('button'); bw.type = 'button'; bw.className = 'btn green small';
+        bw.textContent = 'Cobrar por WhatsApp';
+        var msg = 'Hola ' + c.nombre + ', le recordamos el pago de ' + money(saldoHonorario(h)) + ' por ' + h.concepto + ' (Exp. ' + (e ? e.numero : '') + '), con vencimiento el ' + fmtFecha(h.vencimiento) + '. ' + state.negocio;
+        bw.setAttribute('data-wa', waLink(c.telefono, msg));
+        bw.addEventListener('click', function(){ window.open(this.getAttribute('data-wa'), '_blank'); });
+        acts.appendChild(bw);
+      }
+    }
+    div.appendChild(acts);
+    box.appendChild(div);
+  });
+}
+
+function renderAll(){
+  /* Aviso visible mientras el guardado esté bloqueado (flag persistido). */
+  $('avisoBloqueo').style.display = guardadoBloqueado ? 'block' : 'none';
+  $('bizName').textContent = state.negocio;
+  renderResumen();
+  renderAlertas();
+  renderClientes();
+  llenarSelects();
+  renderExpedientes();
+  renderDocumentos();
+  renderAudiencias();
+  renderTimeline();
+  renderHonorarios();
+}
+
+function showTab(name){
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === name); });
+  document.querySelectorAll('.sec').forEach(function(s){ s.classList.toggle('active', s.id === 'sec-' + name); });
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+});
+
+$('btnEditBiz').addEventListener('click', function(){
+  var n = window.prompt('Nombre del despacho:', state.negocio);
+  if (n && n.trim()) { var ant = state.negocio; state.negocio = n.trim(); if (!save()) { state.negocio = ant; } renderAll(); }
+});
+
+$('formCliente').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  state.clientes.push({id: uid(), nombre: $('cliNombre').value.trim(), telefono: $('cliTelefono').value.trim(), asunto: $('cliAsunto').value});
+  if (!save()) { state.clientes.pop(); renderAll(); return; }
+  renderAll(); this.reset();
+});
+
+$('formExpediente').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!$('expCliente').value) { window.alert('Primero registra un cliente.'); return; }
+  var numero = $('expNumero').value.trim();
+  if (!numero) { window.alert('Escribe el número de expediente.'); return; }
+  if (state.expedientes.some(function(x){ return x.numero.toLowerCase() === numero.toLowerCase(); })) {
+    window.alert('Ya existe un expediente con ese número. Cada número de expediente es único.');
+    return;
+  }
+  state.expedientes.push({id: uid(), numero: numero, materia: $('expMateria').value, clienteId: $('expCliente').value, estado: $('expEstado').value, fechaApertura: $('expFecha').value});
+  if (!save()) { state.expedientes.pop(); renderAll(); return; }
+  renderAll(); this.reset();
+});
+
+$('formDocumento').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!$('docExp').value) { window.alert('Primero abre un expediente.'); return; }
+  state.documentos.push({id: uid(), expId: $('docExp').value, nombre: $('docNombre').value.trim(), fecha: $('docFecha').value, tipo: $('docTipo').value});
+  if (!save()) { state.documentos.pop(); renderAll(); return; }
+  renderAll(); this.reset();
+});
+
+$('formAudiencia').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!$('audExp').value) { window.alert('Primero abre un expediente.'); return; }
+  state.audiencias.push({id: uid(), expId: $('audExp').value, fecha: $('audFecha').value, hora: $('audHora').value, juzgado: $('audJuzgado').value.trim(), notas: $('audNotas').value.trim()});
+  if (!save()) { state.audiencias.pop(); renderAll(); return; }
+  renderAll(); this.reset();
+});
+
+$('formHonorario').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!$('honExp').value) { window.alert('Primero abre un expediente.'); return; }
+  state.honorarios.push({id: uid(), expId: $('honExp').value, concepto: $('honConcepto').value.trim(), monto: Number($('honMonto').value), estado: $('honEstado').value, vencimiento: $('honVenc').value, abonos: []});
+  if (!save()) { state.honorarios.pop(); renderAll(); return; }
+  renderAll(); this.reset();
+});
+
+$('tlExp').addEventListener('change', renderTimeline);
+$('btnImprimir').addEventListener('click', function(){ window.print(); });
+
+$('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Seguro que quieres borrar TODOS los datos de esta app de este equipo? Esta acción no se puede deshacer.')) return;
+  epochGuardado++; /* anula cualquier guardado en vuelo: no debe reescribir nada tras el borrado */
+  guardadoBloqueado = false; /* el borrado elimina también la marca de bloqueo */
+  Object.keys(localStorage).filter(function(k){ return k.indexOf('app_abogados_') === 0; }).forEach(function(k){ localStorage.removeItem(k); });
+  state = {negocio:'Despacho Jurídico', clientes:[], expedientes:[], audiencias:[], documentos:[], honorarios:[]};
+  renderAll();
+  window.alert('Tus datos fueron borrados de este equipo.');
+});
+
+load();
+renderAll();
+</script>
+</body>
+</html>
