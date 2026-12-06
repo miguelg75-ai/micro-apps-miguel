@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmacia — Inventario, ventas y caducidades</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#15803d; --green-d:#14532d; --green-dd:#0f3d22; --mint:#dcfce7; --mint-soft:#f0fdf4;
+    --amber:#d97706; --amber-soft:#fef3c7; --blue:#1d4ed8; --blue-soft:#dbeafe;
+    --bg:#f4f6f1; --card:#fffefb; --txt:#1c1917; --mut:#78716c; --line:#e2e5da;
+    --red:#b91c1c; --red-bg:#fef2f2; --green-ok:#166534; --green-bg:#dcfce7;
+    --shadow:0 1px 2px rgba(28,25,23,.06),0 10px 28px rgba(28,25,23,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#0f3d22 0%,var(--green-d) 45%,var(--green) 85%,#16a34a 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--amber)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#bbf7d0;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(28,25,23,.06)}
+  nav button{flex:1;padding:13px 2px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+  nav button:hover{color:var(--green-d);background:var(--mint-soft)}
+  nav button.on{color:var(--green);border-bottom-color:var(--green)}
+  .hero-art{margin:16px 16px 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2::before{content:"✚  ";font-size:14px;color:var(--green)}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--green-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #d6dccb;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(21,128,61,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:#e7f6ec;color:var(--green-d);box-shadow:none}
+  .btn.sec:hover{background:#d3eedc}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .btn.amber{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .summary{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .sum{flex:1;min-width:70px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum.warn{border-top-color:var(--amber)}
+  .sum.bad{border-top-color:var(--red)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--green-d)}
+  .sum.warn b{color:#92400e}
+  .sum.bad b{color:var(--red)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .med,.venta,.cliente,.lote-row,.alerta{border:1px solid var(--line);border-left:4px solid var(--green);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(28,25,23,.06)}
+  .alerta.warn{border-left-color:var(--amber)}
+  .alerta.bad{border-left-color:var(--red)}
+  .lote-row{border-left-color:var(--blue);padding:10px 12px;margin-top:8px}
+  .med .top,.venta .top,.cliente .top,.alerta .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .med .nm,.venta .time,.cliente .nm,.alerta .nm{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--green-d)}
+  .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-ok{background:var(--green-bg);color:var(--green-ok)}
+  .b-warn{background:var(--amber-soft);color:#92400e}
+  .b-bad{background:#fee2e2;color:#991b1b}
+  .b-info{background:var(--blue-soft);color:var(--blue)}
+  .empty{color:#5f6b62;font-size:14px;text-align:center;padding:24px 14px;background:var(--mint-soft);border:1.5px dashed #86c79a;border-radius:12px;line-height:1.6}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .msg{font-size:14px;font-weight:700;color:var(--green);margin-top:10px}
+  .total{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--green-d);text-align:right;margin-top:10px}
+  .carrito-item{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--line)}
+  .priv{background:#f0fdf4;border:1.5px solid #86c79a;border-radius:14px;padding:16px;font-size:13px;line-height:1.7;color:#334155}
+  .priv b{color:var(--green-d)}
+  @media print{nav,.btn,header p,.hero-art{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#22c55e"/><rect x="10.4" y="5" width="3.2" height="14" rx="1" fill="#fff"/><rect x="5" y="10.4" width="14" height="3.2" rx="1" fill="#fff"/></svg> <span id="bizNameHead">Farmacia San José</span></h1>
+  <p>Inventario, ventas y caducidades — todo en un solo lugar</p>
+</header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Cruz de farmacia y medicamentos">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0fdf4"/><stop offset="1" stop-color="#dcfce7"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="4" fill="#15803d" opacity=".5"/><circle cx="565" cy="30" r="5" fill="#d97706" opacity=".5"/><circle cx="590" cy="84" r="3" fill="#15803d" opacity=".3"/>
+<g transform="translate(288,18)"><rect width="64" height="64" rx="14" fill="#15803d"/><rect x="27" y="12" width="10" height="40" rx="2" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="2" fill="#fff"/></g>
+<g transform="rotate(-30 160 78)"><rect x="128" y="66" width="64" height="24" rx="12" fill="#ffffff" stroke="#e2e5da" stroke-width="2"/><rect x="128" y="66" width="32" height="24" rx="12" fill="#16a34a"/></g>
+<g transform="rotate(24 470 78)"><rect x="438" y="66" width="64" height="24" rx="12" fill="#ffffff" stroke="#e2e5da" stroke-width="2"/><rect x="470" y="66" width="32" height="24" rx="12" fill="#d97706"/></g>
+<rect x="150" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#e2e5da" stroke-width="2"/>
+<text x="172" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#14532d">$25</text>
+<rect x="470" y="44" width="90" height="34" rx="10" fill="#ffffff" stroke="#e2e5da" stroke-width="2"/>
+<text x="492" y="66" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#14532d">30 días</text>
+</svg></div>
+<nav>
+  <button id="tabInventario" class="on" onclick="showTab('inventario')">Inventario</button>
+  <button id="tabVentas" onclick="showTab('ventas')">Ventas</button>
+  <button id="tabClientes" onclick="showTab('clientes')">Clientes</button>
+  <button id="tabAlertas" onclick="showTab('alertas')">Alertas</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- INVENTARIO -->
+  <section id="view-inventario">
+    <div class="summary">
+      <div class="sum"><b id="sumMedicamentos">0</b><span>medicamentos</span></div>
+      <div class="sum"><b id="sumStock">0</b><span>unidades</span></div>
+      <div class="sum warn"><b id="sumPorVencer">0</b><span>por vencer</span></div>
+      <div class="sum bad"><b id="sumVencidos">0</b><span>vencidos</span></div>
+    </div>
+    <div class="card">
+      <h2>Inventario de medicamentos</h2>
+      <div id="listaMedicamentos"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar medicamento</h2>
+      <form id="formMedicamento">
+        <label for="medNombre">Nombre del medicamento</label>
+        <input id="medNombre" required placeholder="Ej. Paracetamol 500 mg">
+        <label for="medPrincipio">Principio activo</label>
+        <input id="medPrincipio" required placeholder="Ej. Paracetamol">
+        <label for="medPrecio">Precio de venta (MXN)</label>
+        <input id="medPrecio" type="number" min="1" step="0.01" required placeholder="Ej. 25">
+        <button class="btn" type="submit">Guardar medicamento</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Registrar lote</h2>
+      <form id="formLote">
+        <label for="loteMed">Medicamento</label>
+        <select id="loteMed"></select>
+        <label for="loteCodigo">Código de lote</label>
+        <input id="loteCodigo" required placeholder="Ej. P-101">
+        <div class="row">
+          <div><label for="loteCaducidad">Fecha de caducidad</label><input id="loteCaducidad" type="date" required></div>
+          <div><label for="loteStock">Stock (unidades)</label><input id="loteStock" type="number" min="1" step="1" required placeholder="Ej. 40"></div>
+        </div>
+        <button class="btn" type="submit">Guardar lote</button>
+        <p class="hint">Cada lote tiene su propia caducidad y su propio stock. La alerta de caducidad se calcula por lote, 30 días antes.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- VENTAS -->
+  <section id="view-ventas" class="hidden">
+    <div class="summary">
+      <div class="sum"><b id="sumVentas">0</b><span>ventas</span></div>
+      <div class="sum"><b id="sumVentasTotal">$0</b><span>total vendido</span></div>
+    </div>
+    <div class="card">
+      <h2>Nueva venta</h2>
+      <form id="formVentaItem">
+        <label for="ventaCliente">Cliente</label>
+        <select id="ventaCliente"></select>
+        <label for="ventaMed">Medicamento</label>
+        <select id="ventaMed"></select>
+        <label for="ventaLote">Lote</label>
+        <select id="ventaLote"></select>
+        <div class="row">
+          <div><label for="ventaCantidad">Cantidad</label><input id="ventaCantidad" type="number" min="1" step="1" value="1" required></div>
+          <div><label for="ventaPrecio">Precio unitario (MXN)</label><input id="ventaPrecio" type="number" min="0" step="0.01" required></div>
+        </div>
+        <button class="btn sec" type="submit">Agregar a la venta</button>
+      </form>
+      <div id="carrito" style="margin-top:14px"></div>
+      <p class="total" id="carritoTotal"></p>
+      <button class="btn" id="btnGuardarVenta" type="button">Guardar venta</button>
+      <p class="hint">La venta descuenta las unidades del lote elegido. Los lotes vencidos no se pueden vender.</p>
+    </div>
+    <div class="card">
+      <h2>Ventas registradas</h2>
+      <div id="listaVentas"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="view-clientes" class="hidden">
+    <div class="card">
+      <h2>Clientes</h2>
+      <div id="listaClientes"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <label for="cliNombre">Nombre del cliente</label>
+        <input id="cliNombre" required placeholder="Ej. María López">
+        <label for="cliTelefono">Teléfono (WhatsApp)</label>
+        <input id="cliTelefono" inputmode="tel" required placeholder="Ej. 3311223344">
+        <label for="cliNotas">Notas</label>
+        <input id="cliNotas" placeholder="Ej. Medicamento habitual: Omeprazol">
+        <button class="btn" type="submit">Guardar cliente</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ALERTAS -->
+  <section id="view-alertas" class="hidden">
+    <div class="summary">
+      <div class="sum warn"><b id="sumAlertasVencer">0</b><span>por vencer ≤30 días</span></div>
+      <div class="sum bad"><b id="sumAlertasVencidos">0</b><span>vencidos</span></div>
+    </div>
+    <div class="card">
+      <h2>Alertas de caducidad por lote</h2>
+      <p class="hint">Lotes que vencen en 30 días o menos y lotes ya vencidos. Avisa al encargado por WhatsApp para pedir reposición o retirar el lote a tiempo.</p>
+      <div id="listaAlertas" style="margin-top:12px"></div>
+      <button class="btn wa" id="btnAvisarTodas" type="button">Avisar todas las alertas por WhatsApp</button>
+    </div>
+  </section>
+
+  <!-- AJUSTES / PRIVACIDAD -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Nombre del negocio</h2>
+      <label for="bizNameInput">Nombre que aparece en el encabezado y en los mensajes</label>
+      <input id="bizNameInput" placeholder="Farmacia San José">
+      <button class="btn" id="btnGuardarNombre" type="button">Guardar nombre</button>
+      <p class="msg" id="ajustesMsg"></p>
+    </div>
+    <div class="card">
+      <h2>Encargado (recibe los avisos de caducidad)</h2>
+      <label for="encNombre">Nombre del encargado</label>
+      <input id="encNombre" placeholder="Ej. Miguel Ángel González">
+      <label for="encTelefono">Teléfono del encargado (WhatsApp)</label>
+      <input id="encTelefono" inputmode="tel" placeholder="Ej. 3311223344">
+      <button class="btn" id="btnGuardarEncargado" type="button">Guardar encargado</button>
+      <p class="msg" id="encargadoMsg"></p>
+    </div>
+    <div class="card" id="privacidad">
+      <h2>Privacidad</h2>
+      <div class="priv">
+        <p><b>Qué datos se guardan:</b> solo el inventario de medicamentos y
+        lotes, las ventas, los clientes y el nombre de tu negocio que tú
+        registras en esta app.</p>
+        <p><b>Dónde se guardan:</b> únicamente en este equipo, en el
+        almacenamiento local del navegador. No hay servidor, no hay cuentas y
+        ningún dato sale de tu equipo salvo los mensajes de WhatsApp que tú
+        decides enviar.</p>
+        <p><b>Datos de salud:</b> las notas de los clientes pueden incluir
+        su medicamento habitual, y los tickets que se envían por WhatsApp
+        listan los medicamentos comprados. Esa información es un dato de
+        salud: solo se guarda en este equipo y solo sale de él cuando tú
+        decides enviar un mensaje de WhatsApp.</p>
+        <p><b>Datos de demostración:</b> los medicamentos, lotes, ventas y
+        clientes que ves al abrir la app por primera vez son ficticios, solo
+        como ejemplo. Si borras tus datos y recargas la app, vuelven a
+        aparecer solo esos datos de demostración; tus datos reales se borran
+        por completo y no se resiembran.</p>
+        <p><b>Contacto:</b> Miguel Ángel González,
+        miguelg75@hotmail.com. Vendedor del agente y de la app, con 30 años de
+        experiencia como analista programador.</p>
+      </div>
+      <button class="btn danger" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint">Borra TODOS los datos de esta app de este equipo: medicamentos, lotes, ventas, clientes y nombre del negocio. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY = 'app_farmacia_v1';
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function isoDeFecha(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function hoyISO(){ return isoDeFecha(new Date()); }
+function sumarDiasISO(dias){
+  var d = new Date();
+  d.setDate(d.getDate() + dias);
+  return isoDeFecha(d);
+}
+function seed(){
+  return {
+    bizName: 'Farmacia San José',
+    encargadoNombre: 'Miguel Ángel González',
+    encargadoTelefono: '3311223344',
+    medicamentos: [
+      {id:'m1', nombre:'Paracetamol 500 mg', principio:'Paracetamol', precio:25},
+      {id:'m2', nombre:'Amoxicilina 500 mg', principio:'Amoxicilina', precio:85},
+      {id:'m3', nombre:'Omeprazol 20 mg', principio:'Omeprazol', precio:60},
+      {id:'m4', nombre:'Ibuprofeno 400 mg', principio:'Ibuprofeno', precio:35},
+      {id:'m5', nombre:'Loratadina 10 mg', principio:'Loratadina', precio:45}
+    ],
+    lotes: [
+      {id:'l1', medId:'m1', codigo:'P-101', caducidad:sumarDiasISO(14), stock:40},
+      {id:'l2', medId:'m1', codigo:'P-098', caducidad:sumarDiasISO(-10), stock:5},
+      {id:'l3', medId:'m2', codigo:'A-205', caducidad:sumarDiasISO(20), stock:25},
+      {id:'l4', medId:'m3', codigo:'O-310', caducidad:sumarDiasISO(90), stock:30},
+      {id:'l5', medId:'m4', codigo:'I-112', caducidad:sumarDiasISO(45), stock:50},
+      {id:'l6', medId:'m5', codigo:'L-077', caducidad:sumarDiasISO(25), stock:15}
+    ],
+    clientes: [
+      {id:'c1', nombre:'María López', telefono:'3311223344', notas:'Medicamento habitual: Omeprazol'},
+      {id:'c2', nombre:'Juan Pérez', telefono:'3322334455', notas:'Medicamento habitual: Paracetamol'},
+      {id:'c3', nombre:'Ana Torres', telefono:'3333445566', notas:'Recoge su pedido los viernes'}
+    ],
+    ventas: [
+      {id:'v1', cliente:'María López', clienteId:'c1', fecha:sumarDiasISO(-1), items:[{medId:'m1', loteId:'l1', nombre:'Paracetamol 500 mg', lote:'P-101', cantidad:2, precio:25}], total:50},
+      {id:'v2', cliente:'Juan Pérez', clienteId:'c2', fecha:hoyISO(), items:[{medId:'m3', loteId:'l4', nombre:'Omeprazol 20 mg', lote:'O-310', cantidad:1, precio:60}], total:60}
+    ]
+  };
+}
+
+/* Valida y sanea el estado guardado, tramo por tramo: un elemento corrupto
+   o anidado (null, sin campos, con tipos malos) se descarta, y un tramo
+   entero que falta o no es array se resiembra con los valores por defecto.
+   El resto de los datos se conserva y la app nunca se rompe con un error
+   de JS por datos corruptos anidados. */
+function esObj(o){ return o && typeof o === 'object' && !Array.isArray(o); }
+function numValido(v){ var n = Number(v); return isFinite(n) ? n : null; }
+function sanearMedicamento(m){
+  if (!esObj(m)) return null;
+  if (typeof m.id !== 'string' || !m.id) return null;
+  if (typeof m.nombre !== 'string' || !m.nombre.trim()) return null;
+  if (typeof m.principio !== 'string') return null;
+  var precio = numValido(m.precio);
+  if (precio === null || precio < 0) return null;
+  return {id:m.id, nombre:m.nombre, principio:m.principio, precio:precio};
+}
+function sanearLote(l){
+  if (!esObj(l)) return null;
+  if (typeof l.id !== 'string' || !l.id) return null;
+  if (typeof l.medId !== 'string' || !l.medId) return null;
+  if (typeof l.codigo !== 'string' || !l.codigo.trim()) return null;
+  if (typeof l.caducidad !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(l.caducidad)) return null;
+  var stock = numValido(l.stock);
+  if (stock === null || stock < 0) return null;
+  return {id:l.id, medId:l.medId, codigo:l.codigo, caducidad:l.caducidad, stock:stock};
+}
+function sanearCliente(c){
+  if (!esObj(c)) return null;
+  if (typeof c.id !== 'string' || !c.id) return null;
+  if (typeof c.nombre !== 'string' || !c.nombre.trim()) return null;
+  var tel = null;
+  if (typeof c.telefono === 'string') tel = c.telefono;
+  else if (typeof c.telefono === 'number') tel = String(c.telefono);
+  if (tel === null) return null;
+  return {id:c.id, nombre:c.nombre, telefono:tel, notas: typeof c.notas === 'string' ? c.notas : ''};
+}
+function sanearItemVenta(it){
+  if (!esObj(it)) return null;
+  if (typeof it.medId !== 'string' || typeof it.loteId !== 'string') return null;
+  if (typeof it.nombre !== 'string' || typeof it.lote !== 'string') return null;
+  var cant = numValido(it.cantidad);
+  var precio = numValido(it.precio);
+  if (cant === null || cant <= 0 || precio === null || precio < 0) return null;
+  return {medId:it.medId, loteId:it.loteId, nombre:it.nombre, lote:it.lote, cantidad:cant, precio:precio};
+}
+function sanearVenta(v){
+  if (!esObj(v)) return null;
+  if (typeof v.id !== 'string' || !v.id) return null;
+  if (!Array.isArray(v.items)) return null;
+  var items = [];
+  v.items.forEach(function(it){ var x = sanearItemVenta(it); if (x) items.push(x); });
+  if (!items.length) return null;
+  var total = numValido(v.total);
+  if (total === null){ total = 0; items.forEach(function(it){ total += it.cantidad * it.precio; }); }
+  return {
+    id:v.id,
+    cliente: typeof v.cliente === 'string' ? v.cliente : 'Mostrador',
+    clienteId: typeof v.clienteId === 'string' ? v.clienteId : '',
+    fecha: typeof v.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.fecha) ? v.fecha : hoyISO(),
+    items: items, total: total
+  };
+}
+function sanearEstado(s){
+  var base = seed();
+  if (!esObj(s)) return base;
+  var limpio = {
+    bizName: typeof s.bizName === 'string' && s.bizName ? s.bizName : base.bizName,
+    encargadoNombre: typeof s.encargadoNombre === 'string' ? s.encargadoNombre : base.encargadoNombre,
+    encargadoTelefono: typeof s.encargadoTelefono === 'string' ? s.encargadoTelefono : base.encargadoTelefono,
+    medicamentos: [], lotes: [], clientes: [], ventas: []
+  };
+  if (Array.isArray(s.medicamentos)) s.medicamentos.forEach(function(m){ var x = sanearMedicamento(m); if (x) limpio.medicamentos.push(x); });
+  else limpio.medicamentos = base.medicamentos;
+  if (Array.isArray(s.lotes)) s.lotes.forEach(function(l){ var x = sanearLote(l); if (x) limpio.lotes.push(x); });
+  else limpio.lotes = base.lotes;
+  if (Array.isArray(s.clientes)) s.clientes.forEach(function(c){ var x = sanearCliente(c); if (x) limpio.clientes.push(x); });
+  else limpio.clientes = base.clientes;
+  if (Array.isArray(s.ventas)) s.ventas.forEach(function(v){ var x = sanearVenta(v); if (x) limpio.ventas.push(x); });
+  else limpio.ventas = base.ventas;
+  return limpio;
+}
+function loadState(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    return sanearEstado(JSON.parse(raw));
+  } catch (e) { return null; }
+}
+/* Relee el storage antes de escribir: si otra pestaña guardó mientras
+   tanto, sus cambios no se pierden. Si el storage no cambió desde el
+   último guardado verificado, se conserva el estado en memoria (así un
+   cambio en memoria aún no guardado no se pierde). Si la clave ya no
+   existe (datos borrados en otra pestaña), se parte de un estado vacío. */
+var ultimoGuardado = null;
+function reloadFromStorage(){
+  var raw;
+  try { raw = window.localStorage.getItem(KEY); } catch (e) { return; }
+  if (raw === null){
+    state = {bizName:'', encargadoNombre:'', encargadoTelefono:'', medicamentos:[], lotes:[], clientes:[], ventas:[]};
+    ultimoGuardado = null;
+    window.state = state;
+    return;
+  }
+  if (raw === ultimoGuardado) return;
+  var s = loadState();
+  if (s){ state = s; ultimoGuardado = raw; window.state = state; }
+}
+
+var state;
+try {
+  var raw = window.localStorage.getItem(KEY);
+  state = raw ? sanearEstado(JSON.parse(raw)) : seed();
+  save();
+} catch (e) { state = seed(); try { save(); } catch (e2) {} }
+window.state = state;
+var carrito = [];
+window.carrito = carrito;
+
+function save(){
+  var json;
+  try { json = JSON.stringify(state); } catch (e) { return false; }
+  try { window.localStorage.setItem(KEY, json); } catch (e) { return false; }
+  var leido;
+  try { leido = window.localStorage.getItem(KEY); } catch (e) { return false; }
+  if (leido !== json) return false;
+  ultimoGuardado = json;
+  window.state = state;
+  return true;
+}
+/* El siguiente id se calcula siempre desde el MÁXIMO id existente en el
+   storage (releído antes), nunca desde un contador en memoria: así dos
+   pestañas no duplican ids ni pierden registros. Los ids son consecutivos
+   por prefijo (m6, m7... sobre el seed m1..m5). */
+function uid(p){
+  reloadFromStorage();
+  var arr = p === 'm' ? state.medicamentos : p === 'l' ? state.lotes : p === 'c' ? state.clientes : state.ventas;
+  var re = new RegExp('^' + p + '(\\d+)$');
+  var max = 0;
+  arr.forEach(function(x){
+    var m = re.exec(x.id || '');
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return p + (max + 1);
+}
+function fmtFecha(iso){
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function fmtDinero(n){ return '$' + Number(n).toFixed(2); }
+function medPorId(id){
+  for (var i=0;i<state.medicamentos.length;i++){ if (state.medicamentos[i].id===id) return state.medicamentos[i]; }
+  return null;
+}
+function lotePorId(id){
+  for (var i=0;i<state.lotes.length;i++){ if (state.lotes[i].id===id) return state.lotes[i]; }
+  return null;
+}
+function clientePorId(id){
+  for (var i=0;i<state.clientes.length;i++){ if (state.clientes[i].id===id) return state.clientes[i]; }
+  return null;
+}
+function diasPara(caducidad){
+  var dHoy = new Date(hoyISO() + 'T00:00:00');
+  var dCad = new Date(caducidad + 'T00:00:00');
+  return Math.round((dCad - dHoy) / 86400000);
+}
+function estadoLote(caducidad){
+  var dias = diasPara(caducidad);
+  if (dias < 0) return {txt:'Vencido', cls:'b-bad', dias:dias};
+  if (dias <= 30) return {txt:'Por vencer', cls:'b-warn', dias:dias};
+  return {txt:'Vigente', cls:'b-ok', dias:dias};
+}
+function textoDias(dias){
+  var n = Math.abs(dias);
+  var unidad = n === 1 ? 'día' : 'días';
+  if (dias < 0) return 'hace ' + n + ' ' + unidad;
+  if (dias === 0) return 'hoy';
+  return 'en ' + dias + ' ' + unidad;
+}
+function textoUnidades(n){
+  var num = Number(n) || 0;
+  return num + (num === 1 ? ' unidad' : ' unidades');
+}
+function lotesPorVencer(){
+  return state.lotes.filter(function(l){ var e = estadoLote(l.caducidad); return e.txt === 'Por vencer'; });
+}
+function lotesVencidos(){
+  return state.lotes.filter(function(l){ return estadoLote(l.caducidad).txt === 'Vencido'; });
+}
+function lotesEnAlerta(){
+  var arr = state.lotes.filter(function(l){ var t = estadoLote(l.caducidad).txt; return t === 'Por vencer' || t === 'Vencido'; });
+  arr.sort(function(a,b){ return a.caducidad < b.caducidad ? -1 : 1; });
+  return arr;
+}
+function stockTotal(){
+  var t = 0;
+  state.lotes.forEach(function(l){ t += Number(l.stock) || 0; });
+  return t;
+}
+function telLimpio(t){ return String(t||'').replace(/\D/g,''); }
+/* Teléfono mexicano válido: 10 dígitos. Acepta "3311223344",
+   "+52 33 1122 3344" (52 + 10 dígitos) y "521 33..." (móvil, 521 + 10).
+   Rechaza "044..." (clave de larga distancia, no es parte del número),
+   números cortos o con letras: devuelve null y el llamador NO arma wa.me. */
+function normalizarTelefono(t){
+  var d = String(t||'').replace(/\D/g,'');
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  else if (d.length !== 10) return null;
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+}
+function waUrl(telefono, mensaje){
+  var n = normalizarTelefono(telefono);
+  if (!n) return null;
+  return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(mensaje);
+}
+function telefonoNoValido(nombre){
+  var n = String(nombre || '');
+  var frase = /^el /i.test(n) ? 'del ' + n.slice(3) : 'de ' + n;
+  window.alert('El teléfono ' + frase + ' no es válido. Revisa el número (10 dígitos, con o sin +52) antes de enviar por WhatsApp.');
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function badge(txt, cls){ return el('span', 'badge ' + cls, txt); }
+function btnSm(txt, cls, fn){
+  var b = el('button', 'btn sm ' + (cls||''), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function clearBox(node){ while (node.firstChild) node.removeChild(node.firstChild); }
+function mensajeAlerta(l){
+  var m = medPorId(l.medId);
+  var e = estadoLote(l.caducidad);
+  var nombre = m ? m.nombre : 'Medicamento';
+  if (e.txt === 'Vencido'){
+    return 'Aviso de ' + state.bizName + ': el lote ' + l.codigo + ' de ' + nombre + ' VENCIÓ el ' + fmtFecha(l.caducidad) + ' (' + textoDias(e.dias) + '). Quedan ' + textoUnidades(l.stock) + '. Retira el lote y pide reposición.';
+  }
+  return 'Aviso de ' + state.bizName + ': el lote ' + l.codigo + ' de ' + nombre + ' vence el ' + fmtFecha(l.caducidad) + ' (' + textoDias(e.dias) + '). Quedan ' + textoUnidades(l.stock) + '. Hay que pedir reposición.';
+}
+function avisarLote(l){
+  var url = waUrl(state.encargadoTelefono, mensajeAlerta(l));
+  if (!url){ telefonoNoValido('el encargado'); return; }
+  window.open(url, '_blank');
+}
+
+/* ---- Render ---- */
+function renderResumen(){
+  document.getElementById('sumMedicamentos').textContent = String(state.medicamentos.length);
+  document.getElementById('sumStock').textContent = String(stockTotal());
+  document.getElementById('sumPorVencer').textContent = String(lotesPorVencer().length);
+  document.getElementById('sumVencidos').textContent = String(lotesVencidos().length);
+  document.getElementById('sumAlertasVencer').textContent = String(lotesPorVencer().length);
+  document.getElementById('sumAlertasVencidos').textContent = String(lotesVencidos().length);
+  var totalV = 0;
+  state.ventas.forEach(function(v){ totalV += Number(v.total) || 0; });
+  document.getElementById('sumVentas').textContent = String(state.ventas.length);
+  document.getElementById('sumVentasTotal').textContent = fmtDinero(totalV);
+}
+function fillMeds(sel){
+  clearBox(sel);
+  state.medicamentos.forEach(function(m){
+    var o = el('option', null, m.nombre + ' — ' + fmtDinero(m.precio));
+    o.value = m.id;
+    sel.appendChild(o);
+  });
+}
+function fillClientes(sel){
+  clearBox(sel);
+  var o0 = el('option', null, 'Mostrador (sin cliente)');
+  o0.value = '';
+  sel.appendChild(o0);
+  state.clientes.forEach(function(c){
+    var o = el('option', null, c.nombre + ' — ' + c.telefono);
+    o.value = c.id;
+    sel.appendChild(o);
+  });
+}
+function fillLotesVenta(){
+  var selMed = document.getElementById('ventaMed');
+  var selLote = document.getElementById('ventaLote');
+  clearBox(selLote);
+  var medId = selMed.value || (state.medicamentos[0] && state.medicamentos[0].id);
+  var lotes = state.lotes.filter(function(l){ return l.medId === medId; });
+  lotes.forEach(function(l){
+    var e = estadoLote(l.caducidad);
+    var o = el('option', null, 'Lote ' + l.codigo + ' — caduca ' + fmtFecha(l.caducidad) + ' (' + e.txt + ') — stock ' + l.stock);
+    o.value = l.id;
+    if (e.txt === 'Vencido' || Number(l.stock) <= 0) o.disabled = true;
+    selLote.appendChild(o);
+  });
+  var med = medPorId(medId);
+  if (med) document.getElementById('ventaPrecio').value = med.precio;
+}
+function renderMedicamentos(){
+  var box = document.getElementById('listaMedicamentos');
+  clearBox(box);
+  if (!state.medicamentos.length){ box.appendChild(el('p','empty','Aún no hay medicamentos registrados. Agrega el primero con el formulario de abajo.')); return; }
+  state.medicamentos.forEach(function(m){
+    var card = el('div','med');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', m.nombre));
+    top.appendChild(badge(fmtDinero(m.precio), 'b-ok'));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Principio activo: ' + m.principio));
+    var lotes = state.lotes.filter(function(l){ return l.medId === m.id; });
+    if (!lotes.length){
+      card.appendChild(el('div','meta','Sin lotes registrados. Registra un lote abajo con su caducidad y su stock.'));
+    }
+    lotes.forEach(function(l){
+      var e = estadoLote(l.caducidad);
+      var row = el('div','lote-row');
+      var rtop = el('div','top');
+      rtop.appendChild(el('div','nm', 'Lote ' + l.codigo));
+      rtop.appendChild(badge(e.txt, e.cls));
+      row.appendChild(rtop);
+      var diasTxt = e.txt === 'Vencido' ? ('vencido ' + textoDias(e.dias)) : ('vence ' + textoDias(e.dias));
+      row.appendChild(el('div','meta', 'Caduca: ' + fmtFecha(l.caducidad) + ' · ' + diasTxt + ' · Stock: ' + textoUnidades(l.stock)));
+      if (e.txt !== 'Vigente'){
+        row.appendChild(btnSm('Avisar por WhatsApp', 'wa', function(){ avisarLote(l); }));
+      }
+      card.appendChild(row);
+    });
+    card.appendChild(btnSm('Pedir por WhatsApp', 'wa', function(){
+      var msg = 'Hola, le escribe ' + state.bizName + '. Necesitamos pedir reposición de ' + m.nombre + ' (' + m.principio + '). ¿Me confirma precio y disponibilidad?';
+      var url = waUrl(state.encargadoTelefono, msg);
+      if (!url){ telefonoNoValido('el encargado'); return; }
+      window.open(url, '_blank');
+    }));
+    box.appendChild(card);
+  });
+}
+function renderCarrito(){
+  var box = document.getElementById('carrito');
+  clearBox(box);
+  if (!carrito.length){
+    box.appendChild(el('p','empty','La venta está vacía. Agrega medicamentos con el formulario de arriba.'));
+    document.getElementById('carritoTotal').textContent = '';
+    return;
+  }
+  var total = 0;
+  carrito.forEach(function(it, idx){
+    var sub = it.cantidad * it.precio;
+    total += sub;
+    var row = el('div','carrito-item');
+    row.appendChild(el('span', null, it.cantidad + ' × ' + it.nombre + ' (lote ' + it.lote + ')'));
+    row.appendChild(el('span', null, fmtDinero(sub)));
+    var quitar = el('button', 'btn sm danger', 'Quitar');
+    quitar.type = 'button';
+    quitar.addEventListener('click', function(){ carrito.splice(idx,1); renderCarrito(); });
+    row.appendChild(quitar);
+    box.appendChild(row);
+  });
+  document.getElementById('carritoTotal').textContent = 'Total: ' + fmtDinero(total);
+}
+function renderVentas(){
+  var box = document.getElementById('listaVentas');
+  clearBox(box);
+  if (!state.ventas.length){ box.appendChild(el('p','empty','Aún no hay ventas registradas.')); return; }
+  state.ventas.forEach(function(v){
+    var row = el('div','venta');
+    var top = el('div','top');
+    top.appendChild(el('div','time', fmtFecha(v.fecha) + ' · ' + v.cliente));
+    top.appendChild(badge(fmtDinero(v.total), 'b-ok'));
+    row.appendChild(top);
+    v.items.forEach(function(it){
+      row.appendChild(el('div','meta', it.cantidad + ' × ' + it.nombre + ' (lote ' + it.lote + ') — ' + fmtDinero(it.cantidad * it.precio)));
+    });
+    var cli = v.clienteId ? clientePorId(v.clienteId) : null;
+    if (cli){
+      row.appendChild(btnSm('Ticket por WhatsApp', 'wa', function(){
+        var lineas = v.items.map(function(it){ return '- ' + it.cantidad + ' × ' + it.nombre + ' (lote ' + it.lote + '): ' + fmtDinero(it.cantidad * it.precio); }).join('\n');
+        var msg = 'Ticket de ' + state.bizName + ' (' + fmtFecha(v.fecha) + '):\n' + lineas + '\nTotal: ' + fmtDinero(v.total) + '\n¡Gracias por su compra!';
+        var url = waUrl(cli.telefono, msg);
+        if (!url){ telefonoNoValido(cli.nombre); return; }
+        window.open(url, '_blank');
+      }));
+    }
+    box.appendChild(row);
+  });
+}
+function renderClientes(){
+  var box = document.getElementById('listaClientes');
+  clearBox(box);
+  if (!state.clientes.length){ box.appendChild(el('p','empty','Aún no hay clientes registrados.')); return; }
+  state.clientes.forEach(function(c){
+    var card = el('div','cliente');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', c.nombre));
+    top.appendChild(badge('Cliente', 'b-info'));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Tel: ' + c.telefono + (c.notas ? ' · ' + c.notas : '')));
+    card.appendChild(btnSm('WhatsApp', 'wa', function(){
+      var url = waUrl(c.telefono, 'Hola ' + c.nombre + ', le escribe ' + state.bizName + '.');
+      if (!url){ telefonoNoValido(c.nombre); return; }
+      window.open(url, '_blank');
+    }));
+    box.appendChild(card);
+  });
+}
+function renderAlertas(){
+  var box = document.getElementById('listaAlertas');
+  clearBox(box);
+  var arr = lotesEnAlerta();
+  if (!arr.length){
+    box.appendChild(el('p','empty','Sin alertas: ningún lote vence en los próximos 30 días ni está vencido.'));
+    return;
+  }
+  arr.forEach(function(l){
+    var m = medPorId(l.medId);
+    var e = estadoLote(l.caducidad);
+    var row = el('div', e.txt === 'Vencido' ? 'alerta bad' : 'alerta warn');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', (m ? m.nombre : 'Medicamento') + ' — Lote ' + l.codigo));
+    top.appendChild(badge(e.txt, e.cls));
+    row.appendChild(top);
+    var diasTxt = e.txt === 'Vencido' ? ('Venció el ' + fmtFecha(l.caducidad) + ', ' + textoDias(e.dias)) : ('Vence el ' + fmtFecha(l.caducidad) + ', ' + textoDias(e.dias));
+    row.appendChild(el('div','meta', diasTxt + ' · Stock: ' + textoUnidades(l.stock)));
+    row.appendChild(btnSm('Avisar al encargado por WhatsApp', 'wa', function(){ avisarLote(l); }));
+    box.appendChild(row);
+  });
+}
+function renderAll(){
+  document.getElementById('bizNameHead').textContent = state.bizName || 'Mi Farmacia';
+  document.getElementById('bizNameInput').value = state.bizName || '';
+  document.getElementById('encNombre').value = state.encargadoNombre || '';
+  document.getElementById('encTelefono').value = state.encargadoTelefono || '';
+  fillMeds(document.getElementById('loteMed'));
+  fillMeds(document.getElementById('ventaMed'));
+  fillClientes(document.getElementById('ventaCliente'));
+  fillLotesVenta();
+  renderResumen();
+  renderMedicamentos();
+  renderCarrito();
+  renderVentas();
+  renderClientes();
+  renderAlertas();
+}
+window.showTab = function(tab){
+  ['inventario','ventas','clientes','alertas','ajustes'].forEach(function(t){
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    var b = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (b) b.classList.toggle('on', t === tab);
+  });
+};
+
+/* ---- Formularios ---- */
+document.getElementById('formMedicamento').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('medNombre').value.trim();
+  var principio = document.getElementById('medPrincipio').value.trim();
+  var precio = parseFloat(document.getElementById('medPrecio').value);
+  if (!nombre || !principio || !(precio > 0)){ window.alert('Completa nombre, principio activo y un precio mayor a 0.'); return; }
+  reloadFromStorage();
+  state.medicamentos.push({id: uid('m'), nombre: nombre, principio: principio, precio: precio});
+  if (!save()){
+    state.medicamentos.pop();
+    renderAll();
+    window.alert('No se pudo guardar el medicamento. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  e.target.reset();
+  window.alert('Medicamento guardado: ' + nombre);
+});
+document.getElementById('formLote').addEventListener('submit', function(e){
+  e.preventDefault();
+  var medId = document.getElementById('loteMed').value;
+  var codigo = document.getElementById('loteCodigo').value.trim();
+  var caducidad = document.getElementById('loteCaducidad').value;
+  var stock = parseInt(document.getElementById('loteStock').value, 10);
+  if (!medId || !codigo || !caducidad || !(stock > 0)){ window.alert('Completa medicamento, código de lote, caducidad y un stock mayor a 0.'); return; }
+  reloadFromStorage();
+  state.lotes.push({id: uid('l'), medId: medId, codigo: codigo, caducidad: caducidad, stock: stock});
+  if (!save()){
+    state.lotes.pop();
+    renderAll();
+    window.alert('No se pudo guardar el lote. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  e.target.reset();
+  window.alert('Lote guardado: ' + codigo);
+});
+document.getElementById('ventaMed').addEventListener('change', fillLotesVenta);
+document.getElementById('formVentaItem').addEventListener('submit', function(e){
+  e.preventDefault();
+  var clienteId = document.getElementById('ventaCliente').value;
+  var medId = document.getElementById('ventaMed').value;
+  var loteId = document.getElementById('ventaLote').value;
+  var cantidad = parseInt(document.getElementById('ventaCantidad').value, 10);
+  var precio = parseFloat(document.getElementById('ventaPrecio').value);
+  var med = medPorId(medId);
+  var lote = lotePorId(loteId);
+  if (!med || !lote || !(cantidad > 0) || !(precio >= 0)){ window.alert('Elige medicamento, lote y una cantidad mayor a 0.'); return; }
+  if (estadoLote(lote.caducidad).txt === 'Vencido'){ window.alert('Ese lote está vencido y no se puede vender.'); return; }
+  if (cantidad > Number(lote.stock)){ window.alert('No hay suficiente stock en ese lote. Quedan ' + textoUnidades(lote.stock) + '.'); return; }
+  var yaEnCarrito = 0;
+  carrito.forEach(function(it){ if (it.loteId === loteId) yaEnCarrito += it.cantidad; });
+  if (cantidad + yaEnCarrito > Number(lote.stock)){ window.alert('No hay suficiente stock en ese lote. Quedan ' + textoUnidades(lote.stock) + ' y ya llevas ' + yaEnCarrito + ' en esta venta.'); return; }
+  carrito.push({medId: medId, loteId: loteId, nombre: med.nombre, lote: lote.codigo, cantidad: cantidad, precio: precio, clienteId: clienteId});
+  renderCarrito();
+  window.alert('Agregado a la venta: ' + cantidad + ' × ' + med.nombre);
+});
+document.getElementById('btnGuardarVenta').addEventListener('click', function(){
+  if (!carrito.length){ window.alert('La venta está vacía. Agrega al menos un medicamento.'); return; }
+  reloadFromStorage();
+  var acumulado = {};
+  for (var i=0;i<carrito.length;i++){
+    var lote = lotePorId(carrito[i].loteId);
+    if (!lote){ window.alert('El lote ' + carrito[i].lote + ' ya no existe. Quítalo de la venta e inténtalo de nuevo.'); return; }
+    if (estadoLote(lote.caducidad).txt === 'Vencido'){ window.alert('El lote ' + carrito[i].lote + ' venció y ya no se puede vender. Quítalo de la venta.'); return; }
+    acumulado[carrito[i].loteId] = (acumulado[carrito[i].loteId] || 0) + carrito[i].cantidad;
+    if (acumulado[carrito[i].loteId] > Number(lote.stock)){ window.alert('Ya no hay suficiente stock en el lote ' + carrito[i].lote + '. Quedan ' + textoUnidades(lote.stock) + '.'); return; }
+  }
+  var total = 0;
+  carrito.forEach(function(it){ total += it.cantidad * it.precio; });
+  var clienteId = carrito[0].clienteId || '';
+  var cli = clienteId ? clientePorId(clienteId) : null;
+  var items = carrito.map(function(it){ return {medId: it.medId, loteId: it.loteId, nombre: it.nombre, lote: it.lote, cantidad: it.cantidad, precio: it.precio}; });
+  carrito.forEach(function(it){
+    var lote = lotePorId(it.loteId);
+    if (lote) lote.stock = Number(lote.stock) - it.cantidad;
+  });
+  state.ventas.push({id: uid('v'), cliente: cli ? cli.nombre : 'Mostrador', clienteId: clienteId, fecha: hoyISO(), items: items, total: total});
+  if (!save()){
+    carrito.forEach(function(it){
+      var lote = lotePorId(it.loteId);
+      if (lote) lote.stock = Number(lote.stock) + it.cantidad;
+    });
+    state.ventas.pop();
+    renderAll();
+    window.alert('No se pudo guardar la venta. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  carrito.length = 0;
+  renderAll();
+  window.alert('Venta guardada. Total: ' + fmtDinero(total));
+});
+document.getElementById('formCliente').addEventListener('submit', function(e){
+  e.preventDefault();
+  var nombre = document.getElementById('cliNombre').value.trim();
+  var tel = document.getElementById('cliTelefono').value.trim();
+  if (!nombre || !tel){ window.alert('Completa nombre y teléfono del cliente.'); return; }
+  var telNorm = normalizarTelefono(tel);
+  if (!telNorm){ window.alert('Teléfono no válido. Escribe un teléfono mexicano de 10 dígitos (ej. 3311223344, con o sin +52). No se guardó el cliente.'); return; }
+  reloadFromStorage();
+  state.clientes.push({id: uid('c'), nombre: nombre, telefono: telNorm, notas: document.getElementById('cliNotas').value.trim()});
+  if (!save()){
+    state.clientes.pop();
+    renderAll();
+    window.alert('No se pudo guardar el cliente. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  e.target.reset();
+  window.alert('Cliente guardado: ' + nombre);
+});
+
+/* ---- Alertas: avisar todas ---- */
+document.getElementById('btnAvisarTodas').addEventListener('click', function(){
+  var arr = lotesEnAlerta();
+  if (!arr.length){ window.alert('Sin alertas por avisar.'); return; }
+  var lineas = arr.map(function(l){
+    var m = medPorId(l.medId);
+    var e = estadoLote(l.caducidad);
+    var nombre = m ? m.nombre : 'Medicamento';
+    if (e.txt === 'Vencido') return '- ' + nombre + ' (lote ' + l.codigo + '): VENCIDO el ' + fmtFecha(l.caducidad) + ', ' + textoUnidades(l.stock);
+    return '- ' + nombre + ' (lote ' + l.codigo + '): vence el ' + fmtFecha(l.caducidad) + ' (' + textoDias(e.dias) + '), ' + textoUnidades(l.stock);
+  }).join('\n');
+  var msg = 'Alertas de caducidad de ' + state.bizName + ':\n' + lineas + '\nRevisa los lotes y pide reposición.';
+  var url = waUrl(state.encargadoTelefono, msg);
+  if (!url){ telefonoNoValido('el encargado'); return; }
+  window.open(url, '_blank');
+});
+
+/* ---- Ajustes: nombre, encargado y borrar datos ---- */
+document.getElementById('btnGuardarNombre').addEventListener('click', function(){
+  var v = document.getElementById('bizNameInput').value.trim();
+  if (!v){ window.alert('Escribe el nombre del negocio.'); return; }
+  reloadFromStorage();
+  var anteriorNombre = state.bizName;
+  state.bizName = v;
+  if (!save()){
+    state.bizName = anteriorNombre;
+    renderAll();
+    window.alert('No se pudo guardar el nombre. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  document.getElementById('ajustesMsg').textContent = 'Nombre guardado: ' + v;
+});
+document.getElementById('btnGuardarEncargado').addEventListener('click', function(){
+  var n = document.getElementById('encNombre').value.trim();
+  var t = document.getElementById('encTelefono').value.trim();
+  if (!n || !t){ window.alert('Escribe el nombre y el teléfono del encargado.'); return; }
+  var tNorm = normalizarTelefono(t);
+  if (!tNorm){ window.alert('Teléfono no válido. Escribe un teléfono mexicano de 10 dígitos (ej. 3311223344, con o sin +52). No se guardó el encargado.'); return; }
+  reloadFromStorage();
+  var anteriorEncNombre = state.encargadoNombre;
+  var anteriorEncTelefono = state.encargadoTelefono;
+  state.encargadoNombre = n;
+  state.encargadoTelefono = tNorm;
+  if (!save()){
+    state.encargadoNombre = anteriorEncNombre;
+    state.encargadoTelefono = anteriorEncTelefono;
+    renderAll();
+    window.alert('No se pudo guardar el encargado. Revisa el almacenamiento del navegador e inténtalo de nuevo.');
+    return;
+  }
+  renderAll();
+  document.getElementById('encargadoMsg').textContent = 'Encargado guardado: ' + n;
+});
+document.getElementById('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Borrar TODOS los datos de esta app (medicamentos, lotes, ventas y clientes)? Esta acción no se puede deshacer.')) return;
+  var keys = [];
+  for (var i=0;i<window.localStorage.length;i++){ var k = window.localStorage.key(i); if (k && k.indexOf('app_farmacia') === 0) keys.push(k); }
+  keys.forEach(function(k){ window.localStorage.removeItem(k); });
+  state = {bizName:'', encargadoNombre:'', encargadoTelefono:'', medicamentos:[], lotes:[], clientes:[], ventas:[]};
+  window.state = state;
+  carrito.length = 0;
+  renderAll();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
