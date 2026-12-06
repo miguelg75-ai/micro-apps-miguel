@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Menu + WhatsApp Orders</title>
+<style>
+  /* ===== Menú Digital — identidad premium cálida de restaurante =====
+     Paleta: terracota / tomate profundo + crema + carbón.
+     Tipografía: Georgia (serif) para títulos, precios y totales;
+     system-ui para cuerpo. Solo pilas del sistema, sin URLs externas. */
+  :root{
+    --brand:#b03a26; --brand-deep:#7e2718; --brand-dark:#5f1d12; --terra:#c65a33;
+    --gold:#d9a441; --gold-soft:#fdebd0;
+    --cream:#fff8f0; --card:#fffdf8; --ink:#2b2320; --muted:#8a7a70;
+    --line:#efe0cf; --green:#128c4a; --green-bright:#22c55e;
+    --shadow:0 6px 20px rgba(126,39,24,.10);
+    --shadow-lg:0 14px 32px rgba(126,39,24,.18);
+    --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff8f0 0%,#fdf1e2 100%);color:var(--ink);max-width:640px;margin:0 auto;padding:0 14px 96px;line-height:1.55}
+  .hero-art{margin:16px 0 2px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  header{background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 55%,var(--terra) 100%);color:#fff;padding:28px 18px 24px;border-radius:0 0 22px 22px;text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);pointer-events:none}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;letter-spacing:.01em;line-height:1.2}
+  header p{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.92;margin-top:8px}
+  nav{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+  nav button{flex:1;min-width:96px;padding:11px 8px;border:1px solid var(--line);background:var(--card);color:var(--brand-deep);border-radius:999px;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 2px 6px rgba(126,39,24,.06);transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease,border-color .18s ease}
+  nav button:hover{border-color:var(--brand);transform:translateY(-1px);box-shadow:var(--shadow)}
+  nav button:active{transform:scale(.97)}
+  nav button.active{background:linear-gradient(135deg,var(--brand),var(--terra));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(176,58,38,.35)}
+  .badge{background:var(--gold-soft);color:var(--brand-deep);border-radius:999px;padding:1px 8px;margin-left:4px;font-size:.8rem;font-weight:800}
+  nav button.active .badge{background:rgba(255,255,255,.25);color:#fff}
+  section{display:none}
+  section.active{display:block}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:1.4rem;margin:20px 0 10px;color:var(--brand-deep);letter-spacing:.01em}
+  h3{font-family:Georgia,"Times New Roman",serif;font-size:1.08rem;margin:22px 0 10px;background:linear-gradient(90deg,var(--gold-soft),#fff6e8);padding:10px 14px;border-radius:10px;border-left:4px solid var(--gold);color:var(--brand-deep)}
+  .dish{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+  .dish:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .dish .emoji{font-size:1.9rem;line-height:1;width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gold-soft),#ffe9c9);border-radius:14px;transition:transform .18s ease}
+  .dish:hover .emoji{transform:rotate(-4deg) scale(1.07)}
+  .dish .info{flex:1;min-width:0}
+  .dish .name{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.06rem;color:var(--ink)}
+  .dish .desc{font-size:.87rem;color:var(--muted);margin:3px 0 6px;line-height:1.45}
+  .dish .price{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--brand);font-size:1.2rem;letter-spacing:.01em}
+  .dish .actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;justify-content:center}
+  .btn{background:linear-gradient(135deg,var(--brand),var(--terra));color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 12px rgba(176,58,38,.28);transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+  .btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 7px 18px rgba(176,58,38,.32)}
+  .btn:active{transform:scale(.97);box-shadow:none}
+  .btn.small{padding:7px 12px;font-size:.84rem}
+  .btn.ghost{background:#fff;color:var(--brand-deep);border:1.5px solid var(--brand);box-shadow:none}
+  .btn.ghost:hover{background:#fdf0e3;filter:none}
+  .btn.green{background:linear-gradient(135deg,var(--green-bright),var(--green));box-shadow:0 4px 12px rgba(18,140,74,.30)}
+  .btn.gray{background:#8a7a70;box-shadow:none}
+  .btn.gray:hover{background:#7a6a61;filter:none}
+  .btn.block{width:100%;padding:14px;font-size:1.02rem;margin-top:12px;border-radius:12px}
+  .btn:focus-visible,nav button:focus-visible,.qty button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(217,164,65,.6);outline-offset:2px}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font-weight:700;font-size:1.1rem;cursor:pointer;transition:background .15s ease,color .15s ease,transform .15s ease}
+  .qty button:hover{background:var(--brand);color:#fff}
+  .qty button:active{transform:scale(.94)}
+  .qty span{font-weight:800;min-width:22px;text-align:center;font-size:1.05rem}
+  .cart-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .cart-item .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cart-item input[type=text]{width:100%;margin-top:10px;padding:9px 11px;border:1.5px solid #e2d3c0;border-radius:10px;font-size:.9rem;background:#fffdf8}
+  .total-box{background:linear-gradient(135deg,#fff3d6,var(--gold-soft));border:1px solid #f0d9a8;border-left:5px solid var(--gold);border-radius:14px;padding:16px 18px;font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;font-weight:700;text-align:right;margin:12px 0;color:var(--brand-deep);box-shadow:var(--shadow)}
+  label{display:block;font-size:.85rem;font-weight:700;margin:12px 0 5px;color:var(--brand-deep)}
+  input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;padding:12px;border:1.5px solid #e2d3c0;border-radius:10px;font-size:1rem;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(176,58,38,.15);outline:none}
+  textarea{resize:vertical;min-height:60px}
+  form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .admin-row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;gap:8px;box-shadow:0 2px 6px rgba(126,39,24,.05);transition:border-color .15s ease,box-shadow .15s ease}
+  .admin-row:hover{border-color:#e3c39a;box-shadow:var(--shadow)}
+  .admin-row .t{flex:1;min-width:0}
+  .order{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .order .head{display:flex;justify-content:space-between;font-weight:700;font-family:Georgia,"Times New Roman",serif;color:var(--brand-deep);gap:8px}
+  .order ul{margin:8px 0 8px 18px;font-size:.92rem;line-height:1.6}
+  .muted{color:var(--muted);font-size:.85rem}
+  .empty{text-align:center;color:#a08d80;padding:36px 18px;background:var(--card);border:1.5px dashed #e0cbb6;border-radius:var(--r);font-size:.95rem;line-height:1.65}
+  .ok{color:var(--green);font-weight:700}
+  .comanda{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .comanda .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .comanda .head .who{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.06rem;color:var(--brand-deep)}
+  .comanda ul{margin:8px 0 8px 18px;font-size:.92rem;line-height:1.6}
+  .comanda .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .comanda .foot .total{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.15rem;color:var(--brand-deep)}
+  .comanda .cmds{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .status-badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.8rem;font-weight:800;letter-spacing:.02em}
+  .status-received{background:#fef3c7;color:#92400e}
+  .status-preparing{background:#ffedd5;color:#9a3412}
+  .status-ready{background:#dcfce7;color:#15803d}
+  @media print{nav,.btn,header p{display:none!important}body{padding:0}
+  body.printing-order header{display:none!important}
+  body.printing-order section{display:none!important}
+  body.printing-order #sec-kitchen{display:block!important}
+  body.printing-order #sec-kitchen h2{display:none!important}
+  body.printing-order #sec-kitchen .comanda{display:none!important}
+  body.printing-order #sec-kitchen .comanda.print-target{display:block!important;box-shadow:none;border:1px solid #999}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1 id="bizName">🍽️ Joe's Taco Truck</h1>
+  <p>Digital menu • Order via WhatsApp</p>
+</header>
+
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Restaurant service bell">
+<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf1e2"/><stop offset="1" stop-color="#fdebd0"/></linearGradient>
+<linearGradient id="mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c65a33"/><stop offset="1" stop-color="#7e2718"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#mg)"/>
+<circle cx="70" cy="30" r="4" fill="#d9a441" opacity=".7"/><circle cx="580" cy="26" r="5" fill="#d9a441" opacity=".5"/><circle cx="600" cy="82" r="3" fill="#b03a26" opacity=".4"/><circle cx="45" cy="86" r="3" fill="#b03a26" opacity=".35"/>
+<path d="M298 36 q6 -10 0 -18 M322 36 q6 -10 0 -18" stroke="#d9a441" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="320" cy="98" rx="120" ry="9" fill="#ffffff" stroke="#e8d5b5" stroke-width="2"/>
+<path d="M245 96 a75 62 0 0 1 150 0 z" fill="url(#mc)"/>
+<rect x="238" y="94" width="164" height="6" rx="3" fill="#5f1d12"/>
+<circle cx="320" cy="30" r="7" fill="#d9a441"/><rect x="317" y="30" width="6" height="8" fill="#d9a441"/>
+<circle cx="120" cy="86" r="16" fill="#b03a26"/><circle cx="120" cy="86" r="9" fill="#d9a441"/>
+<circle cx="520" cy="86" r="16" fill="#c65a33"/><circle cx="520" cy="86" r="9" fill="#fdebd0"/>
+<path d="M150 62 q10 -8 20 0 M470 62 q10 -8 20 0" stroke="#8a7a70" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg></div>
+
+<nav>
+  <button id="tab-menu" class="active" onclick="showTab('menu')">Menu</button>
+  <button id="tab-cart" onclick="showTab('cart')">🛒 Cart <span class="badge" id="cartCount">0</span></button>
+  <button id="tab-orders" onclick="showTab('orders')">📋 Orders</button>
+  <button id="tab-kitchen" onclick="showTab('kitchen')">👨‍🍳 Kitchen <span class="badge" id="kitchenCount">0</span></button>
+  <button id="tab-admin" onclick="showTab('admin')">⚙️ Manage</button>
+  <button id="tab-settings" onclick="showTab('settings')">🏪 Settings</button>
+</nav>
+
+<!-- MENÚ -->
+<section id="sec-menu" class="active">
+  <div id="menuList"></div>
+</section>
+
+<!-- CARRITO -->
+<section id="sec-cart">
+  <h2>🛒 Your order</h2>
+  <div id="cartList"></div>
+  <div class="total-box" id="cartTotal"></div>
+  <label for="custName">Your name (for the order)</label>
+  <input type="text" id="custName" placeholder="e.g. John Smith">
+  <button class="btn green block" onclick="sendOrder()">📲 Send order via WhatsApp</button>
+  <button class="btn ghost block" onclick="window.print()">🖨️ Print order</button>
+  <button class="btn gray block" onclick="clearCart()">Empty cart</button>
+</section>
+
+<!-- PEDIDOS DEL DÍA -->
+<section id="sec-orders">
+  <h2>📋 Today's orders</h2>
+  <div class="total-box" id="dayTotal"></div>
+  <div id="ordersList"></div>
+  <button class="btn ghost block" onclick="window.print()">🖨️ Print today's history</button>
+</section>
+
+<!-- COCINA / COMANDAS -->
+<section id="sec-kitchen">
+  <h2>👨‍🍳 Kitchen — Tickets</h2>
+  <div id="kitchenList"></div>
+</section>
+
+<!-- ADMINISTRAR -->
+<section id="sec-admin">
+  <h2>⚙️ Manage menu</h2>
+
+  <form id="dishForm" onsubmit="saveDish(event)">
+    <h3 id="dishFormTitle">➕ Add dish</h3>
+    <input type="hidden" id="dishId">
+    <label for="dishEmoji">Emoji</label>
+    <input type="text" id="dishEmoji" value="🌮" maxlength="4">
+    <label for="dishCat">Category</label>
+    <select id="dishCat"></select>
+    <label for="dishName">Name</label>
+    <input type="text" id="dishName" placeholder="e.g. Al Pastor Tacos" required>
+    <label for="dishDesc">Description</label>
+    <textarea id="dishDesc" placeholder="e.g. With pineapple, onion and cilantro"></textarea>
+    <label for="dishPrice">Price (USD)</label>
+    <input type="number" id="dishPrice" min="0" step="0.5" placeholder="25" required>
+    <button class="btn block" type="submit">Save dish</button>
+    <button class="btn ghost block" type="button" id="cancelEditDish" style="display:none" onclick="resetDishForm()">Cancel editing</button>
+  </form>
+
+  <form onsubmit="addCategory(event)">
+    <h3>📂 Categories</h3>
+    <label for="newCat">New category</label>
+    <input type="text" id="newCat" placeholder="e.g. Drinks" required>
+    <button class="btn block" type="submit">Add category</button>
+  </form>
+  <div id="catList"></div>
+</section>
+
+<!-- AJUSTES -->
+<section id="sec-settings">
+  <h2>🏪 Business settings</h2>
+  <form onsubmit="saveSettings(event)">
+    <label for="setName">Business name</label>
+    <input type="text" id="setName" required>
+    <label for="setPhone">WhatsApp number (10 digits, no spaces)</label>
+    <input type="tel" id="setPhone" pattern="[0-9]{10}" placeholder="e.g. 4155550132" required>
+    <p class="muted">Your customers' orders arrive at this number via WhatsApp.</p>
+    <button class="btn block" type="submit">Save settings</button>
+  </form>
+  <p id="settingsMsg" class="ok"></p>
+  <button class="btn gray block" onclick="resetDemo()">🔄 Reset sample data</button>
+</section>
+
+<script>
+var KEY = 'app_menu_v1';
+var state = null;
+
+function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function money(n){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function uid(){ return 'id' + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function seed(){
+  return {
+    business: { name: 'Joe\'s Taco Truck', whatsapp: '4155550132' },
+    categories: [
+      { id:'c1', name:'Tacos' },
+      { id:'c2', name:'Specialties' },
+      { id:'c3', name:'Drinks' }
+    ],
+    dishes: [
+      { id:'d1', catId:'c1', emoji:'🌮', name:'Al Pastor Tacos', desc:'With pineapple, onion and cilantro. Order of 3.', price:45 },
+      { id:'d2', catId:'c1', emoji:'🌮', name:'Carnitas Tacos', desc:'Michoacán-style carnitas, with onion and cilantro.', price:48 },
+      { id:'d3', catId:'c1', emoji:'🌯', name:'Carne Asada Burrito', desc:'Carne asada, beans, cheese and guacamole.', price:65 },
+      { id:'d4', catId:'c2', emoji:'🍲', name:'Red Pozole', desc:'Pork, radishes, lettuce and tostadas. Weekends only.', price:85 },
+      { id:'d5', catId:'c2', emoji:'🍟', name:'French Fries', desc:'With cheddar cheese and bacon.', price:40 },
+      { id:'d6', catId:'c3', emoji:'🥤', name:'Soda 20 oz', desc:'Coca-Cola, Sprite or Fanta.', price:25 },
+      { id:'d7', catId:'c3', emoji:'🍺', name:'Agua Fresca of the Day', desc:'Hibiscus, horchata or tamarind. 1-liter cup.', price:30 }
+    ],
+    cart: [],
+    orders: []
+  };
+}
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { state = JSON.parse(raw); }
+    else { state = seed(); save(); }
+  } catch(e) { state = seed(); }
+  if (!state.business) state.business = seed().business;
+  if (!state.cart) state.cart = [];
+  if (!state.orders) state.orders = [];
+  state.orders.forEach(function(o){ if (!o.status) o.status = 'Received'; });
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function showTab(tab){
+  ['menu','cart','orders','kitchen','admin','settings'].forEach(function(t){
+    document.getElementById('sec-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='menu') renderMenu();
+  if (tab==='cart') renderCart();
+  if (tab==='orders') renderOrders();
+  if (tab==='kitchen') renderKitchen();
+  if (tab==='admin') renderAdmin();
+  if (tab==='settings') renderSettings();
+}
+
+function dishById(id){ return state.dishes.find(function(d){ return d.id===id; }); }
+function cartQty(dishId){
+  var item = state.cart.find(function(c){ return c.dishId===dishId; });
+  return item ? item.qty : 0;
+}
+
+function renderMenu(){
+  document.getElementById('bizName').textContent = '🍽️ ' + state.business.name;
+  var html = '';
+  state.categories.forEach(function(cat){
+    var dishes = state.dishes.filter(function(d){ return d.catId===cat.id; });
+    if (!dishes.length) return;
+    html += '<h3>' + esc(cat.name) + '</h3>';
+    dishes.forEach(function(d){
+      var q = cartQty(d.id);
+      html += '<div class="dish">'
+        + '<div class="emoji">' + esc(d.emoji) + '</div>'
+        + '<div class="info"><div class="name">' + esc(d.name) + '</div>'
+        + '<div class="desc">' + esc(d.desc) + '</div>'
+        + '<div class="price">' + money(d.price) + '</div></div>'
+        + '<div class="actions">'
+        + (q === 0
+            ? '<button class="btn small" onclick="addToCart(\'' + d.id + '\')">Add</button>'
+            : '<div class="qty"><button onclick="changeQty(\'' + d.id + '\',-1)">−</button><span>' + q + '</span><button onclick="changeQty(\'' + d.id + '\',1)">+</button></div>')
+        + '</div></div>';
+    });
+  });
+  document.getElementById('menuList').innerHTML = html || '<p class="empty">No dishes yet. Add them under Manage.</p>';
+  updateCartBadge();
+}
+
+function addToCart(dishId){
+  var item = state.cart.find(function(c){ return c.dishId===dishId; });
+  if (item) item.qty++;
+  else state.cart.push({ dishId: dishId, qty: 1, note: '' });
+  save(); renderMenu();
+}
+function changeQty(dishId, delta){
+  var item = state.cart.find(function(c){ return c.dishId===dishId; });
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) state.cart = state.cart.filter(function(c){ return c.dishId!==dishId; });
+  save(); renderMenu(); renderCart();
+}
+function setNote(dishId, note){
+  var item = state.cart.find(function(c){ return c.dishId===dishId; });
+  if (item) { item.note = note; save(); }
+}
+function removeFromCart(dishId){
+  state.cart = state.cart.filter(function(c){ return c.dishId!==dishId; });
+  save(); renderCart(); renderMenu();
+}
+function clearCart(){
+  if (!state.cart.length) return;
+  if (!confirm('Empty the cart?')) return;
+  state.cart = []; save(); renderCart(); renderMenu();
+}
+function updateCartBadge(){
+  var n = state.cart.reduce(function(s,c){ return s + c.qty; }, 0);
+  document.getElementById('cartCount').textContent = n;
+}
+function cartTotal(){
+  return state.cart.reduce(function(s,c){
+    var d = dishById(c.dishId);
+    return s + (d ? d.price * c.qty : 0);
+  }, 0);
+}
+
+function renderCart(){
+  var list = document.getElementById('cartList');
+  if (!state.cart.length){
+    list.innerHTML = '<p class="empty">Your cart is empty.<br>Add something tasty from the menu. 😋</p>';
+    document.getElementById('cartTotal').textContent = '';
+    updateCartBadge();
+    return;
+  }
+  var html = '';
+  state.cart.forEach(function(c){
+    var d = dishById(c.dishId);
+    if (!d) return;
+    html += '<div class="cart-item"><div class="row"><div><strong>' + esc(d.emoji) + ' ' + esc(d.name) + '</strong><br><span class="muted">' + money(d.price) + ' each</span></div>'
+      + '<div class="qty"><button onclick="changeQty(\'' + d.id + '\',-1)">−</button><span>' + c.qty + '</span><button onclick="changeQty(\'' + d.id + '\',1)">+</button></div></div>'
+      + '<input type="text" placeholder="Note: e.g. no onions, well done…" value="' + esc(c.note||'') + '" oninput="setNote(\'' + d.id + '\', this.value)">'
+      + '<div style="text-align:right;margin-top:6px"><strong>' + money(d.price * c.qty) + '</strong> &nbsp;<button class="btn ghost small" onclick="removeFromCart(\'' + d.id + '\')">Remove</button></div></div>';
+  });
+  list.innerHTML = html;
+  document.getElementById('cartTotal').textContent = 'Total: ' + money(cartTotal());
+  updateCartBadge();
+}
+
+function buildOrderMessage(name){
+  var lines = ['Hi ' + state.business.name + '! 👋', 'I\'d like to place an order:', ''];
+  state.cart.forEach(function(c){
+    var d = dishById(c.dishId);
+    if (!d) return;
+    var line = '• ' + c.qty + ' x ' + d.name + ' — ' + money(d.price * c.qty);
+    if (c.note) line += ' (' + c.note + ')';
+    lines.push(line);
+  });
+  lines.push('', 'Total: ' + money(cartTotal()));
+  if (name) lines.push('Customer: ' + name);
+  return lines.join('\n');
+}
+
+function sendOrder(){
+  if (!state.cart.length){ alert('Your cart is empty.'); return; }
+  var name = document.getElementById('custName').value.trim();
+  var msg = buildOrderMessage(name);
+  var url = 'https://wa.me/1' + state.business.whatsapp + '?text=' + encodeURIComponent(msg);
+  state.orders.push({
+    id: uid(),
+    date: todayStr(),
+    status: 'Received',
+    time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
+    customer: name || 'No name',
+    items: state.cart.map(function(c){
+      var d = dishById(c.dishId);
+      return { dishId: c.dishId, name: d ? d.name : 'Deleted dish', qty: c.qty, price: d ? d.price : 0, note: c.note||'' };
+    }),
+    total: cartTotal()
+  });
+  state.cart = [];
+  document.getElementById('custName').value = '';
+  save(); renderCart(); renderMenu(); updateKitchenBadge();
+  window.open(url, '_blank');
+  showTab('orders');
+}
+
+function renderOrders(){
+  var today = state.orders.filter(function(o){ return o.date === todayStr(); });
+  var total = today.reduce(function(s,o){ return s + o.total; }, 0);
+  document.getElementById('dayTotal').textContent = 'Total sold today: ' + money(total) + ' (' + today.length + ' order' + (today.length===1?'':'s') + ')';
+  if (!today.length){
+    document.getElementById('ordersList').innerHTML = '<p class="empty">No orders yet today.</p>';
+    return;
+  }
+  var html = '';
+  today.slice().reverse().forEach(function(o){
+    html += '<div class="order"><div class="head"><span>🧾 ' + esc(o.customer) + '</span><span class="status-badge status-' + statusClass(o.status) + '">' + esc(o.status || 'Received') + '</span><span>' + esc(o.time) + '</span></div><ul>';
+    o.items.forEach(function(it){
+      html += '<li>' + it.qty + ' x ' + esc(it.name) + ' — ' + money(it.price * it.qty) + (it.note ? ' <span class="muted">(' + esc(it.note) + ')</span>' : '') + '</li>';
+    });
+    html += '</ul><div style="text-align:right"><strong>Total: ' + money(o.total) + '</strong></div>'
+      + '<div style="margin-top:10px"><button class="btn small" onclick="reorderOrder(\'' + o.id + '\')">🔁 Order again</button></div></div>';
+  });
+  document.getElementById('ordersList').innerHTML = html;
+}
+
+/* PLUS: Order again in 1 click — the customer repeats their previous order without
+   building it again; the business receives it as a new order. */
+function reorderOrder(id){
+  var o = state.orders.find(function(x){ return x.id === id; });
+  if (!o) return;
+  state.cart = [];
+  o.items.forEach(function(it){
+    var d = it.dishId ? dishById(it.dishId) : state.dishes.find(function(x){ return x.name === it.name; });
+    if (!d) return;
+    state.cart.push({ dishId: d.id, qty: it.qty, note: it.note || '' });
+  });
+  if (!state.cart.length){ alert('That order no longer has any dishes available on the menu.'); return; }
+  save(); renderMenu();
+  showTab('cart');
+}
+
+function statusClass(s){ return String(s || 'Received').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function nextStatus(s){
+  if (s === 'Received') return 'Preparing';
+  if (s === 'Preparing') return 'Ready';
+  return 'Ready';
+}
+function advanceOrderStatus(id){
+  var o = state.orders.find(function(x){ return x.id === id; });
+  if (!o || o.status === 'Ready') return;
+  o.status = nextStatus(o.status || 'Received');
+  save(); renderKitchen(); renderOrders();
+}
+function updateKitchenBadge(){
+  var today = state.orders.filter(function(o){ return o.date === todayStr(); });
+  var active = today.filter(function(o){ return (o.status || 'Received') !== 'Ready'; }).length;
+  var el = document.getElementById('kitchenCount');
+  if (el) el.textContent = active;
+}
+function renderKitchen(){
+  updateKitchenBadge();
+  var today = state.orders.filter(function(o){ return o.date === todayStr(); });
+  var list = document.getElementById('kitchenList');
+  if (!today.length){
+    list.innerHTML = '<p class="empty">No tickets today.<br>Orders you send will appear here. 👨‍🍳</p>';
+    return;
+  }
+  var html = '';
+  today.slice().reverse().forEach(function(o){
+    var st = o.status || 'Received';
+    html += '<div class="comanda" data-id="' + o.id + '"><div class="head"><span class="who">🧾 ' + esc(o.customer) + '</span><span class="status-badge status-' + statusClass(st) + '">' + esc(st) + '</span><span class="muted">' + esc(o.time) + '</span></div><ul>';
+    o.items.forEach(function(it){
+      html += '<li>' + it.qty + ' x ' + esc(it.name) + (it.note ? ' <span class="muted">(' + esc(it.note) + ')</span>' : '') + '</li>';
+    });
+    html += '</ul><div class="foot"><span class="total">Total: ' + money(o.total) + '</span></div><div class="cmds">'
+      + (st === 'Ready'
+          ? '<button class="btn green small" disabled>✓ Ready for pickup</button>'
+          : '<button class="btn small" onclick="advanceOrderStatus(\'' + o.id + '\')">' + (st === 'Received' ? '▶️ Start preparing' : '✅ Mark ready') + '</button>')
+      + '<button class="btn ghost small" onclick="printOrder(\'' + o.id + '\')">🖨️ Print ticket</button></div></div>';
+  });
+  list.innerHTML = html;
+}
+function printOrder(id){
+  showTab('kitchen');
+  var target = document.querySelector('.comanda[data-id="' + id + '"]');
+  if (!target) return;
+  document.body.classList.add('printing-order');
+  target.classList.add('print-target');
+  var cleanup = function(){
+    document.body.classList.remove('printing-order');
+    var t = document.querySelector('.comanda.print-target');
+    if (t) t.classList.remove('print-target');
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+  setTimeout(cleanup, 1500);
+  window.print();
+}
+
+function renderAdmin(){
+  var sel = document.getElementById('dishCat');
+  sel.innerHTML = state.categories.map(function(c){
+    return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
+  }).join('');
+  var html = '<h3>Dishes</h3>';
+  if (!state.dishes.length) html += '<p class="empty">No dishes.</p>';
+  state.dishes.forEach(function(d){
+    var cat = state.categories.find(function(c){ return c.id===d.catId; });
+    html += '<div class="admin-row"><div class="t">' + esc(d.emoji) + ' <strong>' + esc(d.name) + '</strong> — ' + money(d.price) + '<br><span class="muted">' + esc(cat ? cat.name : '') + '</span></div>'
+      + '<button class="btn ghost small" onclick="editDish(\'' + d.id + '\')">Edit</button>'
+      + '<button class="btn gray small" onclick="deleteDish(\'' + d.id + '\')">Delete</button></div>';
+  });
+  html += '<h3>Categories</h3>';
+  state.categories.forEach(function(c){
+    var n = state.dishes.filter(function(d){ return d.catId===c.id; }).length;
+    html += '<div class="admin-row"><div class="t"><strong>' + esc(c.name) + '</strong> <span class="muted">(' + n + ' dish(es))</span></div>'
+      + '<button class="btn gray small" onclick="deleteCategory(\'' + c.id + '\')">Delete</button></div>';
+  });
+  document.getElementById('catList').innerHTML = html;
+}
+
+function saveDish(e){
+  e.preventDefault();
+  var id = document.getElementById('dishId').value;
+  var data = {
+    catId: document.getElementById('dishCat').value,
+    emoji: document.getElementById('dishEmoji').value.trim() || '🍽️',
+    name: document.getElementById('dishName').value.trim(),
+    desc: document.getElementById('dishDesc').value.trim(),
+    price: parseFloat(document.getElementById('dishPrice').value) || 0
+  };
+  if (id){
+    var d = dishById(id);
+    if (d) Object.assign(d, data);
+  } else {
+    data.id = uid();
+    state.dishes.push(data);
+  }
+  save(); resetDishForm(); renderAdmin(); renderMenu();
+}
+function editDish(id){
+  var d = dishById(id);
+  if (!d) return;
+  document.getElementById('dishId').value = d.id;
+  document.getElementById('dishEmoji').value = d.emoji;
+  document.getElementById('dishCat').value = d.catId;
+  document.getElementById('dishName').value = d.name;
+  document.getElementById('dishDesc').value = d.desc;
+  document.getElementById('dishPrice').value = d.price;
+  document.getElementById('dishFormTitle').textContent = '✏️ Edit dish';
+  document.getElementById('cancelEditDish').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function resetDishForm(){
+  document.getElementById('dishForm').reset();
+  document.getElementById('dishId').value = '';
+  document.getElementById('dishEmoji').value = '🌮';
+  document.getElementById('dishFormTitle').textContent = '➕ Add dish';
+  document.getElementById('cancelEditDish').style.display = 'none';
+}
+function deleteDish(id){
+  var d = dishById(id);
+  if (!d) return;
+  if (!confirm('Delete "' + d.name + '" from the menu?')) return;
+  state.dishes = state.dishes.filter(function(x){ return x.id!==id; });
+  state.cart = state.cart.filter(function(c){ return c.dishId!==id; });
+  save(); renderAdmin(); renderMenu();
+}
+function addCategory(e){
+  e.preventDefault();
+  var name = document.getElementById('newCat').value.trim();
+  if (!name) return;
+  state.categories.push({ id: uid(), name: name });
+  document.getElementById('newCat').value = '';
+  save(); renderAdmin(); renderMenu();
+}
+function deleteCategory(id){
+  var n = state.dishes.filter(function(d){ return d.catId===id; }).length;
+  if (n > 0){ alert('Can\'t delete: the category has ' + n + ' dish(es). Move or delete them first.'); return; }
+  if (state.categories.length <= 1){ alert('At least one category must remain.'); return; }
+  if (!confirm('Delete this category?')) return;
+  state.categories = state.categories.filter(function(c){ return c.id!==id; });
+  save(); renderAdmin(); renderMenu();
+}
+
+function renderSettings(){
+  document.getElementById('setName').value = state.business.name;
+  document.getElementById('setPhone').value = state.business.whatsapp;
+  document.getElementById('settingsMsg').textContent = '';
+}
+function saveSettings(e){
+  e.preventDefault();
+  state.business.name = document.getElementById('setName').value.trim();
+  state.business.whatsapp = document.getElementById('setPhone').value.replace(/\D/g,'');
+  save();
+  document.getElementById('bizName').textContent = '🍽️ ' + state.business.name;
+  document.getElementById('settingsMsg').textContent = '✅ Settings saved.';
+}
+function resetDemo(){
+  if (!confirm('Reset the sample data? Your changes will be deleted.')) return;
+  localStorage.removeItem(KEY);
+  load(); renderMenu(); renderSettings();
+}
+
+load();
+renderMenu();
+updateKitchenBadge();
+</script>
+</body>
+</html>
