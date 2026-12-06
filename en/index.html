@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 micro-apps for your business — one-time payment, no monthly fee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #faf7f2; color: #1f2937; line-height: 1.55;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f2e23 0%, #14532d 55%, #b8923b 130%);
+    color: #fff; padding: 56px 20px 48px; text-align: center;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 6vw, 46px); line-height: 1.15; max-width: 820px; margin: 0 auto 14px;
+  }
+  .hero h1 em { color: #f3d98b; font-style: normal; }
+  .hero p { max-width: 680px; margin: 0 auto 8px; font-size: 17px; opacity: .93; }
+  .hero .badges { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .badge {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
+    color: #fff; border-radius: 999px; padding: 7px 16px; font-size: 14px; font-weight: 600;
+  }
+  .prices {
+    max-width: 980px; margin: -26px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .price-card {
+    background: #fff; border-radius: 16px; padding: 20px; text-align: center;
+    box-shadow: 0 8px 24px rgba(15,46,35,.12); border-top: 5px solid #b8923b;
+  }
+  .price-card.pop { border-top-color: #14532d; transform: translateY(-4px); }
+  .price-card .tier { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #6b7280; font-weight: 700; }
+  .price-card .amount { font-family: Georgia, serif; font-size: 34px; color: #0f2e23; margin: 4px 0 2px; }
+  .price-card .desc { font-size: 13.5px; color: #4b5563; }
+  .price-card .tag {
+    display: inline-block; margin-top: 8px; background: #14532d; color: #fff;
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 16px 20px; }
+  .section-title {
+    font-family: Georgia, serif; font-size: 26px; color: #0f2e23; text-align: center; margin-bottom: 6px;
+  }
+  .section-sub { text-align: center; color: #6b7280; margin-bottom: 26px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,.08); display: flex; flex-direction: column;
+    border: 1px solid #f0e9dc;
+  }
+  .card .band { height: 8px; }
+  .card .body { padding: 20px 20px 18px; display: flex; flex-direction: column; flex: 1; }
+  .card .icon { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+  .card h3 { font-family: Georgia, serif; font-size: 20px; color: #111827; margin-bottom: 2px; }
+  .card .for { font-size: 13px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .card .what { font-size: 14.5px; color: #374151; margin-bottom: 12px; }
+  .plus {
+    background: #fef9e7; border: 1px dashed #d4a017; border-radius: 10px;
+    padding: 10px 12px; font-size: 13.5px; color: #713f12; margin-bottom: 14px;
+  }
+  .plus b { color: #92400e; }
+  .card .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card .price { font-weight: 800; color: #0f2e23; font-size: 15px; }
+  .card .price small { display: block; font-weight: 500; color: #6b7280; font-size: 12px; }
+  .btn {
+    display: inline-block; background: #14532d; color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  .btn:hover { background: #0f2e23; }
+  .how { max-width: 980px; margin: 34px auto 0; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 6px 20px rgba(0,0,0,.06); border: 1px solid #f0e9dc; }
+  .how h2 { font-family: Georgia, serif; font-size: 22px; color: #0f2e23; margin-bottom: 10px; }
+  .how ol { padding-left: 20px; color: #374151; font-size: 15px; }
+  .how li { margin-bottom: 6px; }
+  footer { text-align: center; color: #6b7280; font-size: 13.5px; padding: 30px 16px 44px; }
+  footer a { color: #14532d; font-weight: 700; }
+  @media (max-width: 640px) {
+    .prices { grid-template-columns: 1fr; }
+    .price-card.pop { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>10 micro-apps for your business. <em>One-time payment, no monthly fee.</em></h1>
+  <p>Each app opens on your phone, saves data on your own device and sends orders, appointments and notices via WhatsApp. No commission per order, no internet required.</p>
+  <div class="badges">
+    <span class="badge">✓ 30-day trial for $990 MXN</span>
+    <span class="badge">✓ Sample data included</span>
+    <span class="badge">✓ Works offline</span>
+    <span class="badge">✓ No accounts or passwords</span>
+  </div>
+</header>
+
+<section class="prices" aria-label="Precios">
+  <div class="price-card">
+    <div class="tier">Trial</div>
+    <div class="amount">$50 USD</div>
+    <div class="desc">Try the app with your business and your data.</div>
+  </div>
+  <div class="price-card pop">
+    <div class="tier">Standard</div>
+    <div class="amount">$150 USD</div>
+    <div class="desc">The full app, ready to use every day.</div>
+    <span class="tag">Most popular</span>
+  </div>
+  <div class="price-card">
+    <div class="tier">Premium</div>
+    <div class="amount">$350 USD</div>
+    <div class="desc">Customized: your name, colors, logo and WhatsApp.</div>
+  </div>
+</section>
+
+<main>
+  <h2 class="section-title">Pick your app and try it now</h2>
+  <p class="section-sub">Tap “Try demo” and use it with sample data. If you like it, we set it up for your business.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#ea580c,#f59e0b)"></div>
+      <div class="body">
+        <div class="icon">🍽️</div>
+        <h3>Digital Menu + WhatsApp Orders</h3>
+        <div class="for">Restaurants · Taco Shops · Coffee Shops</div>
+        <p class="what">Menu by category, cart with notes and an order that arrives on the business’s WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Reorder in 1 click — repeat your previous order without building it again.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="menu-whatsapp/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div>
+      <div class="body">
+        <div class="icon">🛍️</div>
+        <h3>Catalog with WhatsApp Cart</h3>
+        <div class="for">Clothing Stores · Grocery Stores · Stationery Shops</div>
+        <p class="what">Catalog with stock, search by category, cart and WhatsApp order (deducts stock).</p>
+        <div class="plus"><b>Plus:</b> Deals with the old price crossed out + a discount coupon the customer applies in the cart.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="catalogo-whatsapp/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#0e7490,#38bdf8)"></div>
+      <div class="body">
+        <div class="icon">📅</div>
+        <h3>Bookings &amp; Appointments</h3>
+        <div class="for">Barbershops · Salons · Clinics · Workshops</div>
+        <p class="what">Services with duration and price, schedule by day and appointment confirmation via WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Waitlist — if an appointment is cancelled, it notifies the first person waiting via WhatsApp.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="citas-reservas/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#92400e,#d97706)"></div>
+      <div class="body">
+        <div class="icon">📦</div>
+        <h3>Inventory Control</h3>
+        <div class="for">Small Shops · Hardware Stores · Stationery Shops</div>
+        <p class="what">New items, stock in and out, low-stock alerts and total inventory value.</p>
+        <div class="plus"><b>Plus:</b> Automatic purchase list for the supplier, with estimated cost, via WhatsApp.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="inventario/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#be185d,#f472b6)"></div>
+      <div class="body">
+        <div class="icon">☕</div>
+        <h3>Digital Loyalty Card</h3>
+        <div class="for">Coffee Shops · Bakeries · Beauty Salons</div>
+        <p class="what">Customers with stamps, a reward when the card is complete, and redemption. No paper cards to lose.</p>
+        <div class="plus"><b>Plus:</b> VIP customer at the 3rd redemption + birthday gift with an extra stamp + reward history.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="lealtad/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#1d4ed8,#60a5fa)"></div>
+      <div class="body">
+        <div class="icon">🧾</div>
+        <h3>Receipts &amp; Sales Notes</h3>
+        <div class="for">Freelancers · Trades · Small Businesses</div>
+        <p class="what">Receipts with automatic folio, printable or via WhatsApp, with the month’s collected total.</p>
+        <div class="plus"><b>Plus:</b> Recurring receipts — repeat last month’s receipt in 1 click, with a new folio.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="recibos/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#b91c1c,#f87171)"></div>
+      <div class="body">
+        <div class="icon">💳</div>
+        <h3>Collections Reminders</h3>
+        <div class="for">Businesses that sell on credit</div>
+        <p class="what">Debts, partial payments, overdue and upcoming, with a reminder ready to send via WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Payment promise with a date and an alert when it expires unpaid.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="cobranza/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#065f46,#34d399)"></div>
+      <div class="body">
+        <div class="icon">🧮</div>
+        <h3>Credit &amp; Installments Calculator</h3>
+        <div class="for">Furniture Stores · Electronics · Land Lots</div>
+        <p class="what">Monthly payment, total, interest and a month-by-month payment table; compare 2–3 terms and share via WhatsApp.</p>
+        <div class="plus"><b>Plus:</b> Reverse calculator — “how much can I buy?” based on what you can pay per month.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="credito-msi/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#4d7c0f,#a3e635)"></div>
+      <div class="body">
+        <div class="icon">🚐</div>
+        <h3>Home Services Scheduler</h3>
+        <div class="for">Cleaning · Plumbing · Gardening · Technicians</div>
+        <p class="what">Schedule with address, assign a technician and status pending → on the way → completed, with WhatsApp confirmation.</p>
+        <div class="plus"><b>Plus:</b> Today’s route ordered by time, with an Open in Maps button per stop.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="servicios-domicilio/index.html">Try demo →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="band" style="background:linear-gradient(90deg,#b45309,#fbbf24)"></div>
+      <div class="body">
+        <div class="icon">💰</div>
+        <h3>Daily Cash Register</h3>
+        <div class="for">Any business with cash</div>
+        <p class="what">Income and expenses by day and category, balance and printable cash closing. Finally know if you made or lost money.</p>
+        <div class="plus"><b>Plus:</b> Daily goal with progress bar + comparison vs. yesterday.</div>
+        <div class="foot"><span class="price">$50 / $150 / $350<small>USD · one-time payment</small></span><a class="btn" href="caja-diaria/index.html">Try demo →</a></div>
+      </div>
+    </article>
+  </div>
+
+  <section class="how">
+    <h2>How do I buy?</h2>
+    <ol>
+      <li><b>Try the demo</b> of the app you like, with sample data, right on your phone.</li>
+      <li><b>Ask for your 30-day trial for $990 MXN</b> and use it with your real business.</li>
+      <li><b>Choose your plan:</b> Trial $50, Standard $150 or Premium $350 USD — one-time payment, no monthly fee and no commission.</li>
+      <li>With Premium we leave it <b>with your name, your colors, your logo and your WhatsApp</b>.</li>
+    </ol>
+    <p style="margin-top:14px; font-size:14.5px; color:#4b5563;">Competitors charge $200 to $2,800 MXN <b>per month</b>. Here you pay once and the app is yours.</p>
+  </section>
+</main>
+
+<footer>
+  10 micro-apps by <b>Miguel Ángel González</b> — programmer analyst with 30 years of experience in independent projects.<br>
+  Contact: <a href="mailto:miguelg75@hotmail.com">miguelg75@hotmail.com</a> · WhatsApp: <a href="https://wa.me/523333150748">33 3315 0748</a>
+</footer>
+</body>
+</html>
