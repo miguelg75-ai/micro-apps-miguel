@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel — Habitaciones, reservas y mapa de ocupación</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0f2a43; --navy-d:#0a1e30; --navy-dd:#071625; --gold:#c9a227; --gold-soft:#fdf6d8;
+    --blue:#1d6fa5; --blue-soft:#e8f2fa;
+    --bg:#f5f1e8; --card:#fffdf6; --txt:#1f2937; --mut:#6b7280; --line:#e5dcc4;
+    --red:#b91c1c; --red-bg:#fef2f2; --green:#166534; --green-bg:#dcfce7;
+    --shadow:0 1px 2px rgba(31,41,55,.06),0 10px 28px rgba(31,41,55,.09);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);max-width:640px;margin:0 auto;min-height:100vh}
+  header{background:linear-gradient(135deg,#071625 0%,var(--navy-d) 45%,var(--navy) 85%,#1d6fa5 130%);color:#fff;padding:24px 20px 18px;border-bottom:3px solid var(--gold)}
+  header h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+  header h1 svg{flex:0 0 auto}
+  header p{font-size:13px;color:#bae6fd;margin-top:7px;letter-spacing:.5px}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(31,41,55,.06)}
+  nav button{flex:1;padding:13px 2px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+  nav button:hover{color:var(--navy-d);background:var(--blue-soft)}
+  nav button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .hero-art{margin:16px 16px 2px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{display:block;width:100%;height:auto}
+  main{padding:18px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2::before{content:"\1F3E8  ";font-size:14px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--navy-d);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #d6cfbd;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,165,.20)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#2b8ac4,#1d6fa5);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:12px;box-shadow:0 2px 8px rgba(29,111,165,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:#e8f2fa;color:var(--navy-d);box-shadow:none}
+  .btn.sec:hover{background:#d3e6f5}
+  .btn.wa{background:linear-gradient(180deg,#2bd46b,#1eb856);color:#fff}
+  .btn.gold{background:linear-gradient(180deg,#e3c766,#c9a227);color:#fff}
+  .btn.danger{background:var(--red-bg);color:var(--red);box-shadow:none}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:9px}
+  .summary{display:flex;gap:10px;margin-bottom:14px}
+  .sum{flex:1;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+  .sum b{font-family:var(--serif);font-size:24px;display:block;color:var(--navy-d)}
+  .sum span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+  .habitacion,.reserva,.huesped{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(31,41,55,.06)}
+  .habitacion .top,.reserva .top,.huesped .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .habitacion .nm,.reserva .time,.huesped .nm{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--navy-d)}
+  .meta{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .b-ok{background:var(--green-bg);color:var(--green)}
+  .b-warn{background:#fef3c7;color:#92400e}
+  .b-bad{background:#fee2e2;color:#991b1b}
+  .b-pend{background:#fef3c7;color:#92400e}
+  .b-conf{background:var(--green-bg);color:var(--green)}
+  .b-canc{background:#fee2e2;color:#991b1b}
+  .b-info{background:#dbeafe;color:#1e40af}
+  .b-mant{background:#e5e7eb;color:#374151}
+  .empty{color:#5f6b62;font-size:14px;text-align:center;padding:24px 14px;background:var(--blue-soft);border:1.5px dashed #93c5e0;border-radius:12px;line-height:1.6}
+  .hidden{display:none}
+  .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .msg{font-size:14px;font-weight:700;color:var(--blue);margin-top:10px}
+  .mapwrap{overflow-x:auto}
+  .scroll-hint{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+  .mapa{display:grid;grid-template-columns:110px repeat(7,52px);gap:4px;min-width:500px}
+  .mapa .celda{border-radius:8px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;padding:4px 2px;line-height:1.3}
+  .mapa .head{background:var(--navy);color:#fff;font-size:11px}
+  .mapa .room{background:var(--gold-soft);border:1px solid var(--line);font-family:var(--serif);font-size:13px;color:var(--navy-d)}
+  .celda.libre{background:var(--green-bg);color:var(--green)}
+  .celda.ocupada{background:#dbeafe;color:#1e40af}
+  .celda.limpieza{background:#fef3c7;color:#92400e}
+  .celda.mantenimiento{background:#e5e7eb;color:#374151}
+  .leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px;color:var(--mut)}
+  .leyenda span{display:inline-flex;align-items:center;gap:5px}
+  .leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px}
+  .limpieza-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .limpieza-row label{margin:0;flex:0 0 auto}
+  .limpieza-row select{flex:1}
+  .priv{background:#e8f2fa;border:1.5px solid #93c5e0;border-radius:14px;padding:16px;font-size:13px;line-height:1.7;color:#334155}
+  .priv b{color:var(--navy-d)}
+  @media print{nav,.btn,header p,.hero-art{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="M3 18v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8h-2v-1H5v1H3zm2-9a1 1 0 0 0-1 1v1h16V10a1 1 0 0 0-1-1H5z"/><path d="M6 14h2v2H6zM11 14h2v2h-2zM16 14h2v2h-2z"/></svg> <span id="bizNameHead">Hotel Mar y Sol</span></h1>
+  <p>Habitaciones, reservas y ocupación — todo en un solo lugar</p>
+</header>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 640 120" role="img" aria-label="Hotel junto al mar">
+<defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f2fa"/><stop offset="1" stop-color="#fdf6d8"/></linearGradient></defs>
+<rect width="640" height="120" fill="url(#cg2)"/>
+<circle cx="80" cy="32" r="4" fill="#1d6fa5" opacity=".5"/><circle cx="565" cy="30" r="5" fill="#c9a227" opacity=".5"/><circle cx="590" cy="84" r="3" fill="#1d6fa5" opacity=".3"/>
+<g fill="#0f2a43"><rect x="250" y="34" width="140" height="70" rx="4"/><rect x="262" y="46" width="18" height="18" fill="#bae6fd"/><rect x="292" y="46" width="18" height="18" fill="#bae6fd"/><rect x="322" y="46" width="18" height="18" fill="#bae6fd"/><rect x="352" y="46" width="18" height="18" fill="#bae6fd"/><rect x="262" y="74" width="18" height="18" fill="#fde68a"/><rect x="292" y="74" width="18" height="18" fill="#fde68a"/><rect x="322" y="74" width="18" height="18" fill="#bae6fd"/><rect x="352" y="74" width="18" height="18" fill="#bae6fd"/></g>
+<rect x="150" y="52" width="70" height="26" rx="8" fill="#ffffff" stroke="#e5dcc4" stroke-width="2"/>
+<text x="162" y="70" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#0a1e30">101</text>
+<rect x="420" y="52" width="70" height="26" rx="8" fill="#ffffff" stroke="#e5dcc4" stroke-width="2"/>
+<text x="432" y="70" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#0a1e30">105</text>
+<path d="M0 104 Q160 92 320 104 T640 104 V120 H0 Z" fill="#1d6fa5" opacity=".35"/>
+</svg></div>
+<nav>
+  <button id="tabHabitaciones" class="on" onclick="showTab('habitaciones')">Habitaciones</button>
+  <button id="tabReservas" onclick="showTab('reservas')">Reservas</button>
+  <button id="tabMapa" onclick="showTab('mapa')">Mapa</button>
+  <button id="tabHuespedes" onclick="showTab('huespedes')">Huéspedes</button>
+  <button id="tabAjustes" onclick="showTab('ajustes')">Ajustes</button>
+</nav>
+<main>
+  <!-- HABITACIONES -->
+  <section id="view-habitaciones">
+    <div class="summary">
+      <div class="sum"><b id="sumHabitaciones">0</b><span>habitaciones</span></div>
+      <div class="sum"><b id="sumOcupadasHoy">0</b><span>ocupadas hoy</span></div>
+      <div class="sum"><b id="sumReservas">0</b><span>reservas</span></div>
+    </div>
+    <div class="card">
+      <h2>Habitaciones</h2>
+      <div id="listaHabitaciones"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar habitación</h2>
+      <form id="formHabitacion">
+        <div class="row">
+          <div><label for="habNumero">Número</label><input id="habNumero" required placeholder="Ej. 107"></div>
+          <div><label for="habTipo">Tipo</label>
+            <select id="habTipo"><option>Sencilla</option><option>Doble</option><option>Familiar</option><option>Suite</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="habCapacidad">Capacidad (personas)</label><input id="habCapacidad" type="number" min="1" max="10" required placeholder="Ej. 2"></div>
+          <div><label for="habPrecio">Precio por noche (MXN)</label><input id="habPrecio" type="number" min="0" required placeholder="Ej. 850"></div>
+        </div>
+        <label for="habLimpieza">Estado de limpieza</label>
+        <select id="habLimpieza"><option value="limpia">Limpia</option><option value="por-limpiar">Por limpiar</option><option value="en-limpieza">En limpieza</option><option value="mantenimiento">Mantenimiento</option></select>
+        <button class="btn" type="submit">Guardar habitación</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- RESERVAS -->
+  <section id="view-reservas" class="hidden">
+    <div class="card">
+      <h2>Reservas</h2>
+      <div id="listaReservas"></div>
+    </div>
+    <div class="card">
+      <h2>Nueva reserva</h2>
+      <form id="formReserva">
+        <label for="resHuesped">Huésped</label>
+        <select id="resHuesped"></select>
+        <label for="resHabitacion">Habitación</label>
+        <select id="resHabitacion"></select>
+        <div class="row">
+          <div><label for="resEntrada">Entrada</label><input id="resEntrada" type="date" required></div>
+          <div><label for="resSalida">Salida</label><input id="resSalida" type="date" required></div>
+        </div>
+        <label for="resPersonas">Personas</label>
+        <input id="resPersonas" type="number" min="1" max="10" required placeholder="Ej. 2">
+        <button class="btn" type="submit">Guardar reserva</button>
+        <p class="hint">Check-in a partir de las 15:00 · Check-out hasta las 12:00 · Cancelación sin costo hasta 48 h antes.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAPA DE OCUPACIÓN -->
+  <section id="view-mapa" class="hidden">
+    <div class="card">
+      <h2>Mapa de ocupación</h2>
+      <label for="mapaFecha">Desde</label>
+      <input id="mapaFecha" type="date">
+      <div class="mapwrap" style="margin-top:14px">
+        <div id="mapa" class="mapa"></div>
+      </div>
+      <p class="scroll-hint" id="mapScrollHint">← Desliza para ver los 7 días →</p>
+      <div class="leyenda">
+        <span><i style="background:#dcfce7"></i>Libre</span>
+        <span><i style="background:#dbeafe"></i>Ocupada</span>
+        <span><i style="background:#fef3c7"></i>Limpieza</span>
+        <span><i style="background:#e5e7eb"></i>Mantenimiento</span>
+      </div>
+      <p class="hint">La rejilla muestra los próximos 7 días. El cuarto ocupado se marca por su reserva; el estado de limpieza se actualiza abajo, en la lista de cuartos.</p>
+    </div>
+    <div class="card">
+      <h2>Limpieza por cuarto</h2>
+      <div id="listaLimpieza"></div>
+    </div>
+  </section>
+
+  <!-- HUÉSPEDES -->
+  <section id="view-huespedes" class="hidden">
+    <div class="card">
+      <h2>Huéspedes</h2>
+      <div id="listaHuespedes"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar huésped</h2>
+      <form id="formHuesped">
+        <label for="hueNombre">Nombre del huésped</label>
+        <input id="hueNombre" required placeholder="Ej. Sofía Ruiz">
+        <div class="row">
+          <div><label for="hueTelefono">Teléfono (WhatsApp)</label><input id="hueTelefono" inputmode="tel" required placeholder="Ej. 3311223344"></div>
+          <div><label for="hueCorreo">Correo</label><input id="hueCorreo" type="email" placeholder="Ej. sofia@correo.com"></div>
+        </div>
+        <label for="hueNotas">Notas</label>
+        <textarea id="hueNotas" rows="2" placeholder="Ej. Llega de madrugada, dejar llave en recepción."></textarea>
+        <button class="btn" type="submit">Guardar huésped</button>
+        <p class="hint">El teléfono se usa solo para avisos de reserva y check-in.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- AJUSTES / PRIVACIDAD -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2>Nombre del negocio</h2>
+      <label for="bizNameInput">Nombre que aparece en el encabezado y en los mensajes</label>
+      <input id="bizNameInput" placeholder="Hotel Mar y Sol">
+      <button class="btn" id="btnGuardarNombre" type="button">Guardar nombre</button>
+      <p class="msg" id="ajustesMsg"></p>
+    </div>
+    <div class="card" id="privacidad">
+      <h2>Privacidad</h2>
+      <div class="priv">
+        <p><b>Qué datos se guardan:</b> solo las habitaciones, reservas,
+        huéspedes y estados de limpieza que tú registras en esta app, y el
+        nombre de tu negocio.</p>
+        <p><b>Dónde se guardan:</b> únicamente en este equipo, en el
+        almacenamiento local del navegador. No hay servidor, no hay cuentas y
+        ningún dato sale de tu equipo salvo los mensajes de WhatsApp que tú
+        decides enviar.</p>
+        <p><b>Datos de demostración:</b> al abrir la app por primera vez
+        verás habitaciones, reservas y huéspedes de ejemplo: son datos
+        ficticios, solo para mostrar cómo funciona. Si pulsas "Borrar mis
+        datos", tus datos reales se borran por completo de este equipo; al
+        volver a abrir la app solo se vuelven a mostrar los datos de ejemplo,
+        para que veas cómo funciona la app.</p>
+        <p><b>Contacto:</b> Miguel Ángel González,
+        miguelg75@hotmail.com. Vendedor del agente y de la app, con 30 años de
+        experiencia como analista programador.</p>
+      </div>
+      <button class="btn danger" id="btnBorrarDatos" type="button">Borrar mis datos</button>
+      <p class="hint">Borra TODOS los datos de esta app de este equipo: habitaciones, reservas, huéspedes, limpieza y nombre del negocio. Esta acción no se puede deshacer.</p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY = 'app_hotel_v1';
+
+function seed(){
+  return {
+    bizName: 'Hotel Mar y Sol',
+    habitaciones: [
+      {id:'h101', numero:'101', tipo:'Doble', capacidad:2, precio:850, limpieza:'limpia'},
+      {id:'h102', numero:'102', tipo:'Doble', capacidad:2, precio:850, limpieza:'por-limpiar'},
+      {id:'h103', numero:'103', tipo:'Sencilla', capacidad:1, precio:600, limpieza:'limpia'},
+      {id:'h104', numero:'104', tipo:'Familiar', capacidad:4, precio:1400, limpieza:'limpia'},
+      {id:'h105', numero:'105', tipo:'Suite', capacidad:2, precio:1800, limpieza:'limpia'},
+      {id:'h106', numero:'106', tipo:'Doble', capacidad:2, precio:850, limpieza:'mantenimiento'}
+    ],
+    huespedes: [
+      {id:'g1', nombre:'Laura Gómez', telefono:'3311223344', correo:'laura@correo.com', notas:'Llega de madrugada, dejar llave en recepción.'},
+      {id:'g2', nombre:'Carlos Mendoza', telefono:'3322334455', correo:'carlos@correo.com', notas:''},
+      {id:'g3', nombre:'Ana Ruiz', telefono:'3333445566', correo:'ana@correo.com', notas:'Viaja con un niño de 4 años.'}
+    ],
+    reservas: [
+      {id:'r1', folio:'RES-0001', huespedId:'g1', habitacionId:'h101', entrada:'2026-12-06', salida:'2026-12-09', personas:2, estado:'Reservada'},
+      {id:'r2', folio:'RES-0002', huespedId:'g2', habitacionId:'h104', entrada:'2026-12-05', salida:'2026-12-08', personas:4, estado:'Check-in'},
+      {id:'r3', folio:'RES-0003', huespedId:'g3', habitacionId:'h103', entrada:'2026-12-10', salida:'2026-12-12', personas:1, estado:'Reservada'}
+    ]
+  };
+}
+
+function estadoValido(s){
+  if (!s || typeof s !== 'object') return false;
+  if (typeof s.bizName !== 'string') return false;
+  if (!Array.isArray(s.habitaciones) || !Array.isArray(s.huespedes) || !Array.isArray(s.reservas)) return false;
+  var limpios = ['limpia','por-limpiar','en-limpieza','mantenimiento'];
+  for (var i=0;i<s.habitaciones.length;i++){
+    var h = s.habitaciones[i];
+    if (!h || typeof h.id !== 'string' || typeof h.numero !== 'string' || typeof h.tipo !== 'string') return false;
+    if (typeof h.capacidad !== 'number' || typeof h.precio !== 'number') return false;
+    if (limpios.indexOf(h.limpieza) === -1) return false;
+  }
+  for (var j=0;j<s.huespedes.length;j++){
+    var g = s.huespedes[j];
+    if (!g || typeof g.id !== 'string' || typeof g.nombre !== 'string' || typeof g.telefono !== 'string') return false;
+  }
+  for (var k=0;k<s.reservas.length;k++){
+    var r = s.reservas[k];
+    if (!r || typeof r.id !== 'string' || typeof r.huespedId !== 'string' || typeof r.habitacionId !== 'string') return false;
+    if (typeof r.entrada !== 'string' || typeof r.salida !== 'string' || typeof r.personas !== 'number' || typeof r.estado !== 'string') return false;
+  }
+  return true;
+}
+
+/* ¿El estado llegó a guardarse alguna vez? Si el guardado inicial falló
+   (storage lleno o bloqueado), la clave no existe pero el estado en memoria
+   sigue siendo válido: otra pestaña no pudo haberlo borrado. Solo cuando
+   algo se guardó antes, una clave ausente significa "borrado en otra
+   pestaña" y se parte de un estado vacío. */
+var persisted = false;
+function loadState(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    return estadoValido(s) ? s : null;
+  } catch (e) { return null; }
+}
+/* Relee el storage antes de escribir: si otra pestaña guardó mientras tanto,
+   sus cambios no se pierden. Si la clave ya no existe (datos borrados en
+   otra pestaña), se parte de un estado vacío. */
+function reloadFromStorage(){
+  var s = loadState();
+  if (s){ state = s; }
+  else if (window.localStorage.getItem(KEY) === null && persisted){
+    state = {bizName:'', habitaciones:[], huespedes:[], reservas:[]};
+  }
+  window.state = state;
+}
+
+var state = loadState();
+if (!state){ state = seed(); save(); }
+window.state = state;
+
+function save(){
+  try {
+    var data = JSON.stringify(state);
+    window.localStorage.setItem(KEY, data);
+    var leido = window.localStorage.getItem(KEY);
+    if (leido !== data) throw new Error('la lectura de verificación no coincide con lo guardado');
+    persisted = true;
+    window.state = state;
+    return true;
+  } catch (e) {
+    window.alert('No se pudo guardar los datos. Inténtalo de nuevo; si sigue fallando, revisa el espacio del navegador.');
+    return false;
+  }
+}
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function hoyISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtFecha(iso){
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function fmtFechaCorta(iso){
+  var p = iso.split('-');
+  return p[2] + '/' + p[1];
+}
+function sumarDias(iso, n){
+  var d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function habPorId(id){
+  for (var i=0;i<state.habitaciones.length;i++){ if (state.habitaciones[i].id===id) return state.habitaciones[i]; }
+  return null;
+}
+function huespedPorId(id){
+  for (var i=0;i<state.huespedes.length;i++){ if (state.huespedes[i].id===id) return state.huespedes[i]; }
+  return null;
+}
+function reservaPorId(id){
+  for (var i=0;i<state.reservas.length;i++){ if (state.reservas[i].id===id) return state.reservas[i]; }
+  return null;
+}
+/* El siguiente folio se calcula siempre desde el MÁXIMO folio existente
+   en el storage (releído antes), nunca desde un contador en memoria: así
+   dos pestañas no duplican folios ni pierden reservas. */
+function siguienteFolio(){
+  reloadFromStorage();
+  var max = 0;
+  state.reservas.forEach(function(r){
+    var m = /^RES-(\d+)$/.exec(r.folio || '');
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return 'RES-' + String(max + 1).padStart(4, '0');
+}
+/* Teléfono mexicano válido: 10 dígitos. Acepta "3311223344",
+   "+52 33 1122 3344" (52 + 10 dígitos) y "521 33..." (móvil, 521 + 10).
+   Rechaza "044..." (clave de larga distancia, no es parte del número),
+   números cortos o con letras: devuelve null y el llamador NO arma wa.me. */
+function normalizarTelefono(t){
+  var d = String(t||'').replace(/\D/g,'');
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  else if (d.length !== 10) return null;
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+}
+function waUrl(telefono, mensaje){
+  var n = normalizarTelefono(telefono);
+  if (!n) return null;
+  return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(mensaje);
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function badge(txt, cls){
+  return el('span', 'badge ' + cls, txt);
+}
+function btnSm(txt, cls, fn){
+  var b = el('button', 'btn sm ' + (cls||''), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function clearBox(node){ while (node.firstChild) node.removeChild(node.firstChild); }
+function estadoBadgeLimpieza(l){
+  if (l === 'limpia') return badge('Limpia', 'b-ok');
+  if (l === 'por-limpiar') return badge('Por limpiar', 'b-warn');
+  if (l === 'en-limpieza') return badge('En limpieza', 'b-pend');
+  return badge('Mantenimiento', 'b-mant');
+}
+function limpiezaTxt(l){
+  if (l === 'limpia') return 'Limpia';
+  if (l === 'por-limpiar') return 'Por limpiar';
+  if (l === 'en-limpieza') return 'En limpieza';
+  return 'Mantenimiento';
+}
+function estadoReservaBadge(e){
+  if (e === 'Reservada') return badge('Reservada', 'b-pend');
+  if (e === 'Check-in') return badge('Check-in', 'b-conf');
+  if (e === 'Check-out') return badge('Check-out', 'b-info');
+  return badge('Cancelada', 'b-canc');
+}
+function reservaOcupa(r, fechaISO){
+  if (r.estado !== 'Reservada' && r.estado !== 'Check-in') return false;
+  return r.entrada <= fechaISO && fechaISO < r.salida;
+}
+function estadoCelda(hab, fechaISO){
+  // La reserva vigente manda: el mantenimiento nunca tapa la ocupación.
+  for (var i=0;i<state.reservas.length;i++){
+    var r = state.reservas[i];
+    if (r.habitacionId === hab.id && reservaOcupa(r, fechaISO)) return 'ocupada';
+  }
+  if (hab.limpieza === 'mantenimiento') return 'mantenimiento';
+  // La limpieza es el estado de hoy: no se pinta en los demás días.
+  if ((hab.limpieza === 'por-limpiar' || hab.limpieza === 'en-limpieza') && fechaISO === hoyISO()) return 'limpieza';
+  return 'libre';
+}
+function celdaTxt(e){
+  if (e === 'libre') return 'Libre';
+  if (e === 'ocupada') return 'Ocupada';
+  if (e === 'limpieza') return 'Limpieza';
+  return 'Mantto.';
+}
+function totalReserva(r){
+  var hab = habPorId(r.habitacionId);
+  if (!hab) return 0;
+  var d1 = new Date(r.entrada + 'T00:00:00');
+  var d2 = new Date(r.salida + 'T00:00:00');
+  var noches = Math.max(0, Math.round((d2 - d1) / 86400000));
+  return noches * hab.precio;
+}
+function fmtMXN(n){ return '$' + Number(n).toLocaleString('es-MX') + ' MXN'; }
+function pers(n){ return n === 1 ? '1 persona' : n + ' personas'; }
+
+/* ---- Render ---- */
+function renderResumen(){
+  document.getElementById('sumHabitaciones').textContent = String(state.habitaciones.length);
+  var hoy = hoyISO();
+  var ocup = 0;
+  state.habitaciones.forEach(function(h){
+    if (estadoCelda(h, hoy) === 'ocupada') ocup++;
+  });
+  document.getElementById('sumOcupadasHoy').textContent = String(ocup);
+  var activas = 0;
+  state.reservas.forEach(function(r){ if (r.estado === 'Reservada' || r.estado === 'Check-in') activas++; });
+  document.getElementById('sumReservas').textContent = String(activas);
+}
+function fillSelectHuespedes(sel){
+  clearBox(sel);
+  state.huespedes.forEach(function(g){
+    var o = el('option', null, g.nombre + ' — ' + g.telefono);
+    o.value = g.id;
+    sel.appendChild(o);
+  });
+}
+function fillSelectHabitaciones(sel){
+  clearBox(sel);
+  state.habitaciones.forEach(function(h){
+    var o = el('option', null, 'Hab. ' + h.numero + ' · ' + h.tipo + ' · ' + fmtMXN(h.precio) + '/noche' + (h.limpieza === 'mantenimiento' ? ' · En mantenimiento' : ''));
+    o.value = h.id;
+    sel.appendChild(o);
+  });
+}
+function renderHabitaciones(){
+  var box = document.getElementById('listaHabitaciones');
+  clearBox(box);
+  if (!state.habitaciones.length){ box.appendChild(el('p','empty','Aún no hay habitaciones registradas. Agrega la primera con el formulario de abajo.')); return; }
+  state.habitaciones.forEach(function(h){
+    var card = el('div','habitacion');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', 'Hab. ' + h.numero + ' · ' + h.tipo));
+    top.appendChild(estadoBadgeLimpieza(h.limpieza));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Capacidad: ' + pers(h.capacidad) + ' · Precio: ' + fmtMXN(h.precio) + ' por noche'));
+    card.appendChild(btnSm('Ver en el mapa', 'gold', function(){
+      showTab('mapa');
+      renderMapa();
+    }));
+    box.appendChild(card);
+  });
+}
+function renderReservas(){
+  var box = document.getElementById('listaReservas');
+  clearBox(box);
+  if (!state.reservas.length){ box.appendChild(el('p','empty','Aún no hay reservas.')); return; }
+  state.reservas.forEach(function(r){
+    var g = huespedPorId(r.huespedId);
+    var h = habPorId(r.habitacionId);
+    var row = el('div','reserva');
+    var top = el('div','top');
+    top.appendChild(el('div','time', fmtFecha(r.entrada) + ' → ' + fmtFecha(r.salida)));
+    top.appendChild(estadoReservaBadge(r.estado));
+    row.appendChild(top);
+    row.appendChild(el('div','meta', 'Huésped: ' + (g ? g.nombre : '—') + ' · Hab. ' + (h ? h.numero + ' (' + h.tipo + ')' : '—')));
+    row.appendChild(el('div','meta', (r.folio ? 'Folio ' + r.folio + ' · ' : '') + pers(r.personas) + ' · Total: ' + fmtMXN(totalReserva(r))));
+    if (r.estado === 'Reservada'){
+      row.appendChild(btnSm('Check-in', '', function(){
+        reloadFromStorage();
+        var actual = reservaPorId(r.id);
+        if (!actual){ renderAll(); return; }
+        var prev = actual.estado; actual.estado='Check-in';
+        if (!save()){ actual.estado = prev; renderAll(); return; }
+        renderAll();
+      }));
+    }
+    if (r.estado === 'Check-in'){
+      row.appendChild(btnSm('Check-out', 'gold', function(){
+        reloadFromStorage();
+        var actual = reservaPorId(r.id);
+        if (!actual){ renderAll(); return; }
+        var hab = habPorId(actual.habitacionId);
+        var prev = actual.estado; actual.estado='Check-out';
+        var prevLimp = hab ? hab.limpieza : null;
+        if (hab) hab.limpieza = 'por-limpiar';
+        if (!save()){ actual.estado = prev; if (hab) hab.limpieza = prevLimp; renderAll(); return; }
+        renderAll();
+      }));
+    }
+    if (r.estado === 'Reservada' || r.estado === 'Check-in'){
+      row.appendChild(btnSm('Cancelar', 'danger', function(){
+        reloadFromStorage();
+        var actual = reservaPorId(r.id);
+        if (!actual){ renderAll(); return; }
+        var prev = actual.estado; actual.estado='Cancelada';
+        if (!save()){ actual.estado = prev; renderAll(); return; }
+        renderAll();
+      }));
+    }
+    if (r.estado === 'Cancelada'){
+      row.appendChild(btnSm('Aviso de cancelación', 'danger', function(){
+        reloadFromStorage();
+        var gg = huespedPorId(r.huespedId);
+        var hh = habPorId(r.habitacionId);
+        if (!gg) return;
+        var url = waUrl(gg.telefono, 'Hola ' + gg.nombre + ', tu reserva en ' + state.bizName + ' quedó cancelada: Hab. ' + (hh ? hh.numero : '') + ' del ' + fmtFecha(r.entrada) + ' al ' + fmtFecha(r.salida) + '. Si fue un error o quieres reservar de nuevo, escríbenos.');
+        if (!url){ window.alert('El teléfono de ' + gg.nombre + ' no es válido. Revisa su ficha antes de avisarle por WhatsApp.'); return; }
+        window.open(url, '_blank');
+      }));
+    } else if (r.estado === 'Reservada' || r.estado === 'Check-in'){
+      row.appendChild(btnSm('Aviso por WhatsApp', 'wa', function(){
+        reloadFromStorage();
+        var gg = huespedPorId(r.huespedId);
+        var hh = habPorId(r.habitacionId);
+        if (!gg) return;
+        var url = waUrl(gg.telefono, 'Hola ' + gg.nombre + ', tu reserva en ' + state.bizName + ' está confirmada: Hab. ' + (hh ? hh.numero : '') + ' del ' + fmtFecha(r.entrada) + ' al ' + fmtFecha(r.salida) + ', ' + pers(r.personas) + ', total ' + fmtMXN(totalReserva(r)) + '. Check-in a partir de las 15:00. ¡Te esperamos!');
+        if (!url){ window.alert('El teléfono de ' + gg.nombre + ' no es válido. Revisa su ficha antes de avisarle por WhatsApp.'); return; }
+        window.open(url, '_blank');
+      }));
+    }
+    box.appendChild(row);
+  });
+}
+function renderHuespedes(){
+  var box = document.getElementById('listaHuespedes');
+  clearBox(box);
+  if (!state.huespedes.length){ box.appendChild(el('p','empty','Aún no hay huéspedes registrados.')); return; }
+  state.huespedes.forEach(function(g){
+    var card = el('div','huesped');
+    var top = el('div','top');
+    top.appendChild(el('div','nm', g.nombre));
+    card.appendChild(top);
+    card.appendChild(el('div','meta', 'Tel: ' + g.telefono + (g.correo ? ' · ' + g.correo : '')));
+    if (g.notas) card.appendChild(el('div','meta', 'Notas: ' + g.notas));
+    card.appendChild(btnSm('WhatsApp', 'wa', function(){
+      reloadFromStorage();
+      var gg = huespedPorId(g.id) || g;
+      var url = waUrl(gg.telefono, 'Hola ' + gg.nombre + ', le escribe ' + state.bizName + '.');
+      if (!url){ window.alert('El teléfono de ' + gg.nombre + ' no es válido. Revisa su ficha antes de escribirle por WhatsApp.'); return; }
+      window.open(url, '_blank');
+    }));
+    box.appendChild(card);
+  });
+}
+function renderMapa(){
+  var box = document.getElementById('mapa');
+  clearBox(box);
+  var desde = document.getElementById('mapaFecha').value || hoyISO();
+  var dias = [];
+  for (var d=0; d<7; d++) dias.push(sumarDias(desde, d));
+  box.appendChild(el('div','celda head','Cuarto'));
+  dias.forEach(function(f){
+    box.appendChild(el('div','celda head', fmtFechaCorta(f)));
+  });
+  state.habitaciones.forEach(function(h){
+    var roomCell = el('div','celda room', 'Hab. ' + h.numero);
+    box.appendChild(roomCell);
+    dias.forEach(function(f){
+      var est = estadoCelda(h, f);
+      var c = el('div', 'celda ' + est, celdaTxt(est));
+      c.setAttribute('data-habitacion', h.numero);
+      c.setAttribute('data-fecha', f);
+      c.setAttribute('data-estado', est);
+      box.appendChild(c);
+    });
+  });
+}
+function renderLimpieza(){
+  var box = document.getElementById('listaLimpieza');
+  clearBox(box);
+  if (!state.habitaciones.length){ box.appendChild(el('p','empty','Sin habitaciones para limpiar.')); return; }
+  state.habitaciones.forEach(function(h){
+    var row = el('div','limpieza-row');
+    row.appendChild(el('label', null, 'Hab. ' + h.numero + ' (' + h.tipo + ')'));
+    var sel = document.createElement('select');
+    sel.id = 'limpieza-' + h.id;
+    ['limpia','por-limpiar','en-limpieza','mantenimiento'].forEach(function(v){
+      var o = el('option', null, limpiezaTxt(v));
+      o.value = v;
+      if (v === h.limpieza) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function(){
+      reloadFromStorage();
+      var actual = habPorId(h.id);
+      if (!actual){ renderAll(); return; }
+      var prev = actual.limpieza;
+      actual.limpieza = sel.value;
+      if (!save()){ actual.limpieza = prev; renderAll(); return; }
+      renderAll();
+    });
+    row.appendChild(sel);
+    box.appendChild(row);
+  });
+}
+function renderAll(){
+  document.getElementById('bizNameHead').textContent = state.bizName || 'Mi Hotel';
+  document.getElementById('bizNameInput').value = state.bizName || '';
+  if (!document.getElementById('mapaFecha').value) document.getElementById('mapaFecha').value = hoyISO();
+  fillSelectHuespedes(document.getElementById('resHuesped'));
+  fillSelectHabitaciones(document.getElementById('resHabitacion'));
+  renderResumen();
+  renderHabitaciones();
+  renderReservas();
+  renderHuespedes();
+  renderMapa();
+  renderLimpieza();
+}
+window.showTab = function(tab){
+  ['habitaciones','reservas','mapa','huespedes','ajustes'].forEach(function(t){
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    var b = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (b) b.classList.toggle('on', t === tab);
+  });
+};
+
+/* ---- Formularios ---- */
+document.getElementById('formHabitacion').addEventListener('submit', function(e){
+  e.preventDefault();
+  reloadFromStorage();
+  var numero = document.getElementById('habNumero').value.trim();
+  var cap = parseInt(document.getElementById('habCapacidad').value, 10);
+  var precio = parseInt(document.getElementById('habPrecio').value, 10);
+  if (!numero || !cap || cap < 1 || isNaN(precio) || precio < 0){ window.alert('Completa número, capacidad y precio por noche.'); return; }
+  for (var i=0;i<state.habitaciones.length;i++){
+    if (state.habitaciones[i].numero === numero){ window.alert('Ya existe una habitación con ese número.'); return; }
+  }
+  var nuevaHab = {
+    id: uid('h'), numero: numero,
+    tipo: document.getElementById('habTipo').value,
+    capacidad: cap, precio: precio,
+    limpieza: document.getElementById('habLimpieza').value
+  };
+  state.habitaciones.push(nuevaHab);
+  if (!save()){ state.habitaciones.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Habitación guardada: ' + numero);
+});
+document.getElementById('formReserva').addEventListener('submit', function(e){
+  e.preventDefault();
+  reloadFromStorage();
+  var hid = document.getElementById('resHuesped').value;
+  var habId = document.getElementById('resHabitacion').value;
+  var entrada = document.getElementById('resEntrada').value;
+  var salida = document.getElementById('resSalida').value;
+  var personas = parseInt(document.getElementById('resPersonas').value, 10);
+  if (!hid || !habId || !entrada || !salida || !personas || personas < 1){ window.alert('Completa huésped, habitación, fechas y personas.'); return; }
+  if (salida <= entrada){ window.alert('La salida debe ser después de la entrada.'); return; }
+  var habRes = habPorId(habId);
+  if (habRes && habRes.limpieza === 'mantenimiento'){ window.alert('Esa habitación está en mantenimiento y no se puede reservar.'); return; }
+  if (habRes && personas > habRes.capacidad){ window.alert('Esa habitación admite máximo ' + pers(habRes.capacidad) + '.'); return; }
+  for (var i=0;i<state.reservas.length;i++){
+    var r = state.reservas[i];
+    if (r.habitacionId === habId && (r.estado === 'Reservada' || r.estado === 'Check-in') && entrada < r.salida && r.entrada < salida){
+      window.alert('Esa habitación ya está ocupada en esas fechas. Revisa el mapa de ocupación.');
+      return;
+    }
+  }
+  var nuevaRes = {id: uid('r'), folio: siguienteFolio(), huespedId: hid, habitacionId: habId, entrada: entrada, salida: salida, personas: personas, estado:'Reservada'};
+  state.reservas.push(nuevaRes);
+  if (!save()){ state.reservas.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Reserva guardada.');
+});
+document.getElementById('formHuesped').addEventListener('submit', function(e){
+  e.preventDefault();
+  reloadFromStorage();
+  var nombre = document.getElementById('hueNombre').value.trim();
+  var tel = document.getElementById('hueTelefono').value.trim();
+  if (!nombre || !tel){ window.alert('Completa nombre y teléfono del huésped.'); return; }
+  var telNorm = normalizarTelefono(tel);
+  if (!telNorm){ window.alert('Teléfono no válido. Escribe un teléfono mexicano de 10 dígitos (ej. 3311223344, con o sin +52). No se guardó el huésped.'); return; }
+  var nuevoHue = {
+    id: uid('g'), nombre: nombre, telefono: telNorm,
+    correo: document.getElementById('hueCorreo').value.trim(),
+    notas: document.getElementById('hueNotas').value.trim()
+  };
+  state.huespedes.push(nuevoHue);
+  if (!save()){ state.huespedes.pop(); renderAll(); return; }
+  renderAll();
+  e.target.reset();
+  window.alert('Huésped guardado: ' + nombre);
+});
+
+/* ---- Mapa: cambio de fecha ---- */
+document.getElementById('mapaFecha').addEventListener('change', renderMapa);
+
+/* ---- Ajustes: nombre y borrar datos ---- */
+document.getElementById('btnGuardarNombre').addEventListener('click', function(){
+  var v = document.getElementById('bizNameInput').value.trim();
+  if (!v){ window.alert('Escribe el nombre del negocio.'); return; }
+  reloadFromStorage();
+  var prevNombre = state.bizName;
+  state.bizName = v;
+  if (!save()){ state.bizName = prevNombre; renderAll(); return; }
+  renderAll();
+  document.getElementById('ajustesMsg').textContent = 'Nombre guardado: ' + v;
+});
+document.getElementById('btnBorrarDatos').addEventListener('click', function(){
+  if (!window.confirm('¿Borrar TODOS los datos de esta app (habitaciones, reservas, huéspedes y limpieza)? Esta acción no se puede deshacer.')) return;
+  var keys = [];
+  for (var i=0;i<window.localStorage.length;i++){ var k = window.localStorage.key(i); if (k && k.indexOf('app_hotel') === 0) keys.push(k); }
+  keys.forEach(function(k){ window.localStorage.removeItem(k); });
+  state = {bizName:'', habitaciones:[], huespedes:[], reservas:[]};
+  window.state = state;
+  renderAll();
+  window.alert('Datos borrados. La app quedó vacía.');
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
