@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RyoNbbND92TBuwoiIl5FET+HInjW2ClqKXQm+z5B0w4=' 'sha256-CSbzODBkzgzr7I3R+TvRZPs4FdK0yMDpi1xMA5sMt6w='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#6a3df0"><title>TiendaTotal — Tu tienda en línea</title>
+<style>:root{--c1:#0b6e4f;--c2:#1fa37a;--ac:#f2a900;--bg:#f3f6f8;--card:#fff;--tx:#17212b;--mu:#5d6b7a;--bd:#dfe6ec;--bad:#c0392b;--ok:#1e8e5a;--warn:#c98a00;--r:16px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:70px}
+#app{max-width:880px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.brand{display:flex;align-items:center;gap:11px}.brand b{font-size:19px;display:block;letter-spacing:.2px}.brand small{opacity:.9;display:block;font-size:12px;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{font-size:30px;background:rgba(255,255,255,.18);width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.conn{font-size:11px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.2)}.conn.off{background:#fff;color:#8a5a00}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 4px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 82%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 13px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+main{padding:8px 12px 20px}
+.tabtitle{font-size:22px;margin:8px 4px 4px}
+.hero{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-radius:var(--r);padding:18px;margin:6px 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.14)}.hero h2{margin:0 0 4px;font-size:20px}.hero p{margin:0;opacity:.92}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:var(--r);padding:13px;border:1px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.04)}.kpi .kv{font-size:22px;font-weight:800;color:var(--c1)}.kpi .kl{font-size:12.5px;color:var(--mu);font-weight:600}.kpi .ks{font-size:12px;color:var(--mu);margin-top:2px}
+.kpi.warn .kv{color:var(--warn)}.kpi.bad .kv{color:var(--bad)}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.sec h2{margin:0;font-size:17px}.sec h3{margin:4px 0 10px;font-size:15px}
+.sechead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sechead h2{flex:1}
+.badge{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;color:var(--mu)}
+.hint{color:var(--mu);font-size:13px;margin:2px 0 8px}.warn{color:var(--warn);font-weight:600}
+.vacio{color:var(--mu);text-align:center;padding:14px 4px}
+.card{border:1px solid var(--bd);border-radius:14px;padding:11px 12px;margin:9px 0;background:#fff}
+.cardtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cardtop strong{flex:1 1 150px;font-size:15.5px}
+.sub{color:var(--mu);font-size:13.5px;margin-top:2px;word-break:break-word}
+.chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#e9eef2;color:#40505f}.chip.ok{background:#dff4e8;color:#17714a}.chip.warn{background:#fff1cc;color:#8a5a00}.chip.bad{background:#fde3e0;color:#a52a1f}.chip.info{background:#dcecff;color:#1b4f9c}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btn{border:0;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-weight:700;border-radius:12px;padding:11px 15px;font-size:14.5px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sm{padding:7px 11px;font-size:13px;min-height:34px;border-radius:10px}.btn.sec{background:#fff;color:var(--c1);border:1.5px solid var(--c1)}.btn.bad{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}.btn.wa{background:#1fa855;color:#fff;border:0}
+.btn:disabled{opacity:.5}.btn:active{transform:scale(.98)}
+.tile{background:#fff;color:var(--tx);border:1px solid var(--bd);text-align:left;justify-content:flex-start;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.modgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.form{background:#f8fafb;border:1px dashed var(--c2);border-radius:14px;padding:12px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--mu)}.fld.wide{grid-column:1/-1}
+input[type=text],input[type=number],input[type=tel],input[type=date],input[type=search],select,textarea{width:100%;font:inherit;padding:10px 11px;border:1.5px solid var(--bd);border-radius:11px;background:#fff;color:var(--tx);min-height:42px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c2);border-color:var(--c2)}
+input[type=checkbox]{width:22px;height:22px}
+.search{margin:6px 0}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.detalle{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
+.file{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.filebtn{position:relative;cursor:pointer}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0}.foto{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--bd)}.fotos figure{margin:0;font-size:11.5px;color:var(--mu)}.sinfoto{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#eef2f5;border-radius:10px;color:var(--mu);font-size:12px}
+.firma{width:100%;max-width:520px;height:auto;border:2px dashed var(--c1);border-radius:12px;background:#fff;display:block}
+.firmaimg{max-width:260px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.peligro{border-color:#f0b9b3;background:#fff8f7}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,40px);background:#17212b;color:#fff;padding:11px 16px;border-radius:12px;max-width:92vw;opacity:0;transition:.25s;z-index:50;font-size:14px;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:#a52a1f}
+.foot{text-align:center;color:var(--mu);font-size:11.5px;padding:10px 12px 20px}
+.barra{height:10px;border-radius:99px;background:#e6ecf0;overflow:hidden}.barra>i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}.t th,.t td{padding:6px 7px;border-bottom:1px solid var(--bd);text-align:left}.t th{color:var(--mu);font-size:12px}.t td.n,.t th.n{text-align:right}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.7);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}.modal>div{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:420px}
+.visor{height:150px;border-radius:12px;background:#0d1b24;position:relative;overflow:hidden;margin:8px 0}.visor:after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 12px #ff3b30;animation:scan 1.3s infinite alternate}@keyframes scan{from{top:20%}to{top:80%}}
+#printArea{display:none}
+@media print{@page{margin:12mm}body>*{display:none!important}body>#printArea{display:block!important;color:#000;background:#fff}#printArea h1{font-size:20px;margin:0 0 6px}#printArea table{width:100%;border-collapse:collapse;font-size:12px}#printArea th,#printArea td{border:1px solid #999;padding:4px 6px;text-align:left}#printArea img{max-width:240px}}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}.modgrid{grid-template-columns:repeat(3,1fr)}}
+
+.tienda .foto,.tienda .sinfoto{width:100%;height:150px;object-fit:cover;border-radius:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0}.chk input{margin-top:3px}
+
+:root{--c1:#6a3df0;--c2:#c44df0;--ac:#ffb020}</style></head><body>
+<div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="printArea"></div>
+<script>
+/* NÚCLEO COMÚN — apps grandes Miguel (tanda 1). Sin red, sin eval, sin escritura directa del documento. */
+(function () {
+'use strict';
+var C = window.CORE = {};
+var cfg = null, state = null, KEY = '', root = null;
+var ui = { tab: 'panel', edit: {}, filtro: {}, abierto: {} };
+C.log = []; C.errores = [];
+(function () { var pu = Array.prototype.push; C.errores.push = function () { for (var i = 0; i < arguments.length; i++) { try { C.registrarError(arguments[i], 'app'); } catch (e) { } } return pu.apply(this, arguments); }; })();
+
+/* ---------- utilidades ---------- */
+function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+C.uid = uid; C.isObj = isObj;
+C.esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+C.money = function (n) { n = Number(n) || 0; var neg = n < 0; n = Math.abs(n); var p = n.toFixed(2).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (neg ? '-' : '') + '$' + p[0] + '.' + p[1] + ' MXN'; };
+C.now = function () { return new Date(); };
+C.hoy = function () { var d = C.now(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+function validISO(s) { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; }
+C.validISO = validISO;
+C.addDias = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+C.addMeses = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+C.fmtFecha = function (iso) { return validISO(iso) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '—'; };
+C.mes = function (iso) { return typeof iso === 'string' ? iso.slice(0, 7) : ''; };
+C.pct = function (n) { return (Math.round(n * 10) / 10) + ' %'; };
+C.sum = function (arr, f) { var t = 0; for (var i = 0; i < arr.length; i++) t += Number(f ? f(arr[i]) : arr[i]) || 0; return Math.round(t * 100) / 100; };
+C.r2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
+
+function el(tag, a, kids) {
+  var e = document.createElement(tag); a = a || {};
+  for (var k in a) {
+    if (!Object.prototype.hasOwnProperty.call(a, k)) continue;
+    var v = a[k];
+    if (k === 'text') e.textContent = v;
+    else if (k === 'cls') e.className = v;
+    else if (k === 'on') { for (var ev in v) e.addEventListener(ev, v[ev]); }
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked') e.checked = !!v;
+    else if (k === 'disabled') e.disabled = !!v;
+    else if (v !== false && v != null) e.setAttribute(k, String(v));
+  }
+  (kids || []).forEach(function (c) { if (c == null) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+C.el = el;
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+C.clear = clear;
+
+/* ---------- avisos ---------- */
+C.toast = function (msg, error) {
+  if (C._replay) return;
+  C.ultimoMensaje = msg; C.log.push((error ? 'ERR: ' : '') + msg);
+  var t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.className = 'toast show' + (error ? ' err' : '');
+  clearTimeout(C._tt); C._tt = setTimeout(function () { t.className = 'toast'; }, 4200);
+};
+function fail(msg) { throw { msgFail: msg }; }
+C.fail = fail;
+
+/* ---------- teléfonos / WhatsApp ---------- */
+C.normalizarTelefono = function (t) {
+  if (t == null) return null;
+  var raw = String(t).trim(); if (!raw || /[A-Za-z]/.test(raw)) return null;
+  var d = raw.replace(/[\s().\-+]/g, ''); if (!/^\d+$/.test(d)) return null;
+  if (/^04[45]/.test(d)) return null;
+  if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+  else if (d.length === 12 && d.indexOf('52') === 0) d = d.slice(2);
+  if (d.length !== 10 || d.charAt(0) === '0') return null;
+  return d;
+};
+C.waUrl = function (tel, msg) { var n = C.normalizarTelefono(tel); if (!n) return null; return 'https://wa.me/52' + n + '?text=' + encodeURIComponent(msg || ''); };
+function mensajeSensible(msg) { return /\$\s?\d|MXN|USD|saldo|total|adeudo|anticipo|domicilio|direcci[oó]n|📍|\bcalle\b|\bcol\.|\bC\.P\./i.test(msg || ''); }
+function confirmarWa(msg) {
+  if (!mensajeSensible(msg)) return true;
+  return window.confirm('Este mensaje contiene datos personales, de dinero o de domicilio, y se incluirá en el enlace que abre WhatsApp. Revisa el mensaje antes de enviarlo. ¿Abrir WhatsApp?');
+}
+C.wa = function (tel, msg) {
+  var u = C.waUrl(tel, msg);
+  if (!u) { C.toast('El teléfono no es válido: usa 10 dígitos (acepta +52 o 521; no uses 044/045). No se abrió WhatsApp.', true); return false; }
+  var n = C.normalizarTelefono(tel);
+  if (state && Array.isArray(state.demoTel) && state.demoTel.indexOf(n) >= 0) { C.toast('Captura el teléfono real del cliente para enviar por WhatsApp.', true); return false; }
+  if (!confirmarWa(msg)) return false;
+  window.open(u, '_blank', 'noopener'); C.log.push('wa:' + u); return true;
+};
+C.waShare = function (msg) { if (!confirmarWa(msg)) return false; var u = 'https://wa.me/?text=' + encodeURIComponent(msg || ''); window.open(u, '_blank', 'noopener'); C.log.push('wa:' + u); return true; };
+
+/* ---------- imágenes reales ---------- */
+C.tipoImagenPorBytes = function (u8) {
+  if (!u8 || u8.length < 12) return null;
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47 && u8[4] === 0x0D && u8[5] === 0x0A && u8[6] === 0x1A && u8[7] === 0x0A) return 'png';
+  if (u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) return 'jpeg';
+  if (u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x38 && (u8[4] === 0x37 || u8[4] === 0x39) && u8[5] === 0x61) return 'gif';
+  if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 && u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50) return 'webp';
+  return null;
+};
+function b64bytes(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+C.dataUrlEsImagenReal = function (s) {
+  if (typeof s !== 'string' || s.length > 1500000 || s.length < 40) return false;
+  var m = /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+\/]+={0,2})$/.exec(s); if (!m) return false;
+  var b = m[2]; if (b.length % 4 !== 0) return false;
+  try {
+    var head = b64bytes(b.slice(0, 24)); if (C.tipoImagenPorBytes(head) !== m[1]) return false;
+    var tail = b64bytes(b.slice(-16)), n = tail.length;
+    if (m[1] === 'png') { if (!(tail[n - 8] === 0x49 && tail[n - 7] === 0x45 && tail[n - 6] === 0x4E && tail[n - 5] === 0x44)) return false; }
+    else if (m[1] === 'jpeg') { if (!(tail[n - 2] === 0xFF && tail[n - 1] === 0xD9)) return false; }
+    else if (m[1] === 'gif') { if (tail[n - 1] !== 0x3B) return false; }
+    return true;
+  } catch (e) { return false; }
+};
+function validFoto(f) { return isObj(f) && C.dataUrlEsImagenReal(f.img); }
+C.comprimir = function (dataUrl, cb) {
+  var done = false, img = new Image();
+  var t = setTimeout(function () { if (!done) { done = true; cb('No se pudo leer la imagen (tiempo agotado).'); } }, 8000);
+  img.onerror = function () { if (!done) { done = true; clearTimeout(t); cb('La imagen está dañada o no se puede leer.'); } };
+  img.onload = function () {
+    if (done) return; done = true; clearTimeout(t);
+    try {
+      var w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) return cb('La imagen está dañada o no se puede leer.');
+      var k = Math.min(1, 1024 / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; var cx = cv.getContext && cv.getContext('2d');
+      if (!cx) return cb('Este dispositivo no pudo procesar la imagen.');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
+      var out = cv.toDataURL('image/jpeg', 0.82);
+      if (!C.dataUrlEsImagenReal(out)) return cb('No se pudo comprimir la imagen.');
+      cb(null, out);
+    } catch (e) { cb('No se pudo procesar la imagen.'); }
+  };
+  img.src = dataUrl;
+};
+C.fotoDesdeArchivo = function (file, cb) {
+  if (!file) return cb('Elige primero una foto.');
+  if (file.size > 8 * 1024 * 1024) return cb('La foto pesa más de 8 MB.');
+  var fr = new FileReader();
+  fr.onerror = function () { cb('No se pudo leer el archivo.'); };
+  fr.onload = function () {
+    var t; try { t = C.tipoImagenPorBytes(new Uint8Array(fr.result.slice(0, 16))); } catch (e) { t = null; }
+    if (!t || t === 'gif') return cb('El archivo no es una imagen válida (usa JPG, PNG o WebP).');
+    var fr2 = new FileReader();
+    fr2.onerror = function () { cb('No se pudo leer el archivo.'); };
+    fr2.onload = function () { C.comprimir(fr2.result, function (err, url) { if (err) return cb(err); cb(null, { id: uid(), nombre: String(file.name || 'foto').slice(0, 60), fecha: C.hoy(), img: url }); }); };
+    fr2.readAsDataURL(file);
+  };
+  fr.readAsArrayBuffer(file.slice(0, 16));
+};
+C.fotoImg = function (foto, cls) { if (!validFoto(foto)) return el('div', { cls: 'sinfoto', text: 'Sin imagen' }); return el('img', { cls: cls || 'foto', src: foto.img, alt: String(foto.nombre || 'foto') }); };
+/* control de selección de foto (input file con captura de cámara) */
+C.inputFoto = function (onFoto, etiqueta) {
+  var inp = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', capture: 'environment', cls: 'file' });
+  inp.addEventListener('change', function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    C.fotoDesdeArchivo(f, function (err, foto) { inp.value = ''; if (err) return C.toast(err, true); onFoto(foto); });
+  });
+  return el('label', { cls: 'btn sec filebtn' }, [etiqueta || '📷 Tomar / elegir foto', inp]);
+};
+
+/* ---------- esquema: limpieza de datos ---------- */
+function cleanVal(f, v) {
+  switch (f.t) {
+    case 't': case 'ta': return typeof v === 'string' ? v.slice(0, f.t === 'ta' ? 2000 : 200) : (typeof v === 'number' && isFinite(v) ? String(v) : (f.def != null && typeof f.def === 'string' ? f.def : ''));
+    case 'n': case 'm': case 'i': {
+      var x = Number(v); if (!isFinite(x) || v === null || v === '' || typeof v === 'boolean') x = (typeof f.def === 'number' ? f.def : 0);
+      if (!f.neg && x < 0) x = 0; if (f.max != null && x > f.max) x = f.max; if (f.t === 'i') x = Math.round(x); return f.t === 'm' ? Math.round(x * 100) / 100 : x;
+    }
+    case 's': return f.opts.indexOf(v) >= 0 ? v : (f.def != null && f.opts.indexOf(f.def) >= 0 ? f.def : f.opts[0]);
+    case 'd': return validISO(v) ? v : '';
+    case 'tel': return typeof v === 'string' ? v.slice(0, 30) : '';
+    case 'ref': return typeof v === 'string' ? v.slice(0, 40) : '';
+    case 'bool': return v === true;
+    case 'foto': return validFoto(v) ? { id: typeof v.id === 'string' ? v.id.slice(0, 40) : uid(), nombre: String(v.nombre || 'foto').slice(0, 60), fecha: validISO(v.fecha) ? v.fecha : '', img: v.img } : null;
+    case 'fotos': return Array.isArray(v) ? v.filter(validFoto).slice(0, 40).map(function (x) { return cleanVal({ t: 'foto' }, x); }) : [];
+    case 'firma': return C.dataUrlEsImagenReal(v) ? v : '';
+    case 'arr': return Array.isArray(v) ? v.filter(isObj).slice(0, 500).map(function (x) { return cleanObj(f.sub, x); }) : [];
+    case 'txts': return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }).slice(0, 50).map(function (x) { return x.slice(0, 120); }) : [];
+  }
+  return v;
+}
+function cleanObj(campos, o) {
+  var r = { id: (typeof o.id === 'string' && o.id && o.id.length < 60) ? o.id : uid() };
+  campos.forEach(function (f) { r[f.k] = cleanVal(f, o[f.k]); });
+  return r;
+}
+function sanear(o) {
+  if (!isObj(o)) return null;
+  var out = {}, any = false;
+  out.bizName = typeof o.bizName === 'string' ? o.bizName.slice(0, 80) : cfg.negocioDemo;
+  out.config = {}; var oc = isObj(o.config) ? o.config : {};
+  (cfg.configCampos || []).forEach(function (f) { out.config[f.k] = cleanVal(f, oc[f.k] !== undefined ? oc[f.k] : f.def); });
+  Object.keys(cfg.colls).forEach(function (name) {
+    var c = cfg.colls[name];
+    if (Array.isArray(o[name])) {
+      any = true; var seen = {};
+      out[name] = o[name].filter(function (x) { return isObj(x) && Object.keys(x).length > 0; }).map(function (x) { return cleanObj(c.campos, x); }).filter(function (r) { if (seen[r.id]) r.id = uid(); seen[r.id] = 1; return true; });
+    } else out[name] = [];
+  });
+  out._rev = (typeof o._rev === 'number' && isFinite(o._rev) && o._rev >= 0) ? Math.floor(o._rev) : 0;
+  out._ops = Array.isArray(o._ops) ? o._ops.filter(function (x) { return typeof x === 'string' && x.length < 80; }).slice(-200) : [];
+  out.demoTel = Array.isArray(o.demoTel) ? o.demoTel.filter(function (x) { return typeof x === 'string' && /^\d{10}$/.test(x); }).slice(0, 300) : [];
+  if (cfg.extraSanear) cfg.extraSanear(out, o);
+  return any ? out : null;
+}
+C.sanear = function (o) { return sanear(o); };
+
+/* ---------- almacenamiento RC2: respaldo previo + reversión + bloqueo entre pestañas + revisión ---------- */
+var ESQUEMA = 2, ME = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ultimoBueno = null;
+C.bloqueado = false;
+function misClaves() { return [KEY, KEY + '_respaldo_corrupto', KEY + '_respaldo_info', KEY + '_reporte_log', KEY + '_lock']; }
+C.misClaves = function () { return misClaves(); };
+function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function esperar(ms) { var t = Date.now(), n = 0; while (Date.now() - t < ms && n < 3e6) n++; }
+function telsDe(st) {
+  var out = {};
+  function add(v) { var n = C.normalizarTelefono(v); if (n) out[n] = 1; }
+  Object.keys(cfg.colls).forEach(function (cn) {
+    cfg.colls[cn].campos.forEach(function (f) {
+      (st[cn] || []).forEach(function (r) {
+        if (f.t === 'tel') add(r[f.k]);
+        if (f.t === 'arr') (r[f.k] || []).forEach(function (x) { f.sub.forEach(function (sf) { if (sf.t === 'tel') add(x[sf.k]); }); });
+      });
+    });
+  });
+  (cfg.configCampos || []).forEach(function (f) { if (f.t === 'tel' && st.config) add(st.config[f.k]); });
+  return Object.keys(out);
+}
+function guardarRespaldoCorrupto(raw) {
+  var info = '', tamanos = [raw.length, 1500000, 800000, 400000, 200000, 100000, 40000];
+  for (var i = 0; i < tamanos.length; i++) {
+    var n = Math.min(tamanos[i], raw.length);
+    try {
+      localStorage.setItem(KEY + '_respaldo_corrupto', raw.slice(0, n));
+      if (localStorage.getItem(KEY + '_respaldo_corrupto') === raw.slice(0, n)) {
+        if (n < raw.length) { info = 'incompleto: se conservaron ' + n + ' de ' + raw.length + ' caracteres'; C._avisoRespaldo = 'Tus datos guardados estaban dañados. Se guardó una copia de rescate INCOMPLETA (' + n + ' de ' + raw.length + ' caracteres) porque no cabía completa en el navegador.'; }
+        else { info = 'completo'; C._avisoRespaldo = 'Tus datos guardados estaban dañados. Se guardó una copia de rescate completa y se cargaron datos de ejemplo.'; }
+        try { localStorage.setItem(KEY + '_respaldo_info', info); } catch (e) { }
+        return;
+      }
+    } catch (e) { }
+  }
+  C._avisoRespaldo = 'Tus datos guardados estaban dañados y NO se pudo guardar copia de rescate (poco espacio en el navegador).';
+}
+function load() {
+  var raw = readRaw(), obj = null;
+  if (raw == null) { esperar(20); raw = readRaw(); }   // evita sembrar encima de datos que otra pestaña acaba de escribir (lectura vieja entre procesos)
+  if (raw != null) { try { obj = JSON.parse(raw); } catch (e) { obj = null; } }
+  var s = sanear(obj); C._sembrado = false;
+  if (!s) {
+    C._sembrado = true;
+    if (raw != null) guardarRespaldoCorrupto(raw);
+    s = cfg.seed(); s = sanear(s) || s; s.demoTel = telsDe(s);
+  }
+  return s;
+}
+function escribirVerificado(txt) { try { localStorage.setItem(KEY, txt); return localStorage.getItem(KEY) === txt; } catch (e) { return false; } }
+function restaurarPrevio(prev) {
+  try { if (localStorage.getItem(KEY) === prev) return true; if (prev == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev); return localStorage.getItem(KEY) === prev; } catch (e) { return false; }
+}
+function persist(s) {
+  var prev = readRaw(), txt = JSON.stringify(s);
+  if (escribirVerificado(txt)) { ultimoBueno = txt; return true; }
+  if (restaurarPrevio(prev)) { ultimoBueno = prev; C.bloqueado = false; return false; }
+  C.bloqueado = true; ultimoBueno = prev; return false;
+}
+function desbloquearSiPosible() {
+  if (!C.bloqueado) return true;
+  if (readRaw() === ultimoBueno) { C.bloqueado = false; return true; }
+  return false;
+}
+function tomarLock() {
+  var LK = KEY + '_lock', fin = Date.now() + 400, n = 0;
+  while (Date.now() < fin && n++ < 400) {
+    var cur = null; try { cur = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { }
+    if (!cur || cur.exp < Date.now() || cur.o === ME) {
+      try { localStorage.setItem(LK, JSON.stringify({ o: ME, exp: Date.now() + 2500 })); } catch (e) { return false; }
+      esperar(4);
+      try { cur = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { cur = null; }
+      if (cur && cur.o === ME) return true;
+    } else esperar(5);
+  }
+  return false;
+}
+function soltarLock() { try { var LK = KEY + '_lock', cur = JSON.parse(localStorage.getItem(LK) || 'null'); if (cur && cur.o === ME) localStorage.removeItem(LK); } catch (e) { } }
+var opSeq = 0, recientes = [];
+// Ejecuta fn sobre el documento más reciente y lo guarda con el id de operación; confirma releyendo y reintenta si otra pestaña lo pisó.
+function ejecutar(fn, opId, esReplay) {
+  var res, fresh, intento;
+  for (intento = 0; intento < 5; intento++) {
+    fresh = load();
+    if (intento > 0 && (fresh._ops || []).indexOf(opId) >= 0) return { ok: true, res: res, fresh: fresh };   // el intento anterior sí se había guardado: no se repite (evita duplicados)
+    if (!esReplay && state && state._rev != null && fresh._rev !== state._rev && intento === 0) C.toast('Otra pestaña había cambiado los datos: se combinó tu cambio con la versión más reciente.');
+    if (esReplay && (fresh._ops || []).indexOf(opId) >= 0) return { ya: true };
+    try { res = fn(fresh); }
+    catch (e) { if (e && e.msgFail) { if (!esReplay) C.toast(e.msgFail, true); return { fallo: true }; } C.errores.push(String(e && e.message || e)); if (!esReplay) C.toast('Ocurrió un error inesperado; no se guardó nada.', true); return { fallo: true }; }
+    if (res === false) return { fallo: true };
+    fresh._rev = (fresh._rev || 0) + 1; fresh._ops = (fresh._ops || []).concat([opId]).slice(-200);
+    if (!persist(fresh)) {
+      if (!esReplay) C.toast(C.bloqueado ? 'No se pudo confirmar el guardado y no fue posible restaurar el estado anterior. Recarga la página antes de seguir.' : 'No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado. No se confirmó ningún cambio y tus datos anteriores siguen intactos.', true);
+      try { state = load(); } catch (e) { } render(); return { fallo: true };
+    }
+    esperar(10);
+    var chk = null; try { chk = JSON.parse(readRaw()); } catch (e) { }
+    if (chk && Array.isArray(chk._ops) && chk._ops.indexOf(opId) >= 0) { return { ok: true, res: res, fresh: fresh }; }
+  }
+  return { perdido: true, fresh: fresh };
+}
+C.mutate = function (fn) {
+  if (!desbloquearSiPosible()) { C.toast('El almacenamiento no está confirmado: no se permiten cambios hasta que se pueda verificar el estado de tus datos. Recarga la página.', true); return false; }
+  var tomado = tomarLock(), r, opId = ME + '-' + (++opSeq) + '-' + Date.now().toString(36);
+  try { r = ejecutar(fn, opId, false); } finally { if (tomado) soltarLock(); }
+  if (r.fallo) return false;
+  recientes.push({ id: opId, fn: fn, t: Date.now(), n: 0 }); recientes = recientes.filter(function (o) { return Date.now() - o.t < 20000; }).slice(-80);
+  if (r.perdido) { C.toast('Otra pestaña escribió al mismo tiempo; tu cambio se volverá a aplicar en cuanto se pueda confirmar.'); state = load(); render(); return true; }
+  state = r.fresh; render(); return r.res === undefined ? true : r.res;
+};
+// Cura pérdidas por escrituras simultáneas: si una operación reciente de esta pestaña no aparece en el documento, se vuelve a aplicar (mismo id, sin duplicar).
+function curar() {
+  if (!recientes.length || C.bloqueado) return;
+  var ahora = Date.now(), falt = recientes.filter(function (o) { return ahora - o.t < 20000 && o.n < 8 && (state._ops || []).indexOf(o.id) < 0; });
+  if (!falt.length) return;
+  var tomado = tomarLock(); C._replay = true;
+  try { falt.forEach(function (o) { o.n++; ejecutar(o.fn, o.id, true); }); } finally { C._replay = false; if (tomado) soltarLock(); }
+  try { state = load(); } catch (e) { }
+}
+C.curar = curar;
+C.estado = function () { return state; };
+C.recargar = function () { state = load(); render(); };
+C.siguienteCodigo = function (st, name) {
+  var c = cfg.colls[name], max = 0, re = new RegExp('^' + c.prefijo + '(\\d+)$');
+  st[name].forEach(function (r) { var m = re.exec(r.codigo || ''); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  var n = String(max + 1); while (n.length < 4) n = '0' + n; return c.prefijo + n;
+};
+C.por = function (st, name, id) { var a = (st || state)[name] || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
+C.etiqueta = function (name, rec, st) { if (!rec) return '—'; var c = cfg.colls[name]; return c.etiqueta ? c.etiqueta(rec, st || state) : (rec.nombre || rec.codigo || rec.id); };
+
+/* ---------- altas, ediciones y bajas genéricas ---------- */
+function labelOf(f) { return f.l || f.k; }
+C.guardarRegistro = function (name, vals, idEdit, extra) {
+  var c = cfg.colls[name], ok = false;
+  var r = C.mutate(function (st) {
+    var rec = {}, prev = null;
+    if (idEdit) { prev = C.por(st, name, idEdit); if (!prev) fail('Ese registro ya no existe (se borró en otra pestaña).'); }
+    c.campos.forEach(function (f) {
+      if (f.oculto || f.auto || f.t === 'arr' || f.t === 'foto' || f.t === 'fotos' || f.t === 'firma' || f.t === 'txts') { rec[f.k] = prev ? prev[f.k] : cleanVal(f, undefined); return; }
+      var raw = vals[f.k], v;
+      switch (f.t) {
+        case 't': case 'ta': v = String(raw == null ? '' : raw).trim(); if (f.req && !v) fail(labelOf(f) + ' es obligatorio.'); if (v.length > (f.t === 'ta' ? 2000 : 200)) fail(labelOf(f) + ' es demasiado largo.'); break;
+        case 'n': case 'm': case 'i': {
+          if (raw === '' || raw == null) { if (f.req) fail(labelOf(f) + ' es obligatorio.'); v = typeof f.def === 'number' ? f.def : 0; }
+          else { v = Number(raw); if (!isFinite(v)) fail(labelOf(f) + ' debe ser un número.'); if (v < (f.min != null ? f.min : (f.neg ? -1e12 : 0))) fail(labelOf(f) + ' no puede ser menor que ' + (f.min != null ? f.min : 0) + '.'); if (f.max != null && v > f.max) fail(labelOf(f) + ' no puede ser mayor que ' + f.max + '.'); if (f.t === 'i' && Math.round(v) !== v) fail(labelOf(f) + ' debe ser un número entero.'); }
+          if (f.t === 'm') v = Math.round(v * 100) / 100; break;
+        }
+        case 'tel': raw = String(raw == null ? '' : raw).trim(); if (!raw) { if (f.req) fail(labelOf(f) + ' es obligatorio.'); v = ''; } else { v = C.normalizarTelefono(raw); if (!v) fail('Teléfono no válido en «' + labelOf(f) + '»: usa 10 dígitos (acepta +52 o 521; no uses 044/045).'); } break;
+        case 'd': raw = String(raw == null ? '' : raw).trim(); if (!raw) { if (f.req) fail(labelOf(f) + ' es obligatoria.'); v = ''; } else { if (!validISO(raw)) fail('La fecha de «' + labelOf(f) + '» no es válida.'); v = raw; } break;
+        case 's': if (f.opts.indexOf(raw) < 0) fail('Elige una opción válida en «' + labelOf(f) + '».'); v = raw; break;
+        case 'ref': raw = String(raw == null ? '' : raw); if (!raw) { if (f.req) fail('Elige «' + labelOf(f) + '».'); v = ''; } else { if (!C.por(st, f.ref, raw)) fail('«' + labelOf(f) + '» ya no existe.'); v = raw; } break;
+        case 'bool': v = raw === true || raw === 'true' || raw === 'on'; break;
+      }
+      rec[f.k] = v;
+    });
+    if (extra) for (var k in extra) rec[k] = extra[k];
+    rec.id = prev ? prev.id : uid();
+    if (c.prefijo) rec.codigo = prev ? prev.codigo : C.siguienteCodigo(st, name);
+    if (c.validar) c.validar(rec, st, !prev, prev);
+    if (prev) st[name][st[name].indexOf(prev)] = rec; else st[name].push(rec);
+    if (c.alGuardar) c.alGuardar(st, rec, !prev, prev);
+    ok = rec.id; return true;
+  });
+  if (r) { delete ui.edit[name]; C.toast(idEdit ? 'Cambios guardados.' : 'Registro creado.'); render(); }
+  return r ? ok : false;
+};
+C.relaciones = function (st, name, id) {
+  var found = [];
+  Object.keys(cfg.colls).forEach(function (cn) {
+    cfg.colls[cn].campos.forEach(function (f) {
+      if (f.t === 'ref' && f.ref === name) { var n = (st[cn] || []).filter(function (r) { return r[f.k] === id; }).length; if (n) found.push(n + ' en ' + (cfg.colls[cn].plural || cn)); }
+      if (f.t === 'arr') f.sub.forEach(function (sf) { if (sf.t === 'ref' && sf.ref === name) { var n = (st[cn] || []).filter(function (r) { return (r[f.k] || []).some(function (x) { return x[sf.k] === id; }); }).length; if (n) found.push(n + ' en ' + (cfg.colls[cn].plural || cn)); } });
+    });
+  });
+  return found;
+};
+C.eliminarRegistro = function (name, id, sinConfirmar) {
+  var c = cfg.colls[name];
+  if (!sinConfirmar && !window.confirm('¿Eliminar este registro? No se puede deshacer.')) return false;
+  return C.mutate(function (st) {
+    var rec = C.por(st, name, id); if (!rec) fail('Ese registro ya no existe.');
+    var rel = C.relaciones(st, name, id); if (rel.length) fail('No se puede eliminar: tiene registros relacionados (' + rel.join(', ') + ').');
+    if (c.alEliminar) c.alEliminar(st, rec);
+    st[name].splice(st[name].indexOf(rec), 1); return true;
+  });
+};
+
+/* ---------- descargas e impresión ---------- */
+C.descargar = function (nombre, mime, texto) {
+  C.ultimaDescarga = { nombre: nombre, mime: mime, texto: texto };
+  try {
+    var b = new Blob([texto], { type: mime + ';charset=utf-8' }), u = URL.createObjectURL(b);
+    var a = el('a', { href: u, download: nombre }); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  } catch (e) { }
+};
+C.docHtml = function (titulo, cuerpo) {
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + C.esc(titulo) + '</title><style>body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:0 auto;padding:18px;color:#1b2430}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #ddd;padding-bottom:3px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left}th{background:#f1f3f6}img{max-width:100%;border-radius:6px;margin:4px 0}figure{margin:8px 0}figcaption{font-size:12px;color:#555}.m{color:#666;font-size:12px}</style></head><body>' + cuerpo + '</body></html>';
+};
+C.tablaHtml = function (heads, rows) {
+  return '<table><thead><tr>' + heads.map(function (h) { return '<th>' + C.esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + C.esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+};
+C.csv = function (heads, rows) {
+  function q(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  return '﻿' + [heads].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+};
+C.imprimir = function (build) {
+  var area = document.getElementById('printArea'); clear(area); build(area);
+  C.ultimaImpresion = area.textContent;
+  try { window.print(); } catch (e) { }
+  setTimeout(function () { clear(area); }, 1500);
+};
+C.vibrar = function (ms) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms || 30); } catch (e) { } };
+C.notificar = function (titulo, cuerpo) {
+  try { if (window.Notification && Notification.permission === 'granted') { new Notification(titulo, { body: cuerpo }); return true; } } catch (e) { }
+  C.toast('🔔 ' + titulo + ': ' + cuerpo); return false;
+};
+C.pedirNotificaciones = function () { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); else C.toast('Las notificaciones ya están configuradas en este dispositivo.'); } catch (e) { } };
+C.ubicacion = function (cb) {
+  if (!navigator.geolocation) return cb('Este dispositivo no ofrece GPS.');
+  navigator.geolocation.getCurrentPosition(function (p) { cb(null, { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lng: Math.round(p.coords.longitude * 1e5) / 1e5 }); }, function () { cb('No se pudo obtener la ubicación (permiso denegado o sin señal).'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+};
+C.distKm = function (a, b) { var R = 6371, dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lng - a.lng) * Math.PI / 180, x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 10) / 10; };
+/* firma en pantalla */
+C.firmaPad = function (onSave) {
+  var cv = el('canvas', { cls: 'firma', width: 600, height: 220, 'aria-label': 'Área de firma' }), cx = cv.getContext && cv.getContext('2d'), dib = false, tocado = false;
+  function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / (r.width || cv.width)), y: (e.clientY - r.top) * (cv.height / (r.height || cv.height)) }; }
+  if (cx) { cx.lineWidth = 3; cx.lineCap = 'round'; cx.strokeStyle = '#111'; cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); }
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', function (e) { if (!cx) return; dib = true; tocado = true; var p = pos(e); cx.beginPath(); cx.moveTo(p.x, p.y); try { cv.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
+  cv.addEventListener('pointermove', function (e) { if (!dib || !cx) return; var p = pos(e); cx.lineTo(p.x, p.y); cx.stroke(); e.preventDefault(); });
+  function fin() { dib = false; } cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  var wrap = el('div', { cls: 'firmawrap' }, [cv, el('div', { cls: 'row' }, [
+    el('button', { type: 'button', cls: 'btn sec', text: 'Borrar firma', on: { click: function () { if (cx) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); } tocado = false; } } }),
+    el('button', { type: 'button', cls: 'btn', text: 'Guardar firma', on: { click: function () { if (!cx || !tocado) return C.toast('Pide al cliente que firme en el recuadro.', true); var u = cv.toDataURL('image/png'); if (!C.dataUrlEsImagenReal(u)) return C.toast('No se pudo capturar la firma.', true); onSave(u); } } })])]);
+  return wrap;
+};
+
+/* ---------- interfaz ---------- */
+function btn(txt, fn, cls, extra) { var a = { type: 'button', cls: 'btn ' + (cls || ''), text: txt, on: { click: fn } }; if (extra) for (var k in extra) a[k] = extra[k]; return el('button', a); }
+C.btn = btn;
+function fieldInput(f, val, st) {
+  var id = 'f_' + f.k, inp;
+  if (f.t === 'ta') inp = el('textarea', { id: id, rows: 3, value: val || '', maxlength: 2000 });
+  else if (f.t === 's') inp = el('select', { id: id }, f.opts.map(function (o) { return el('option', { value: o, text: o }); })), inp.value = val || f.def || f.opts[0];
+  else if (f.t === 'ref') {
+    inp = el('select', { id: id }, [el('option', { value: '', text: f.req ? '— elige —' : '— ninguno —' })].concat((st[f.ref] || []).map(function (r) { return el('option', { value: r.id, text: C.etiqueta(f.ref, r, st) }); })));
+    inp.value = val || '';
+  } else if (f.t === 'bool') inp = el('input', { id: id, type: 'checkbox', checked: val === true });
+  else if (f.t === 'd') inp = el('input', { id: id, type: 'date', value: val || '' });
+  else if (f.t === 'n' || f.t === 'm' || f.t === 'i') inp = el('input', { id: id, type: 'number', inputmode: 'decimal', step: f.t === 'i' ? '1' : 'any', min: f.min != null ? f.min : (f.neg ? null : '0'), max: f.max != null ? f.max : null, value: val === 0 || val ? String(val) : '' });
+  else if (f.t === 'tel') inp = el('input', { id: id, type: 'tel', inputmode: 'tel', value: val || '', maxlength: 30, placeholder: '10 dígitos' });
+  else inp = el('input', { id: id, type: 'text', value: val || '', maxlength: 200 });
+  inp.setAttribute('data-k', f.k); return inp;
+}
+function renderForm(mid, parent) {
+  var m = cfg.mods[mid], name = m.coll, c = cfg.colls[name], eid = ui.edit[mid], prev = (eid && eid !== true) ? C.por(state, name, eid) : null;
+  var form = el('form', { cls: 'form', novalidate: 'novalidate', 'data-form': mid });
+  form.appendChild(el('h3', { text: prev ? 'Editar' : 'Nuevo' }));
+  var grid = el('div', { cls: 'grid2' });
+  c.campos.forEach(function (f) {
+    if (f.oculto || f.auto || f.t === 'arr' || f.t === 'foto' || f.t === 'fotos' || f.t === 'firma' || f.t === 'txts') return;
+    var v = prev ? prev[f.k] : (typeof f.def === 'function' ? f.def(state) : (f.def === 'hoy' ? C.hoy() : f.def));
+    var lab = el('label', { cls: 'fld' + (f.t === 'ta' ? ' wide' : '') }, [el('span', { text: f.l + (f.req ? ' *' : '') }), fieldInput(f, v, state)]);
+    grid.appendChild(lab);
+  });
+  form.appendChild(grid);
+  form.appendChild(el('div', { cls: 'row' }, [el('button', { type: 'submit', cls: 'btn', text: prev ? 'Guardar cambios' : 'Guardar' }), btn('Cancelar', function () { delete ui.edit[mid]; render(); }, 'sec')]));
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); var vals = {};
+    c.campos.forEach(function (f) { var i = form.querySelector('[data-k="' + f.k + '"]'); if (i) vals[f.k] = f.t === 'bool' ? i.checked : i.value; });
+    C.guardarRegistro(name, vals, prev ? prev.id : null);
+  });
+  parent.appendChild(form);
+}
+function renderMod(mid, parent) {
+  var m = cfg.mods[mid], name = m.coll, c = cfg.colls[name], list = state[name].slice();
+  var sec = el('section', { cls: 'sec', 'data-mod': mid });
+  var head = el('div', { cls: 'sechead' }, [el('h2', { text: m.titulo }), el('span', { cls: 'badge', text: String(list.length) })]);
+  if (!m.sinAlta) head.appendChild(btn('＋ Nuevo', function () { ui.edit[mid] = true; render(); }, 'sm', { 'data-nuevo': mid }));
+  sec.appendChild(head);
+  if (m.ayuda) sec.appendChild(el('p', { cls: 'hint', text: m.ayuda }));
+  if (ui.edit[mid]) renderForm(mid, sec);
+  if (list.length > 6 && m.buscar !== false) {
+    sec.appendChild(el('input', { type: 'search', cls: 'search', placeholder: 'Buscar…', value: ui.filtro[mid] || '', 'aria-label': 'Buscar', on: { input: function (e) { ui.filtro[mid] = e.target.value; ui.foco = mid; render(); } } }));
+  }
+  var q = (ui.filtro[mid] || '').toLowerCase();
+  if (m.orden) list.sort(m.orden);
+  var shown = 0;
+  list.forEach(function (rec) {
+    var title = m.titleFn ? m.titleFn(rec, state) : (rec.nombre || rec.codigo || rec.id), subs = m.sub ? m.sub(rec, state) : [];
+    if (q && (title + ' ' + subs.join(' ')).toLowerCase().indexOf(q) < 0) return;
+    shown++;
+    var card = el('article', { cls: 'card', 'data-id': rec.id });
+    var top = el('div', { cls: 'cardtop' }, [el('strong', { text: title })]);
+    (m.chips ? m.chips(rec, state) : []).forEach(function (ch) { top.appendChild(el('span', { cls: 'chip ' + (ch.c || ''), text: ch.t })); });
+    card.appendChild(top);
+    subs.forEach(function (s) { if (s) card.appendChild(el('div', { cls: 'sub', text: s })); });
+    var acts = el('div', { cls: 'acts' });
+    (m.acciones || []).forEach(function (a) { if (a.show && !a.show(rec, state)) return; acts.appendChild(btn(typeof a.label === 'function' ? a.label(rec, state) : a.label, function () { a.fn(rec, state); }, 'sm ' + (a.cls || 'sec'), { 'data-act': a.id })); });
+    if (m.detalle) acts.appendChild(btn(ui.abierto[rec.id] ? 'Ocultar detalle' : (m.detalleLabel || 'Detalle'), function () { ui.abierto[rec.id] = !ui.abierto[rec.id]; render(); }, 'sm sec', { 'data-act': 'detalle' }));
+    if (m.editar !== false) acts.appendChild(btn('Editar', function () { ui.edit[mid] = rec.id; render(); }, 'sm sec', { 'data-act': 'editar' }));
+    if (m.eliminar !== false) acts.appendChild(btn('Eliminar', function () { C.eliminarRegistro(name, rec.id); }, 'sm bad', { 'data-act': 'eliminar' }));
+    if (acts.childNodes.length) card.appendChild(acts);
+    if (m.detalle && ui.abierto[rec.id]) { var d = el('div', { cls: 'detalle' }); try { m.detalle(rec, d, state); } catch (e) { C.errores.push(String(e.message || e)); d.textContent = 'No se pudo mostrar el detalle.'; } card.appendChild(d); }
+    sec.appendChild(card);
+  });
+  if (!shown) sec.appendChild(el('p', { cls: 'vacio', text: list.length ? 'Sin resultados para la búsqueda.' : (m.vacio || 'Aún no hay registros. Usa «＋ Nuevo».') }));
+  parent.appendChild(sec);
+}
+C.renderMod = renderMod;
+function kpi(k) { return el('div', { cls: 'kpi' + (k.c ? ' ' + k.c : '') }, [el('div', { cls: 'kv', text: String(k.v) }), el('div', { cls: 'kl', text: k.l }), k.s ? el('div', { cls: 'ks', text: k.s }) : null]); }
+function renderPanel(parent) {
+  parent.appendChild(el('div', { cls: 'hero' }, [el('h2', { text: 'Panel de ' + (state.bizName || cfg.negocioDemo) }), el('p', { text: cfg.tagline })]));
+  var g = el('div', { cls: 'kpis' }); cfg.panel(state).forEach(function (k) { g.appendChild(kpi(k)); }); parent.appendChild(g);
+  if (cfg.panelExtra) cfg.panelExtra(parent, state);
+  var gl = el('div', { cls: 'sec' }, [el('h2', { text: 'Módulos' })]);
+  var gg = el('div', { cls: 'modgrid' });
+  cfg.tabs.forEach(function (t) { gg.appendChild(btn(t.icon + ' ' + t.titulo, function () { C.irA(t.id); }, 'tile', { 'data-go': t.id })); });
+  gl.appendChild(gg); parent.appendChild(gl);
+}
+function dl(texto) { var a = el('p', { cls: 'hint', text: texto }); return a; }
+/* ---------- reportar un problema (RC2) ---------- */
+function redactar(t) { return String(t == null ? '' : t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(correo)').replace(/\$\s?[\d.,]+/g, '$#').replace(/\d{6,}/g, '#').slice(0, 200); }
+function pantallaActual() {
+  if (!cfg) return '';
+  if (ui.tab === 'panel') return 'Panel'; if (ui.tab === 'privacidad') return 'Privacidad';
+  var t = (cfg.tabs || []).filter(function (x) { return x.id === ui.tab; })[0]; return t ? t.titulo : String(ui.tab);
+}
+function logLeer() { try { var a = JSON.parse(localStorage.getItem(KEY + '_reporte_log') || '[]'); return Array.isArray(a) ? a.filter(isObj).slice(-10) : []; } catch (e) { return []; } }
+C.registrarError = function (msg, src) {
+  if (!KEY) return;
+  var a = logLeer(); a.push({ m: redactar(msg), f: String(src || '').replace(/^.*[\/\\]/, '').slice(0, 80), t: new Date().toISOString(), p: pantallaActual() });
+  try { localStorage.setItem(KEY + '_reporte_log', JSON.stringify(a.slice(-10))); } catch (e) { }
+};
+C.logErrores = function () { return logLeer(); };
+C.textoReporte = function (desc, correo, tecnico) {
+  var L = [], now = new Date();
+  L.push('APP: ' + cfg.nombre); L.push('VERSIÓN: ' + cfg.version);
+  L.push('FECHA: ' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()));
+  if (tecnico) {
+    L.push('PANTALLA: ' + pantallaActual());
+    L.push('NAVEGADOR: ' + String(navigator.userAgent || '').slice(0, 120));
+    L.push('ANCHO DE PANTALLA: ' + (window.screen && window.screen.width || window.innerWidth) + ' px');
+  } else L.push('PANTALLA: (no incluida por decisión del usuario)');
+  L.push('DESCRIPCIÓN DEL USUARIO:'); L.push(String(desc || '').slice(0, 500));
+  if (correo) L.push('CORREO PARA AVISARTE: ' + correo);
+  L.push('ERRORES RECIENTES:');
+  if (!tecnico) L.push('(no incluidos por decisión del usuario)');
+  else { var lg = logLeer(); if (!lg.length) L.push('sin errores registrados'); else lg.forEach(function (x, i) { L.push((i + 1) + '. ' + x.m + ' [' + (x.f || '?') + '] ' + x.t + ' · pantalla: ' + (x.p || '?')); }); }
+  L.push('NOTA DE PRIVACIDAD: este reporte no incluye datos de clientes ni de negocio; nada se envía solo.');
+  return L.join('\n');
+};
+function leerReporte() {
+  var d = document.getElementById('repDesc'), c = document.getElementById('repCorreo'), t = document.getElementById('repTec');
+  var desc = d ? d.value.trim() : '', correo = c ? c.value.trim() : '';
+  if (!desc) { C.toast('Cuéntanos qué estabas haciendo cuando pasó (es obligatorio).', true); return null; }
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { C.toast('El correo no parece válido; corrígelo o déjalo vacío.', true); return null; }
+  return C.textoReporte(desc.slice(0, 500), correo.slice(0, 120), t ? t.checked : true);
+}
+C.copiarTexto = function (txt) {
+  C.ultimoCopiado = txt;
+  function viejo() { try { var ta = el('textarea', { style: 'position:fixed;opacity:0' }); ta.value = txt; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (e) { return false; } }
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { }, function () { viejo(); }); return true; } } catch (e) { }
+  return viejo();
+};
+C.reporteCopiar = function () { var t = leerReporte(); if (!t) return false; C.copiarTexto(t); C.toast('Reporte copiado al portapapeles.'); return true; };
+C.reporteCorreo = function () {
+  var t = leerReporte(); if (!t) return false; C.copiarTexto(t);
+  var cuerpo = t.slice(0, 1800) + (t.length > 1800 ? '\n…\n' : '\n\n') + '(reporte completo en el portapapeles)';
+  window.open('mailto:miguelg75@hotmail.com?subject=' + encodeURIComponent('[' + cfg.nombre + '] Reporte de problema') + '&body=' + encodeURIComponent(cuerpo), '_self');
+  C.toast('Se abrió tu correo con el reporte. Revísalo antes de enviarlo.'); return true;
+};
+C.reporteDescargar = function () { var t = leerReporte(); if (!t) return false; C.descargar(cfg.slug + '-reporte-' + C.hoy() + '.txt', 'text/plain', t); C.toast('Reporte descargado.'); return true; };
+function renderReporte(parent) {
+  var s = el('div', { cls: 'sec', id: 'reportar' }, [el('h2', { text: 'Reportar un problema' })]);
+  s.appendChild(el('label', { cls: 'fld' }, [el('span', { text: '¿Qué estabas haciendo cuando pasó?' }), el('textarea', { id: 'repDesc', maxlength: 500, rows: 4, required: 'required' })]));
+  s.appendChild(el('label', { cls: 'fld' }, [el('span', { text: 'Tu correo (opcional, solo para avisarte de la corrección)' }), el('input', { type: 'email', id: 'repCorreo', maxlength: 120, autocomplete: 'email' })]));
+  s.appendChild(el('label', { cls: 'chk' }, [el('input', { type: 'checkbox', id: 'repTec', checked: true }), ' Incluir datos técnicos (pantalla actual, versión de la app, últimos errores)']));
+  s.appendChild(dl('El reporte no incluye tus datos de clientes ni de tu negocio. Nada se envía solo: tú eliges cómo mandarlo.'));
+  s.appendChild(el('div', { cls: 'row' }, [btn('📋 Copiar reporte', C.reporteCopiar, 'sec', { id: 'btnRepCopiar' }), btn('✉ Enviar por correo', C.reporteCorreo, '', { id: 'btnRepCorreo' }), btn('⬇ Descargar reporte', C.reporteDescargar, 'sec', { id: 'btnRepDescargar' })]));
+  parent.appendChild(s);
+}
+function renderPriv(parent) {
+  var s = state;
+  parent.appendChild(el('div', { cls: 'sec', id: 'privacidad' }, [el('h2', { text: 'Privacidad' })].concat(cfg.privacidad.map(function (p) { return el('p', { text: p }); })).concat([
+    el('p', { text: 'Contacto del autor: Miguel Ángel González — miguelg75@hotmail.com. Perfil: 30 años de experiencia como programador analista.' })])));
+  var cnt = el('div', { cls: 'sec' }, [el('h2', { text: 'Tus datos en este dispositivo' })]);
+  Object.keys(cfg.colls).forEach(function (n) { cnt.appendChild(el('div', { cls: 'sub', text: (cfg.colls[n].plural || n) + ': ' + s[n].length })); });
+  var bytes = 0; try { misClaves().forEach(function (k) { bytes += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { }
+  var kb = Math.round(bytes / 1024), pc = Math.min(100, Math.round(bytes / (5 * 1024 * 1024) * 100));
+  cnt.appendChild(el('div', { cls: 'sub', id: 'medidor', text: 'Espacio usado: ' + kb + ' KB de ~5,000 KB disponibles en el navegador (' + pc + ' %).' }));
+  if (pc >= 70) cnt.appendChild(el('p', { cls: 'warn', text: '⚠ Te queda poco espacio. Exporta un respaldo y borra fotos antiguas antes de seguir.' }));
+  cnt.appendChild(el('label', { cls: 'fld' }, [el('span', { text: 'Nombre de tu negocio' }), el('input', { type: 'text', id: 'bizName', maxlength: 80, value: s.bizName || '', on: { change: function (e) { var v = e.target.value.trim().slice(0, 80); C.mutate(function (st) { st.bizName = v; }); } } })]));
+  parent.appendChild(cnt);
+  var rb = el('div', { cls: 'sec' }, [el('h2', { text: 'Respaldo' }), dl('Descarga una copia de tus datos (archivo JSON) o restaura una copia anterior. La restauración reemplaza los datos actuales.')]);
+  rb.appendChild(el('div', { cls: 'row' }, [btn('⬇ Exportar respaldo', function () { C.descargar(cfg.slug + '-respaldo-' + C.hoy() + '.json', 'application/json', JSON.stringify(Object.assign({ _app: KEY, _esquema: ESQUEMA, _exportado: C.hoy() }, state), null, 1)); C.toast('Respaldo descargado.'); }, '', { id: 'btnExportar' })]));
+  rb.appendChild(el('label', { cls: 'btn sec filebtn' }, ['⬆ Restaurar respaldo', el('input', { type: 'file', accept: 'application/json,.json', id: 'fileRestaurar', cls: 'file', on: { change: function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 4 * 1024 * 1024) return C.toast('El respaldo es demasiado grande.', true); var fr = new FileReader(); fr.onload = function () { C.restaurar(String(fr.result)); e.target.value = ''; }; fr.readAsText(f); } } })]));
+  parent.appendChild(rb);
+  var lic = el('div', { cls: 'sec' }, [el('h2', { text: 'Licencia y ventas' })]);
+  cfg.licencia.forEach(function (p) { lic.appendChild(el('p', { text: p })); });
+  parent.appendChild(lic);
+  renderReporte(parent);
+  parent.appendChild(el('div', { cls: 'sec peligro' }, [el('h2', { text: 'Borrar mis datos' }), el('p', { text: 'Elimina todo lo que esta app guardó en este navegador (solo las claves de esta app) y vuelve a cargar los datos de ejemplo. No se puede deshacer; exporta un respaldo antes si lo necesitas.' }), btn('🗑 Borrar mis datos', function () { C.borrarMisDatos(); }, 'bad', { id: 'btnBorrar' })]));
+}
+C.restaurar = function (txt) {
+  var o; try { o = JSON.parse(txt); } catch (e) { C.toast('El archivo no es un respaldo válido (no se pudo leer). No se cambió nada.', true); return false; }
+  function rechazo(m) { C.toast(m + ' No se cambió nada.', true); return false; }
+  if (!isObj(o)) return rechazo('El archivo no es un respaldo de esta app.');
+  if (o._app !== KEY) return rechazo('Este respaldo no pertenece a ' + cfg.nombre + (o._app ? ' (es de otra app)' : ' (no trae identificación de app)') + '.');
+  if (o._esquema !== ESQUEMA) return rechazo('La versión del respaldo no es compatible (se esperaba la versión ' + ESQUEMA + ').');
+  var s = sanear(o); if (!s) return rechazo('El archivo no tiene datos de esta app.');
+  var ids = {}, nombres = Object.keys(cfg.colls), i, j;
+  for (i = 0; i < nombres.length; i++) {
+    var n = nombres[i], raw = o[n]; if (!Array.isArray(raw)) return rechazo('Al respaldo le falta la sección «' + (cfg.colls[n].plural || n) + '».');
+    if (raw.length !== s[n].length) return rechazo('El respaldo trae registros dañados en «' + (cfg.colls[n].plural || n) + '».');
+    ids[n] = {};
+    for (j = 0; j < raw.length; j++) { if (raw[j].id !== s[n][j].id) return rechazo('El respaldo trae identificadores inválidos o repetidos en «' + (cfg.colls[n].plural || n) + '».'); ids[n][raw[j].id] = 1; }
+  }
+  for (i = 0; i < nombres.length; i++) {
+    var cn = nombres[i];
+    for (var ci = 0; ci < cfg.colls[cn].campos.length; ci++) {
+      var f = cfg.colls[cn].campos[ci];
+      for (j = 0; j < s[cn].length; j++) {
+        var r = s[cn][j];
+        if (f.t === 'ref' && r[f.k] && !ids[f.ref][r[f.k]]) return rechazo('El respaldo tiene relaciones rotas en «' + (cfg.colls[cn].plural || cn) + '».');
+        if (f.t === 'arr') for (var q = 0; q < (r[f.k] || []).length; q++) f.sub.forEach(function (sf) { if (sf.t === 'ref' && r[f.k][q][sf.k] && !ids[sf.ref][r[f.k][q][sf.k]]) rechazo.fallo = 1; });
+        if (rechazo.fallo) return rechazo('El respaldo tiene relaciones rotas en «' + (cfg.colls[cn].plural || cn) + '».');
+      }
+    }
+  }
+  if (!window.confirm('Se reemplazarán los datos actuales por el respaldo. ¿Continuar?')) return false;
+  return C.mutate(function (st) { Object.keys(s).forEach(function (k) { if (k.charAt(0) !== '_') st[k] = s[k]; }); C.toast('Respaldo restaurado.'); return true; });
+};
+C.borrarMisDatos = function () {
+  if (!window.confirm('¿Borrar TODOS tus datos de esta app en este navegador? Se volverán a cargar los datos de ejemplo.')) return false;
+  var claves = misClaves(), fallos = [];
+  claves.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+  claves.forEach(function (k) { try { if (localStorage.getItem(k) !== null) fallos.push(k); } catch (e) { fallos.push(k); } });
+  if (fallos.length) { C.toast('No se pudieron borrar tus datos: el almacenamiento del navegador está bloqueado o falló. No se borró nada con certeza y no se cargaron datos de ejemplo.', true); try { state = load(); } catch (e) { } render(); return false; }
+  ui.edit = {}; ui.abierto = {}; ui.filtro = {}; C.bloqueado = false; ultimoBueno = null; recientes = [];
+  var seed = sanear(cfg.seed()) || cfg.seed(); seed.demoTel = telsDe(seed);
+  if (!persist(seed)) { C.toast('Tus datos se borraron, pero no se pudieron cargar los datos de ejemplo (almacenamiento bloqueado). Recarga la página.', true); render(); return false; }
+  state = seed; render(); C.toast('Tus datos se borraron y se cargaron los datos de ejemplo.'); return true;
+};
+C.abrirDetalle = function (id) { ui.abierto[id] = true; render(); };
+C.irA = function (id) { ui.tab = id; ui.edit = {}; render(); try { window.scrollTo(0, 0); } catch (e) { } };
+C.tabActual = function () { return ui.tab; };
+
+var rendering = false, pendingRender = false;
+function render() {
+  if (rendering) { pendingRender = true; return; }
+  rendering = true;
+  try { doRender(); } finally { rendering = false; }
+  if (pendingRender) { pendingRender = false; render(); }
+}
+function doRender() {
+  if (!cfg || !root) return;
+  var active = document.activeElement, keepSearch = ui.foco, selStart = null;
+  try { if (active && active !== document.body && root.contains(active) && active.blur) active.blur(); } catch (e) { }
+  clear(root);
+  try {
+    var hdr = el('header', { cls: 'top' }, [el('div', { cls: 'brand' }, [el('span', { cls: 'logo', text: cfg.emoji }), el('div', {}, [el('b', { text: cfg.nombre }), el('small', { text: (state.bizName || cfg.negocioDemo) })])]), el('span', { id: 'conn', cls: 'conn ' + (navigator.onLine === false ? 'off' : 'on'), text: navigator.onLine === false ? '● Sin conexión (funciona igual)' : '● Funciona sin internet' })]);
+    root.appendChild(hdr);
+    var nav = el('nav', { cls: 'tabs', role: 'tablist' });
+    [{ id: 'panel', icon: '🏠', titulo: 'Panel' }].concat(cfg.tabs).concat([{ id: 'privacidad', icon: '🔒', titulo: 'Privacidad' }]).forEach(function (t) {
+      nav.appendChild(el('button', { type: 'button', role: 'tab', cls: 'tab' + (ui.tab === t.id ? ' on' : ''), 'data-tab': t.id, 'aria-selected': ui.tab === t.id ? 'true' : 'false', text: t.icon + ' ' + t.titulo, on: { click: function () { C.irA(t.id); } } }));
+    });
+    root.appendChild(nav);
+    var main = el('main', { id: 'main' }); root.appendChild(main);
+    if (ui.tab === 'panel') renderPanel(main);
+    else if (ui.tab === 'privacidad') renderPriv(main);
+    else {
+      var t = cfg.tabs.filter(function (x) { return x.id === ui.tab; })[0];
+      if (!t) { ui.tab = 'panel'; return doRender(); }
+      main.appendChild(el('h1', { cls: 'tabtitle', text: t.icon + ' ' + t.titulo }));
+      if (t.pre) t.pre(main, state);
+      (t.secciones || []).forEach(function (mid) { renderMod(mid, main); });
+      if (t.post) t.post(main, state);
+    }
+    root.appendChild(el('footer', { cls: 'foot' }, [el('span', { text: cfg.nombre + ' · ' + cfg.version + ' · Miguel Ángel González · RFC GOGM750802BP7' })]));
+  } catch (e) {
+    C.errores.push(String(e && e.message || e)); clear(root);
+    root.appendChild(el('div', { cls: 'sec peligro' }, [el('h2', { text: 'No se pudo mostrar esta pantalla' }), el('p', { text: 'Tus datos podrían estar dañados. Puedes exportar lo que haya o borrar los datos para empezar de nuevo.' }), btn('🗑 Borrar mis datos', function () { C.borrarMisDatos(); }, 'bad', { id: 'btnBorrar' })]));
+  }
+  if (keepSearch) { var s = root.querySelector('[data-mod="' + keepSearch + '"] .search'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (e) { } } ui.foco = null; }
+  if (cfg.alRenderizar) { try { cfg.alRenderizar(); } catch (e) { C.errores.push(String(e.message || e)); } }
+}
+C.render = render;
+
+C.init = function (config) {
+  cfg = config; KEY = cfg.key;
+  Object.keys(cfg.colls).forEach(function (n) { var c = cfg.colls[n]; if (c.prefijo && !c.campos.some(function (f) { return f.k === 'codigo'; })) c.campos.push({ k: 'codigo', t: 't', l: 'Código', oculto: true }); });
+  C.cfg = cfg; root = document.getElementById('app');
+  state = load(); if (C._sembrado) persist(state);
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { state = load(); try { curar(); } catch (x) { } render(); } });
+  window.addEventListener('error', function (e) { if (e && e.message) C.registrarError(e.message, (e.filename || '') + ':' + (e.lineno || 0)); });
+  window.addEventListener('unhandledrejection', function (e) { C.registrarError((e && e.reason && e.reason.message) || e.reason || 'promesa rechazada', 'promesa'); });
+  window.addEventListener('online', render); window.addEventListener('offline', render);
+  render();
+  if (C._avisoRespaldo) C.toast(C._avisoRespaldo, true);
+};
+})();
+
+</script>
+<script>
+(function(){'use strict';
+var IMG={"a":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAADM0lEQVR4nNXShzbbYRjH8eeeSCJbIkSKRGKrvUfsrUVRe+9EErFjVYugRe2996xeS8/7/uN/lCt4znku4PP8zhf+9oc+W0OfrSF/+sg9WYKfLMGPZnIPpqB7U9B9b9CdMfDOGHhrCLw1BNz0BFz3BFx3+191+191+V92+V12+l10kDtv1521687adKdt2tNW7Umr9qTF97jF96jZ96hJc9ikOWzUHDSqDxrU+w3q/Xr1Xr3Pbp3Pbq3PTq33To33do33drXXVrXXZpXXZtWHja/k1itV6xWqtQrVWrlqtdzz9xdyK2XKlTLlcqlyudQD3ugfLQ76A6Xf9way+pvX+i6q7/S7oPrzDt2LXuvQt2iPW3yPm9/qWfpeHaP3ZvVbrJ7SNyqJfo3qV8s9X/SEvkLoyqUSj6US8gBDD3k9PKO/o/pbo2P4G0q/dgz/Tv9ueKrXHDnomtfDM/odqmeH36LDbzqG/1//bnhG/+uzO2DMhtKJ/ucnd8CYDasnD2DMhtEvFrsvFisAYzZUr1gsViwUKQBjNoRO9fOFboAxm4Uih548gDEbRm8vdLMX0AfQZTNP6fYC+Vy+HDBmYy9wm6P62Xw5YMxmLp/q8+SzeTLAmA2jn8mTzeTKAGM2s5Q+kyv7keMKGLMhdKr/nuMKGLNx6LPJAcZsGP10tut0lhQwZkP10uks6bdMKWDMhtCpfipTAhizYfVTGRLAmA3RZ0gmMyST6RLAmM2LXjyRLgaM2UymSybSxRNp4vE0MWDMhtWP60WAMRui14vH9KKxVBFgzGZcL2L0tlQhYMxmTC+ypYpsKcLRFCFgzIbVjyYLAWM2NkofSRaOJAkAYzZULxhJEgwnCQBjNiPJhD6cKBhK5APGbFj9UAIfMGbD6AcT+IPxfMCYzVACo3cZiHcBjNkMJvAHqL4/zgUwZkP0cUTfH8sDjNkwemssz0oeQJhNP6VbY3h9MVzAmI01ltdH9ZZoLmDMhuijid4SxQWM2TB6cxTXHMUBjNlQPcccyTFFcgBjNuYoQjdFcnojnAFjNqy+N9wZMGZjiiB6Yzg5wJjNi97JEOYEGLMxhjsbwoi+56PTP9Up8XBOg2k0AAAAAElFTkSuQmCC","b":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAADJElEQVR4nNXSB1eSYRjG8fvrlCNHZjlyZJpZbs2FIKCIAxQQMLPcmltzMWQJCJp7K+4t7k/UeZ/3OW+Hwye4v8Hvus4ftHPPGvezxv2kdj2pXY8Ns48q54PK+aB03Cvs9wr7Xf3MXf3MbZ3tVm71yq1emcVba76pNd/UmK5rTNfV01dVxqsq46XUcFmpv6jUX0h05xLdecXUWfnkWfnkqXjiVDR+Kho/EY6dCMeOy/4cC0aPBKNH/JHD0uHD0uED3tABb2i/ZHC/eMBTPOAp6vcU9u0V9u0V9O4W9O5++72T37OT37Od172d27WV27WV07mZ07mZ3bGR1b6R1b4OGvcT0TN0Vq90+OjrbFQvs3hllhuip3RWLzX46CumqF48wepPiJ6hs3r+iI++ZJDqi/o9Rf17RE/prD6v20ef3UH1mW3rmW3r4H880bPH3xG6j97/eKmBpVM9Of6/3v94omePPyB0H73/8XndLJ3qyfFUn9G6BhizIXRGn96yBhizyWhdI/rVr79WAWM26S1U/+XnCmDMhtMzAzBmw+rTmlfSmpcBYzZEv5zWvPz5xxJgzIbQGX1q0xJgzIbTf/q+CBizSW2i+pTGRcCYTWrTItEvpDQuAMZsWH2ydiFZ+xcwZsPpP2rIAHTZJGsXPmoYfZJ6HjBmQ/TzSer5Dw1zgDGbJDXVJ6rmAGM2nD5R5QaM2bD6BKU7QekGjNkkqtxE74pXuABjNglKd7yC0cfVzwLGbDj9+7pZwJhNXD3Vx8qdgDEbonfGyp2xcgdgzIbVx8gcMTIHYMyG00fX2gFjNoTO6KNq7IAxm+haO9HPvKueAYzZRNVQ/dsqG2DMhtMzAzBmw+ojpbZIqRUwZkP01kip9U2lBTBmQ+iMPkJiAYzZcPrXFWbAmE2EhOrDy82AMZsIiZnoTeHlJsCYDasPE5vCxNOAMRtOHyoiA9BlEyY2hYoYfYjQCBizIXpjiND4qswAGLMJEVJ9sMAAGLPh9MECPWDMhtUH8fVBfD1gzCZYoCd6XWCpDjBmE8TXB5Yy+gDeFGDMhtO/LJkCjNkE8Kj+RfHkP1mcYc8F98J2AAAAAElFTkSuQmCC","c":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAADbUlEQVR4nNXSiTYbYRiA4e/KLC2VVfZVEllkIREkEiSZmGSSyWRBZNFaStGV2kpRtIqil9Xzz0yixx18d/Cc97yw9LfSfCw3H8uNh1L9oVS7L9b+FBf/cNU7rnpbWLgtzN+w8zf5ud/5ynWufJ0r/2JKP5niz2zxKstdZQqXmcIFzV7M5n/M5s7TufM0c0Zlz6jsaSrzPUV/T9InydnjRPp4hvo2Q32bTh1NJw+nkodTiYP4zH58ej82vTc5tTcZ/xqN70Zju5HJncjkl4nol4nI5/GJz+MTn8bGP4bHPobHPoyG34+Ovg+NbodC28HgVnBkc2RkcwQIXdDft/R3XPWO0Bdu2fkbdu53S//rSc9dZbjLTOGSZi9o9oeoZwT9KZUhep5+kmjrU0eiPnEQ5/UxUf+V6GO70dgO0UeJfjzC00X9h3C4pQ9th0JbweAWoQ+/Gx5+NwyNh3Kd6MXwT/obUV+5FvRMieifhafzbf0ZxTwLf5JIHyfSrfCpdnhBvxebEvTt8Dti+IgY/kn/f/jg5pM+sBEAjNsI9MBGwL/uB4zbEDqv9731A8Zt/OsBH9H7vGs+wLiNb93v5fVDa17AuI2oX/V6VocA4zZDa15B714ZAozbeFa9nhWidy17AOM2bqL3uJY9zjduwLiNe1nUD752A8ZtXMtuXu9yvHYBxm1E/ZLLseQEjNvweqd9yWlvDgLGbYi+6bQ1B22NQcC4jaAfaDgG6g7AuI2tQfTWusNaswPGbdp6S80GGLex1u2Wmt2yaDMv2gDjNpaa3czrTdUBwLiNQDdVB4wLVsC4DaHzesO8FTBuY1yw8nqLfs4CGLcxtPS6OTNg3EZP9GZdxaytmADjNrqWXlM2AcZtiL5s0pSN6pIRMG7T1quKBsC4jaZkVJcMqqJBxekB4zaCvp/T93N6wLiNoFcWdMqCDjBuI+gVBZ2C1QLGbYie1clZrTyvAYzbKFitoJflNIBxG3leK+P1UkYNGLeR5TXSnFrKqCWMCjBuI82pJYxaklX1ZVWAcRsJQ+h92f5XmX7AuA3RZ4i+l1YCxm1eEb2yl1b2zCoA4za9tKh/mVYAxm16RL38RVoOGLcR9ZS8m5IBxm3a+q6UFDBu84KSdaeIvispBYzbCPrOpLQzIQGM23QlpZ1JSUdC0jHT9w+L7HOgmxYW5wAAAABJRU5ErkJggg==","d":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAC+ElEQVR4nNXSh1JTYRCG4b0xISC99yogTQgIGLpSpAgoRYoUEUVAQOlKFaSDYBrpCSEhISThOpw9+c9xMngDO/NdwLM7L9z9qb07r707r3Gf1bjPqt2/q92nVa7TKtdJpeu40nVc4TyqcB6VOw/LnQeS2wPJ7b7kdu8ZbrfMsVvm+FXq2Cl17JTcbJfc/HyK2yq2bxXbN4vsG0X2DbF9XWxbE9vWCm2rhbbVgusfBdffn+BW8q3L+dblPOtSnnUp17KYa1nIwc3nWOayr+ayr749xn3NMs9mmWczzTOZ5umMy+mMyy+PcFPppsl002QaIP2cp3v0J976Q16/L7nd5+h7PN2j3/bWb/L6dbFtnaOv8XSPfsVbv8jr53Ms8xx9jtGZfsZbP8XrJ9JME2nwn8ejvsJ1xOsPvPX3H7/tofP6DW/9/cevCI/n9Ave+vuPn/HQef3kP73pcypQzIajo944ngoUs0E66lOMn1KAYjbGcaY3fkwGitkIegMeQDAbph9LNowlAcVsDKhPwn1IBIrZcHTU60cTgWI2gl7/PgEoZmMYZXr9SAJQzEY/msDp43Uj8UAxG6YfjtcNxwHFbAS9bigOKGaD+iHU6wZjgWI2nD5WOxirfRcDFLPRDTK9diAGKGYj6LUD0UAxG6bvj9b0RwPFbLQDSNf0R2n6ooBiNqjvQ72mNxIoZiPo1W8jgWI2ml6mV/dEAMVs1KiPUPdEqHvCgWI2TN8druoOB4rZCHpVVxhQzAb1XahXdYYBxWyQjvrQizehQDEbVSfTX7wOAYrZCHo8gGI2TN8RctERDBSz4fTByo5gZXsQUMwG9e2oV7YFAcVsBL3yVSBQzAbpnF7RGggUs1G2BSpQH6BoDQCK2TB9S4Ci5SFQzEbQy5s9B1DLBvXNqJc3+QPFbJDe7C9v8pe/9AOK2SCd08sa/YBiNoJe1igCitkwfYNI1iACitnIGkWc3lda7wsUs0F9PeqldT5AMRtBL33hAxSzkdYxvfT5g7+sE+BcxYNpCQAAAABJRU5ErkJggg==","e":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAADCElEQVR4nNXSh1YaURSF4fN2iSWWGJOoscQSY2KjSBFRASlSBxw6UqRIk94FFY3lsZK5d9ZksXiC8wbf3uuHO89bz/3Wc7922dcu+3J78dJxPXdcz23nnxbzp8U8NR1PTcdjw/5Yt/Xrtn7N2q9aHqqWh4r5vmK+L5/flUx3JVOvaOwVDN2CoXujv73R3+bPOjldJ6drZ7XtjKad0bTSp630afP6pJk6bqSOG0l1PXFUTxzV4qpaXFW9OqzGlJWYshJVVCLyckReDstKYVnp8qAYkhZD0kJQUgiIbwLiG78o7xflffs5717Ou5eFnvuV6Dk61bedA/qGndfXrP2a9YHoeTrVF40D+vwZr89qqb5F9Byd6pPqAf3VIa+PKipRRZnoeTrVByUDet8+r/fsZj27WRg+nujp8U+EPqAfPr5opHReT47/rx8+nujp8TVCH9APHx+UUDqvJ8fzevdOBjBmQ+icnt3OAMZs3DsZok9f/E4DxmzYbV7v+nUNGLMR9NwAjNlQvXPr2rmVAozZEH3KuZVifiYBYzaEzukdm0nAmI2gt/9IAMZsHJu83raRAIzZODYTRB+3bcQBYzZUb12PW9evAGM2gt6yRgagy8a6HrescXrzagwwZkP0MfNq7Px7FDBmY17l9aaVKGDMRtCbViKAMRuqNy5HjMsRwJiNaSVC9GHDUhgwZmNcjhiWOL1+8RIwZiPoz75dAsZs9Iu8XrcQAozZEH1ItxDSLQQBYzZUr50PaueDgDEbQa+ZCwDGbAid059+DQDGbDRzAaL3n3zxA8Zs/h1P9ceffYAxG0HPDcCYDdWrZ33qWS9gzIbovepZ79EnD2DMhtA5vWrGAxizEfSHH92AMRvVDK9XTrsBYzaqGTfRs8ppFjBmQ/WKKVYxdQEYsxH08kkyAF02iilWPsnpZRMuwJgN0btkE66DD07AmI1sgtdLx52AMRtBLx1nAGM2VC8ZYyRjDGDMRjrOEL1DPOoAjNlIxhjxKKcXjdgBYzaCfv+9HTBmIxrh9XvvbH8BFtlB7T8dAUAAAAAASUVORK5CYII="};
+var TXT = {
+  privacidad: function (extra) {
+    return ['Esta app guarda tus datos SOLO en este dispositivo (almacenamiento local del navegador). No tiene cuentas, no usa servidores propios y no envía tus datos a internet.',
+      'Lo único que sale de la app es lo que tú decides mandar. Al pulsar WhatsApp, el teléfono y el mensaje se incluyen en el enlace que abre WhatsApp (wa.me); revisa el mensaje antes de enviarlo. Si el mensaje trae datos personales, de dinero o de domicilio, la app te pide confirmar antes de abrirlo.']
+      .concat(extra || [])
+      .concat(['Puedes exportar un respaldo, restaurarlo o borrar todo con «Borrar mis datos» (solo se borran los datos de esta app y se cargan de nuevo los datos de ejemplo). Si borras los datos del navegador o cambias de equipo, se pierden salvo que tengas un respaldo.',
+        'No usa cookies, anuncios ni analítica. Los datos de ejemplo son ficticios. «Reportar un problema» no incluye tus datos de clientes ni de tu negocio y nada se envía solo: tú eliges copiar, enviar por correo o descargar el reporte.']);
+  },
+  licencia: function (nombre, extra) {
+    return ['Licencia de uso de ' + nombre + ': pago único, sin mensualidad. Licencias en dólares: Básico $499 USD · Estándar $999 USD · Premium $1,999 USD. Prueba de 30 días: $1,990 MXN (pesos mexicanos). Las operaciones de tu negocio dentro de la app se manejan en MXN. [configurar: qué incluye cada nivel — usuarios, sucursales, soporte]',
+      'Vendedor: Miguel Ángel González · RFC GOGM750802BP7 · miguelg75@hotmail.com · 30 años de experiencia como programador analista.',
+      'App Store: la app se descarga gratis y se activa con un código de licencia comprado fuera de la app. En esta versión todavía NO hay activación por código dentro de la app: ese flujo queda pendiente de la fase de servidor. [configurar: entrega del código]']
+      .concat(extra || []);
+  }
+};
+
+var C = window.CORE, el = C.el, btn = C.btn;
+var CANALES = ['Tienda en línea', 'Local físico', 'Marketplace', 'WhatsApp'];
+var CAMPO_STOCK = { 'Tienda en línea': 'stockTienda', 'Local físico': 'stockLocal', 'Marketplace': 'stockMkt', 'WhatsApp': 'stockTienda' };
+var ETIQ_STOCK = { stockTienda: 'Tienda en línea', stockLocal: 'Local físico', stockMkt: 'Marketplace' };
+function prd(st, id) { return C.por(st, 'productos', id); }
+function cli(st, id) { return C.por(st, 'clientes', id); }
+function nomCli(st, id) { var c = cli(st, id); return c ? c.nombre : '(cliente borrado)'; }
+function nomPrd(st, id) { var p = prd(st, id); return p ? p.nombre : '(producto borrado)'; }
+function stockTotal(p) { return p.stockTienda + p.stockLocal + p.stockMkt; }
+function totalPed(p) { return C.r2(C.sum(p.items, function (i) { return i.cantidad * i.precio; }) - p.descuento + p.costoEnvio); }
+function setCampo(coll, id, k, v, okMsg) { return C.mutate(function (st) { var r = C.por(st, coll, id); if (!r) C.fail('Ese registro ya no existe.'); r[k] = v; if (okMsg) C.toast(okMsg); return true; }); }
+/* códigos de barras EAN-13 / EAN-8 */
+function digitoEAN(base) { var s = 0, n = base.length; for (var i = 0; i < n; i++) { var d = base.charCodeAt(n - 1 - i) - 48; s += (i % 2 === 0) ? d * 3 : d; } return String((10 - s % 10) % 10); }
+function eanValido(c) { return /^\d{8}$|^\d{13}$/.test(c) && digitoEAN(c.slice(0, -1)) === c.slice(-1); }
+C.eanValido = eanValido;
+function movimiento(st, producto, canal, tipo, cantidad, nota) { var m = { id: C.uid(), producto: producto, canal: canal, tipo: tipo, cantidad: cantidad, fecha: C.hoy(), nota: nota || '' }; m.codigo = C.siguienteCodigo(st, 'movimientos'); st.movimientos.push(m); if (st.movimientos.length > 1500) st.movimientos.splice(0, st.movimientos.length - 1500); }
+
+var colls = {
+  productos: { plural: 'Productos', prefijo: 'PRD-', etiqueta: function (r) { return r.nombre; }, campos: [
+    { k: 'nombre', t: 't', l: 'Nombre del producto', req: true }, { k: 'sku', t: 't', l: 'SKU / clave interna' }, { k: 'barras', t: 't', l: 'Código de barras (EAN-13 o EAN-8)' }, { k: 'categoria', t: 't', l: 'Categoría' },
+    { k: 'precio', t: 'm', l: 'Precio de venta (MXN)', req: true }, { k: 'costo', t: 'm', l: 'Costo (MXN)' }, { k: 'stockTienda', t: 'i', l: 'Existencia · Tienda en línea' }, { k: 'stockLocal', t: 'i', l: 'Existencia · Local físico' }, { k: 'stockMkt', t: 'i', l: 'Existencia · Marketplace [configurar]' },
+    { k: 'minimo', t: 'i', l: 'Mínimo (alerta)' }, { k: 'descripcion', t: 'ta', l: 'Descripción' }, { k: 'activo', t: 'bool', l: 'Visible en la tienda', def: true }, { k: 'foto', t: 'foto' }],
+    validar: function (r, st, nuevo, prev) {
+      if (!(r.precio > 0)) C.fail('El precio debe ser mayor que cero.');
+      if (r.barras) { r.barras = r.barras.replace(/[\s-]/g, ''); if (!eanValido(r.barras)) C.fail('Código de barras no válido: usa EAN-13 o EAN-8 con su dígito verificador correcto.'); }
+      var dup = st.productos.filter(function (p) { return p.id !== (prev && prev.id) && ((r.barras && p.barras === r.barras) || (r.sku && p.sku && p.sku.toLowerCase() === r.sku.toLowerCase())); })[0];
+      if (dup) C.fail('Ya existe «' + dup.nombre + '» con ese ' + (r.barras && dup.barras === r.barras ? 'código de barras' : 'SKU') + '.');
+    },
+    alGuardar: function (st, r, nuevo) { if (nuevo) { var t = stockTotal(r); if (t > 0) movimiento(st, r.id, 'Tienda en línea', 'Entrada', t, 'Alta de producto'); } } },
+  clientes: { plural: 'Clientes', prefijo: 'CLI-', etiqueta: function (r) { return r.nombre; }, campos: [
+    { k: 'nombre', t: 't', l: 'Nombre', req: true }, { k: 'telefono', t: 'tel', l: 'Teléfono (WhatsApp)' }, { k: 'direccion', t: 't', l: 'Dirección de envío' }, { k: 'ciudad', t: 't', l: 'Ciudad y estado' }, { k: 'cp', t: 't', l: 'Código postal' }, { k: 'notas', t: 'ta', l: 'Notas' }],
+    validar: function (r) { if (r.cp && !/^\d{5}$/.test(r.cp)) C.fail('El código postal debe tener 5 dígitos.'); } },
+  pedidos: { plural: 'Pedidos', prefijo: 'PED-', etiqueta: function (r) { return r.codigo; }, campos: [
+    { k: 'cliente', t: 'ref', ref: 'clientes', l: 'Cliente', req: true }, { k: 'canal', t: 's', opts: CANALES, l: 'Canal' }, { k: 'fecha', t: 'd', l: 'Fecha', def: 'hoy', req: true },
+    { k: 'estado', t: 's', opts: ['Nuevo', 'Pagado', 'Enviado', 'Entregado', 'Cancelado'], l: 'Estado' }, { k: 'costoEnvio', t: 'm', l: 'Costo de envío (MXN)' }, { k: 'descuento', t: 'm', l: 'Descuento (MXN)' },
+    { k: 'items', t: 'arr', sub: [{ k: 'producto', t: 'ref', ref: 'productos' }, { k: 'cantidad', t: 'i' }, { k: 'precio', t: 'm' }] }] },
+  envios: { plural: 'Envíos', prefijo: 'ENV-', etiqueta: function (r) { return r.codigo; }, campos: [
+    { k: 'pedido', t: 'ref', ref: 'pedidos', l: 'Pedido', req: true }, { k: 'paqueteria', t: 's', opts: ['Estafeta', 'DHL', 'FedEx', 'Correos de México', 'Reparto propio'], l: 'Paquetería [configurar]' }, { k: 'guia', t: 't', l: 'Número de guía' },
+    { k: 'estado', t: 's', opts: ['Por enviar', 'En camino', 'Entregado', 'Incidencia'], l: 'Estado' }, { k: 'fecha', t: 'd', l: 'Fecha', def: 'hoy', req: true }, { k: 'costo', t: 'm', l: 'Costo (MXN)' }, { k: 'notas', t: 'ta', l: 'Notas' }],
+    validar: function (r) { if (r.guia && !/^[A-Za-z0-9-]{4,30}$/.test(r.guia)) C.fail('La guía solo puede tener letras, números y guiones (4 a 30 caracteres).'); } },
+  movimientos: { plural: 'Movimientos de inventario', prefijo: 'MOV-', etiqueta: function (r) { return r.codigo; }, campos: [
+    { k: 'producto', t: 'ref', ref: 'productos', l: 'Producto', req: true }, { k: 'canal', t: 's', opts: ['Tienda en línea', 'Local físico', 'Marketplace', 'WhatsApp'], l: 'Canal' }, { k: 'tipo', t: 's', opts: ['Entrada', 'Salida', 'Ajuste', 'Venta', 'Devolución'], l: 'Tipo' },
+    { k: 'cantidad', t: 'i', l: 'Cantidad', neg: true }, { k: 'fecha', t: 'd', l: 'Fecha', def: 'hoy' }, { k: 'nota', t: 't', l: 'Nota' }] }
+};
+
+/* ---------- pedidos: crear con validación de existencia, cancelar con devolución ---------- */
+function crearPedido(cliente, canal, items, costoEnvio, descuento) {
+  return C.mutate(function (st) {
+    if (!cli(st, cliente)) C.fail('Elige un cliente válido.');
+    if (CANALES.indexOf(canal) < 0) C.fail('Canal no válido.');
+    if (!items.length) C.fail('El carrito está vacío.');
+    if (!isFinite(costoEnvio) || costoEnvio < 0) C.fail('El costo de envío no puede ser negativo.');
+    if (!isFinite(descuento) || descuento < 0) C.fail('El descuento no puede ser negativo.');
+    var campo = CAMPO_STOCK[canal], lineas = [];
+    items.forEach(function (it) {
+      var p = prd(st, it.producto); if (!p) C.fail('Un producto del carrito ya no existe.');
+      var q = Math.floor(Number(it.cantidad)); if (!(q >= 1) || q > 9999) C.fail('Cantidad no válida para «' + p.nombre + '».');
+      var ya = lineas.filter(function (l) { return l.producto === p.id; })[0]; if (ya) ya.cantidad += q; else lineas.push({ id: C.uid(), producto: p.id, cantidad: q, precio: p.precio });
+    });
+    lineas.forEach(function (l) { var p = prd(st, l.producto); if (p[campo] < l.cantidad) C.fail('No hay existencia suficiente de «' + p.nombre + '» en ' + (ETIQ_STOCK[campo]) + ' (hay ' + p[campo] + ', pides ' + l.cantidad + ').'); });
+    var sub = C.sum(lineas, function (l) { return l.cantidad * l.precio; }); if (descuento > sub) C.fail('El descuento no puede ser mayor que el subtotal.');
+    var ped = { id: C.uid(), cliente: cliente, canal: canal, fecha: C.hoy(), estado: 'Nuevo', costoEnvio: C.r2(costoEnvio), descuento: C.r2(descuento), items: lineas };
+    ped.codigo = C.siguienteCodigo(st, 'pedidos'); st.pedidos.push(ped);
+    lineas.forEach(function (l) { prd(st, l.producto)[campo] -= l.cantidad; movimiento(st, l.producto, canal, 'Venta', -l.cantidad, ped.codigo); });
+    C.toast('Pedido ' + ped.codigo + ' creado por ' + C.money(totalPed(ped)) + '.'); return ped.id;
+  });
+}
+function cancelarPedido(id) {
+  return C.mutate(function (st) {
+    var p = C.por(st, 'pedidos', id); if (!p) C.fail('El pedido ya no existe.'); if (p.estado === 'Cancelado') C.fail('El pedido ya estaba cancelado.'); if (p.estado === 'Entregado') C.fail('Un pedido entregado no se puede cancelar.');
+    var campo = CAMPO_STOCK[p.canal]; p.items.forEach(function (l) { var x = prd(st, l.producto); if (x) { x[campo] += l.cantidad; movimiento(st, x.id, p.canal, 'Devolución', l.cantidad, 'Cancelación ' + p.codigo); } });
+    p.estado = 'Cancelado'; st.envios.forEach(function (e) { if (e.pedido === p.id && e.estado !== 'Entregado') e.estado = 'Incidencia'; }); C.toast('Pedido cancelado y existencias devueltas.'); return true;
+  });
+}
+function msgPedido(st, p) { return 'Hola ' + nomCli(st, p.cliente) + ', gracias por tu pedido ' + p.codigo + ' en ' + st.bizName + ':\n' + p.items.map(function (i) { return '• ' + i.cantidad + ' × ' + nomPrd(st, i.producto) + ' — ' + C.money(i.cantidad * i.precio); }).join('\n') + (p.descuento ? '\nDescuento: -' + C.money(p.descuento) : '') + (p.costoEnvio ? '\nEnvío: ' + C.money(p.costoEnvio) : '') + '\nTOTAL: ' + C.money(totalPed(p)) + '\nEstado: ' + p.estado; }
+function msgProducto(st, p) { return '🛍️ ' + p.nombre + ' — ' + C.money(p.precio) + (p.descripcion ? '\n' + p.descripcion : '') + '\n' + (stockTotal(p) > 0 ? 'Disponible (' + stockTotal(p) + ' pzas)' : 'Agotado por ahora') + '\nPídelo por WhatsApp · ' + st.bizName + ' [configurar: enlace a tu tienda]'; }
+
+var mods = {
+  productos: { coll: 'productos', titulo: 'Catálogo de productos', ayuda: 'Códigos EAN-13/EAN-8 con dígito verificador; no se repiten códigos ni SKU.', orden: function (a, b) { return a.nombre.localeCompare(b.nombre); }, detalleLabel: 'Foto y descripción',
+    sub: function (r) { return [(r.categoria || 'Sin categoría') + ' · ' + C.money(r.precio) + (r.costo ? ' (costo ' + C.money(r.costo) + ')' : ''), 'Existencia total ' + stockTotal(r) + ' · ' + (r.barras ? 'Código ' + r.barras : 'Sin código de barras') + (r.sku ? ' · SKU ' + r.sku : '')]; },
+    chips: function (r) { var t = stockTotal(r); return [t <= 0 ? { t: 'Agotado', c: 'bad' } : t <= r.minimo ? { t: 'Stock bajo', c: 'warn' } : { t: 'Disponible', c: 'ok' }].concat(r.activo ? [] : [{ t: 'Oculto', c: '' }]); },
+    acciones: [
+      { id: 'compartir', label: 'Compartir por WhatsApp', cls: 'wa', fn: function (r, st) { C.waShare(msgProducto(st, r)); } },
+      { id: 'visible', label: function (r) { return r.activo ? 'Ocultar de la tienda' : 'Mostrar en la tienda'; }, fn: function (r) { setCampo('productos', r.id, 'activo', !r.activo, r.activo ? 'Producto oculto.' : 'Producto visible.'); } }],
+    detalle: function (r, d) {
+      d.appendChild(el('div', { cls: 'fotos' }, [C.fotoImg(r.foto)])); if (r.descripcion) d.appendChild(el('div', { cls: 'sub', text: r.descripcion }));
+      d.appendChild(C.inputFoto(function (f) { setCampo('productos', r.id, 'foto', f, 'Foto del producto guardada.'); }, '📷 Foto del producto'));
+    } },
+  pedidos: { coll: 'pedidos', titulo: 'Pedidos', ayuda: 'Los pedidos se crean desde la Tienda (carrito). Descuentan existencia al crearse y la devuelven al cancelarse.', sinAlta: true, orden: function (a, b) { return a.codigo < b.codigo ? 1 : -1; }, editar: false, detalleLabel: 'Productos',
+    titleFn: function (r, st) { return r.codigo + ' · ' + nomCli(st, r.cliente); },
+    sub: function (r) { return [C.fmtFecha(r.fecha) + ' · ' + r.canal + ' · ' + r.items.length + ' producto(s)', 'Total ' + C.money(totalPed(r))]; },
+    chips: function (r) { return [{ t: r.estado, c: r.estado === 'Entregado' ? 'ok' : r.estado === 'Cancelado' ? 'bad' : r.estado === 'Nuevo' ? 'warn' : 'info' }]; },
+    acciones: [
+      { id: 'pagado', label: 'Marcar pagado', show: function (r) { return r.estado === 'Nuevo'; }, fn: function (r) { setCampo('pedidos', r.id, 'estado', 'Pagado', 'Pago registrado.'); } },
+      { id: 'enviar', label: 'Crear envío', show: function (r, st) { return r.estado === 'Pagado' && !st.envios.some(function (e) { return e.pedido === r.id; }); }, fn: function (r) { C.mutate(function (s) { var p = C.por(s, 'pedidos', r.id); if (!p) C.fail('El pedido ya no existe.'); var e = { id: C.uid(), pedido: p.id, paqueteria: 'Estafeta', guia: '', estado: 'Por enviar', fecha: C.hoy(), costo: p.costoEnvio, notas: '' }; e.codigo = C.siguienteCodigo(s, 'envios'); s.envios.push(e); C.toast('Envío ' + e.codigo + ' creado: captura la guía en Envíos.'); return true; }); } },
+      { id: 'entregado', label: 'Marcar entregado', show: function (r) { return r.estado === 'Enviado'; }, fn: function (r) { C.mutate(function (s) { var p = C.por(s, 'pedidos', r.id); if (!p) C.fail('El pedido ya no existe.'); p.estado = 'Entregado'; s.envios.forEach(function (e) { if (e.pedido === p.id) e.estado = 'Entregado'; }); C.toast('Pedido entregado.'); return true; }); } },
+      { id: 'wa', label: 'Confirmar por WhatsApp', cls: 'wa', fn: function (r, st) { var c = cli(st, r.cliente); C.wa(c && c.telefono, msgPedido(st, r)); } },
+      { id: 'imprimir', label: 'Imprimir ticket', fn: function (r, st) { C.imprimir(function (d) { d.appendChild(el('h1', { text: 'Ticket ' + r.codigo })); d.appendChild(el('p', { text: st.bizName + ' · RFC GOGM750802BP7' })); d.appendChild(el('p', { text: 'Cliente: ' + nomCli(st, r.cliente) + ' · ' + C.fmtFecha(r.fecha) + ' · ' + r.canal })); r.items.forEach(function (i) { d.appendChild(el('p', { text: i.cantidad + ' × ' + nomPrd(st, i.producto) + ' — ' + C.money(i.cantidad * i.precio) })); }); d.appendChild(el('p', { text: 'TOTAL ' + C.money(totalPed(r)) + ' · ' + r.estado })); d.appendChild(el('p', { text: 'Documento informativo; no es factura fiscal (CFDI).' })); }); } },
+      { id: 'cancelar', label: 'Cancelar y devolver stock', cls: 'bad', show: function (r) { return r.estado !== 'Cancelado' && r.estado !== 'Entregado'; }, fn: function (r) { if (window.confirm('¿Cancelar el pedido y devolver las existencias?')) cancelarPedido(r.id); } }],
+    detalle: function (r, d, st) { r.items.forEach(function (i) { d.appendChild(el('div', { cls: 'sub', text: i.cantidad + ' × ' + nomPrd(st, i.producto) + ' @ ' + C.money(i.precio) + ' = ' + C.money(i.cantidad * i.precio) })); }); if (r.descuento) d.appendChild(el('div', { cls: 'sub', text: 'Descuento: -' + C.money(r.descuento) })); if (r.costoEnvio) d.appendChild(el('div', { cls: 'sub', text: 'Envío: ' + C.money(r.costoEnvio) })); } },
+  clientes: { coll: 'clientes', titulo: 'Clientes', orden: function (a, b) { return a.nombre.localeCompare(b.nombre); }, titleFn: function (r) { return r.nombre; },
+    sub: function (r, st) { var ps = st.pedidos.filter(function (p) { return p.cliente === r.id && p.estado !== 'Cancelado'; }); return [(r.telefono ? '📱 ' + r.telefono : 'Sin teléfono') + (r.ciudad ? ' · ' + r.ciudad : ''), ps.length + ' pedido(s) · comprado ' + C.money(C.sum(ps, totalPed)), r.direccion]; },
+    acciones: [{ id: 'wa', label: 'WhatsApp', cls: 'wa', fn: function (r, st) { C.wa(r.telefono, 'Hola ' + r.nombre + ', te escribe ' + st.bizName + '. ¡Tenemos novedades!'); } }] },
+  envios: { coll: 'envios', titulo: 'Envíos', ayuda: 'Paqueterías y tarifas: [configurar]. La guía se captura a mano; la app no se conecta a la paquetería.', orden: function (a, b) { return a.codigo < b.codigo ? 1 : -1; },
+    titleFn: function (r, st) { var p = C.por(st, 'pedidos', r.pedido); return r.codigo + ' · ' + (p ? p.codigo + ' · ' + nomCli(st, p.cliente) : 'pedido borrado'); },
+    sub: function (r, st) { var p = C.por(st, 'pedidos', r.pedido), c = p && cli(st, p.cliente); return [r.paqueteria + ' · guía ' + (r.guia || 'sin capturar') + ' · ' + C.fmtFecha(r.fecha), c && c.direccion ? '📍 ' + c.direccion + (c.cp ? ' CP ' + c.cp : '') : '', r.costo ? 'Costo ' + C.money(r.costo) : '']; },
+    chips: function (r) { return [{ t: r.estado, c: r.estado === 'Entregado' ? 'ok' : r.estado === 'Incidencia' ? 'bad' : r.estado === 'En camino' ? 'info' : 'warn' }]; },
+    acciones: [
+      { id: 'camino', label: 'Marcar en camino', show: function (r) { return r.estado === 'Por enviar'; }, fn: function (r) { if (!r.guia) return C.toast('Captura primero el número de guía (Editar).', true); C.mutate(function (s) { var e = C.por(s, 'envios', r.id); if (!e) C.fail('El envío ya no existe.'); e.estado = 'En camino'; var p = C.por(s, 'pedidos', e.pedido); if (p && p.estado === 'Pagado') p.estado = 'Enviado'; C.toast('Envío en camino.'); return true; }); } },
+      { id: 'entregado', label: 'Marcar entregado', show: function (r) { return r.estado === 'En camino'; }, fn: function (r) { C.mutate(function (s) { var e = C.por(s, 'envios', r.id); if (!e) C.fail('El envío ya no existe.'); e.estado = 'Entregado'; var p = C.por(s, 'pedidos', e.pedido); if (p && p.estado !== 'Cancelado') p.estado = 'Entregado'; C.toast('Envío entregado.'); return true; }); } },
+      { id: 'wa', label: 'Avisar al cliente', cls: 'wa', fn: function (r, st) { var p = C.por(st, 'pedidos', r.pedido), c = p && cli(st, p.cliente); C.wa(c && c.telefono, 'Hola ' + (c ? c.nombre : '') + ', tu pedido ' + (p ? p.codigo : '') + ' va con ' + r.paqueteria + (r.guia ? ', guía ' + r.guia : '') + '. Estado: ' + r.estado + '.'); } }] },
+  movimientos: { coll: 'movimientos', titulo: 'Movimientos de inventario', sinAlta: true, editar: false, eliminar: false, orden: function (a, b) { return a.codigo < b.codigo ? 1 : -1; }, titleFn: function (r, st) { return r.codigo + ' · ' + nomPrd(st, r.producto); },
+    sub: function (r) { return [r.tipo + ' ' + (r.cantidad > 0 ? '+' : '') + r.cantidad + ' · ' + r.canal + ' · ' + C.fmtFecha(r.fecha), r.nota]; } }
+};
+
+/* ---------- vista Tienda + alta con cámara/escáner ---------- */
+var carrito = {};
+function renderTienda(main, st) {
+  var sec = el('section', { cls: 'sec', 'data-mod': 'tienda' }, [el('div', { cls: 'sechead' }, [el('h2', { text: '🛍️ Vista de tienda' })])]);
+  sec.appendChild(el('p', { cls: 'hint', text: 'Así ven tus clientes el catálogo. Agrega al carrito y crea el pedido.' }));
+  var g = el('div', { cls: 'tienda' });
+  st.productos.filter(function (p) { return p.activo; }).forEach(function (p) {
+    var t = stockTotal(p), q = carrito[p.id] || 0;
+    g.appendChild(el('div', { cls: 'card prod', 'data-prod': p.id }, [C.fotoImg(p.foto), el('strong', { text: p.nombre }), el('div', { cls: 'sub', text: C.money(p.precio) }), el('span', { cls: 'chip ' + (t > 0 ? 'ok' : 'bad'), text: t > 0 ? 'Disponible' : 'Agotado' }),
+      btn(q ? '＋ (' + q + ' en carrito)' : 'Agregar al carrito', function () { if (t <= 0) return C.toast('Producto agotado.', true); carrito[p.id] = Math.min((carrito[p.id] || 0) + 1, 9999); C.render(); }, 'sm', { 'data-add': p.id }),
+      btn('📲 Compartir', function () { C.waShare(msgProducto(st, p)); }, 'sm wa', { 'data-share': p.id })]));
+  });
+  if (!g.childNodes.length) g.appendChild(el('p', { cls: 'vacio', text: 'No hay productos visibles.' }));
+  sec.appendChild(g);
+  var ids = Object.keys(carrito).filter(function (i) { return prd(st, i); }), box = el('div', { cls: 'card', id: 'carrito' }, [el('strong', { text: '🛒 Carrito' })]);
+  if (!ids.length) box.appendChild(el('div', { cls: 'sub', text: 'Vacío.' }));
+  var sub = 0; ids.forEach(function (i) { var p = prd(st, i); sub += p.precio * carrito[i]; box.appendChild(el('div', { cls: 'row' }, [el('span', { text: carrito[i] + ' × ' + p.nombre + ' = ' + C.money(p.precio * carrito[i]) }), btn('−', function () { carrito[i] = carrito[i] - 1; if (carrito[i] <= 0) delete carrito[i]; C.render(); }, 'sm sec', { 'data-menos': i })])); });
+  if (ids.length) {
+    var sc = el('select', { id: 'pedCliente' }, [el('option', { value: '', text: 'Elige cliente' })].concat(st.clientes.map(function (c) { return el('option', { value: c.id, text: c.nombre }); })));
+    var sn = el('select', { id: 'pedCanal' }, CANALES.map(function (o) { return el('option', { value: o, text: o }); }));
+    var ie = el('input', { type: 'number', id: 'pedEnvio', min: '0', step: '0.01', value: '0', placeholder: 'Envío' }), id_ = el('input', { type: 'number', id: 'pedDesc', min: '0', step: '0.01', value: '0', placeholder: 'Descuento' });
+    box.appendChild(el('div', { cls: 'sub', text: 'Subtotal ' + C.money(sub) }));
+    box.appendChild(el('div', { cls: 'grid2' }, [el('label', { cls: 'fld' }, [el('span', { text: 'Cliente' }), sc]), el('label', { cls: 'fld' }, [el('span', { text: 'Canal' }), sn]), el('label', { cls: 'fld' }, [el('span', { text: 'Envío (MXN)' }), ie]), el('label', { cls: 'fld' }, [el('span', { text: 'Descuento (MXN)' }), id_])]));
+    box.appendChild(el('div', { cls: 'row' }, [btn('Crear pedido', function () {
+      var items = ids.map(function (i) { return { producto: i, cantidad: carrito[i] }; });
+      if (crearPedido(sc.value, sn.value, items, Number(ie.value || 0), Number(id_.value || 0))) { carrito = {}; C.render(); }
+    }, '', { id: 'btnPedido' }), btn('Vaciar', function () { carrito = {}; C.render(); }, 'sec', { id: 'btnVaciar' })]));
+  }
+  sec.appendChild(box); main.appendChild(sec);
+  renderAlta(main, st);
+}
+var borrador = { foto: null, barras: '' };
+function renderAlta(main, st) {
+  var sec = el('section', { cls: 'sec', 'data-mod': 'alta' }, [el('div', { cls: 'sechead' }, [el('h2', { text: '📷 Alta rápida con cámara y escáner' })])]);
+  sec.appendChild(el('p', { cls: 'hint', text: 'Toma la foto del producto y escanea su código. El escáner de esta versión es SIMULADO (genera un código EAN-13 válido); en la app instalada usará el lector de la cámara [configurar].' }));
+  var visor = el('div', { cls: 'visor', 'aria-label': 'Visor del escáner (simulado)' }, [el('span', { text: borrador.barras ? borrador.barras : 'Apunta al código de barras' })]);
+  var cod = el('input', { type: 'text', id: 'altaBarras', inputmode: 'numeric', maxlength: 14, placeholder: 'Código de barras', value: borrador.barras }); cod.addEventListener('change', function () { borrador.barras = cod.value.trim(); });
+  var nom = el('input', { type: 'text', id: 'altaNombre', maxlength: 120, placeholder: 'Nombre del producto' }), pre = el('input', { type: 'number', id: 'altaPrecio', min: '0', step: '0.01', placeholder: 'Precio' }), sk = el('input', { type: 'number', id: 'altaStock', min: '0', step: '1', placeholder: 'Existencia inicial', value: '1' });
+  sec.appendChild(visor);
+  sec.appendChild(el('div', { cls: 'row' }, [btn('📡 Escanear (simulado)', function () {
+    var intento = 0, c; do { var b = '750' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'); c = b + digitoEAN(b); intento++; } while (C.estado().productos.some(function (p) { return p.barras === c; }) && intento < 20);
+    borrador.barras = c; C.vibrar(20); C.render();
+  }, '', { id: 'btnEscanear' }), C.inputFoto(function (f) { borrador.foto = f; C.toast('Foto lista para el producto.'); C.render(); }, '📷 Tomar foto')]));
+  if (borrador.foto) sec.appendChild(el('div', { cls: 'fotos' }, [C.fotoImg(borrador.foto)]));
+  sec.appendChild(el('div', { cls: 'grid2' }, [el('label', { cls: 'fld' }, [el('span', { text: 'Código' }), cod]), el('label', { cls: 'fld' }, [el('span', { text: 'Nombre' }), nom]), el('label', { cls: 'fld' }, [el('span', { text: 'Precio (MXN)' }), pre]), el('label', { cls: 'fld' }, [el('span', { text: 'Existencia (tienda)' }), sk])]));
+  sec.appendChild(btn('Guardar producto', function () {
+    var id = C.guardarRegistro('productos', { nombre: nom.value, sku: '', barras: cod.value, categoria: '', precio: pre.value, costo: '', stockTienda: sk.value, stockLocal: 0, stockMkt: 0, minimo: 1, descripcion: '', activo: true }, null);
+    if (id) { var f = borrador.foto; borrador = { foto: null, barras: '' }; if (f) setCampo('productos', id, 'foto', f); C.render(); }
+  }, '', { id: 'btnAlta' }));
+  main.appendChild(sec);
+}
+
+/* ---------- Inventario multicanal ---------- */
+function renderInventario(main, st) {
+  var sec = el('section', { cls: 'sec', 'data-mod': 'inventario' }, [el('div', { cls: 'sechead' }, [el('h2', { text: 'Inventario multicanal' })]), el('p', { cls: 'hint', text: 'Existencia por canal. Pedidos y devoluciones mueven el inventario automáticamente. Traspasos entre canales sin perder piezas.' })]);
+  st.productos.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre); }).forEach(function (p) {
+    var card = el('article', { cls: 'card', 'data-inv': p.id }, [el('div', { cls: 'cardtop' }, [el('strong', { text: p.nombre }), el('span', { cls: 'chip ' + (stockTotal(p) <= 0 ? 'bad' : stockTotal(p) <= p.minimo ? 'warn' : 'ok'), text: 'Total ' + stockTotal(p) })])]);
+    Object.keys(ETIQ_STOCK).forEach(function (k) {
+      card.appendChild(el('div', { cls: 'row' }, [el('span', { cls: 'sub', text: ETIQ_STOCK[k] + ': ' + p[k] }),
+        btn('−1', function () { C.mutate(function (s) { var x = prd(s, p.id); if (!x) C.fail('El producto ya no existe.'); if (x[k] < 1) C.fail('No hay existencia en ' + ETIQ_STOCK[k] + '.'); x[k] -= 1; movimiento(s, x.id, ETIQ_STOCK[k], 'Salida', -1, 'Ajuste manual'); return true; }); }, 'sm sec', { 'data-menos': p.id + ':' + k }),
+        btn('+1', function () { C.mutate(function (s) { var x = prd(s, p.id); if (!x) C.fail('El producto ya no existe.'); x[k] += 1; movimiento(s, x.id, ETIQ_STOCK[k], 'Entrada', 1, 'Entrada manual'); return true; }); }, 'sm sec', { 'data-mas': p.id + ':' + k })]));
+    });
+    card.appendChild(el('div', { cls: 'row' }, [btn('Traspasar 1: Tienda → Local', function () { traspaso(p.id, 'stockTienda', 'stockLocal'); }, 'sm sec', { 'data-tras': p.id }),
+      btn('Pedir reposición (WhatsApp)', function () { C.waShare('Reposición — ' + st.bizName + ': ' + p.nombre + ' (existencia total ' + stockTotal(p) + ', mínimo ' + p.minimo + ').'); }, 'sm wa', { 'data-rep': p.id })]));
+    sec.appendChild(card);
+  });
+  main.appendChild(sec);
+}
+function traspaso(id, de, a) { C.mutate(function (s) { var x = prd(s, id); if (!x) C.fail('El producto ya no existe.'); if (x[de] < 1) C.fail('No hay existencia en ' + ETIQ_STOCK[de] + ' para traspasar.'); x[de] -= 1; x[a] += 1; movimiento(s, x.id, ETIQ_STOCK[de], 'Salida', -1, 'Traspaso a ' + ETIQ_STOCK[a]); movimiento(s, x.id, ETIQ_STOCK[a], 'Entrada', 1, 'Traspaso desde ' + ETIQ_STOCK[de]); return true; }); }
+
+/* ---------- Reportes ---------- */
+function ventas(st) { return st.pedidos.filter(function (p) { return p.estado !== 'Cancelado'; }); }
+function datos(st) {
+  var h = C.hoy(), mes = C.mes(h), vs = ventas(st), vm = vs.filter(function (p) { return C.mes(p.fecha) === mes; });
+  var porCanal = {}; CANALES.forEach(function (c) { porCanal[c] = 0; }); vs.forEach(function (p) { porCanal[p.canal] += totalPed(p); });
+  var top = {}; vs.forEach(function (p) { p.items.forEach(function (i) { top[i.producto] = (top[i.producto] || 0) + i.cantidad; }); });
+  var topL = Object.keys(top).map(function (k) { return { id: k, q: top[k] }; }).sort(function (a, b) { return b.q - a.q; }).slice(0, 5);
+  var dias = []; for (var i = 6; i >= 0; i--) { var d = C.addDias(h, -i); dias.push({ d: d, t: C.sum(vs.filter(function (p) { return p.fecha === d; }), totalPed) }); }
+  var margen = 0; vs.forEach(function (p) { p.items.forEach(function (i) { var x = prd(st, i.producto); margen += i.cantidad * (i.precio - (x ? x.costo : 0)); }); });
+  return { vs: vs, mesTotal: C.sum(vm, totalPed), mesN: vm.length, ticket: vm.length ? C.r2(C.sum(vm, totalPed) / vm.length) : 0, porCanal: porCanal, top: topL, dias: dias, margen: C.r2(margen), inv: C.r2(C.sum(st.productos, function (p) { return stockTotal(p) * p.costo; })) };
+}
+function renderReportes(main, st) {
+  var r = datos(st), sec = el('section', { cls: 'sec', 'data-mod': 'reportes' }, [el('div', { cls: 'sechead' }, [el('h2', { text: 'Reportes de ventas' })])]);
+  var g = el('div', { cls: 'kpis' }); [{ l: 'Ventas del mes', v: C.money(r.mesTotal), s: r.mesN + ' pedido(s)' }, { l: 'Ticket promedio', v: C.money(r.ticket) }, { l: 'Margen bruto (histórico)', v: C.money(r.margen) }, { l: 'Valor del inventario (costo)', v: C.money(r.inv) }].forEach(function (k) { g.appendChild(el('div', { cls: 'kpi' }, [el('div', { cls: 'kv', text: String(k.v) }), el('div', { cls: 'kl', text: k.l }), k.s ? el('div', { cls: 'ks', text: k.s }) : null])); });
+  sec.appendChild(g);
+  sec.appendChild(el('h3', { text: 'Últimos 7 días' })); var mx = Math.max.apply(0, r.dias.map(function (x) { return x.t; }).concat([1]));
+  r.dias.forEach(function (x) { sec.appendChild(el('div', { cls: 'sub', text: C.fmtFecha(x.d) + ' · ' + C.money(x.t) })); sec.appendChild(el('div', { cls: 'barra' }, [el('i', { style: 'width:' + Math.round(x.t / mx * 100) + '%' })])); });
+  sec.appendChild(el('h3', { text: 'Por canal' })); CANALES.forEach(function (c) { sec.appendChild(el('div', { cls: 'sub', text: c + ': ' + C.money(r.porCanal[c]) })); });
+  sec.appendChild(el('h3', { text: 'Más vendidos' })); if (!r.top.length) sec.appendChild(el('p', { cls: 'vacio', text: 'Sin ventas.' })); r.top.forEach(function (t) { sec.appendChild(el('div', { cls: 'sub', text: t.q + ' pzas · ' + nomPrd(st, t.id) })); });
+  sec.appendChild(el('div', { cls: 'row' }, [
+    btn('⬇ CSV de pedidos', function () { C.descargar('pedidos.csv', 'text/csv', C.csv(['Código', 'Fecha', 'Cliente', 'Canal', 'Estado', 'Total'], st.pedidos.map(function (p) { return [p.codigo, p.fecha, nomCli(st, p.cliente), p.canal, p.estado, totalPed(p)]; }))); }, 'sec', { id: 'btnCsv' }),
+    btn('⬇ Reporte HTML', function () { C.descargar('reporte-ventas.html', 'text/html', C.docHtml('Reporte de ventas', '<h1>Ventas — ' + C.esc(st.bizName) + '</h1><p>Ventas del mes ' + C.esc(C.money(r.mesTotal)) + ' · Ticket promedio ' + C.esc(C.money(r.ticket)) + '</p>' + C.tablaHtml(['Pedido', 'Cliente', 'Canal', 'Estado', 'Total'], st.pedidos.map(function (p) { return [p.codigo, nomCli(st, p.cliente), p.canal, p.estado, C.money(totalPed(p))]; })))); }, 'sec', { id: 'btnHtml' }),
+    btn('Resumen por WhatsApp', function () { C.waShare('Ventas — ' + st.bizName + ' (' + C.fmtFecha(C.hoy()) + '): mes ' + C.money(r.mesTotal) + ' en ' + r.mesN + ' pedido(s), ticket promedio ' + C.money(r.ticket) + '.'); }, 'wa', { id: 'btnRepWA' })]));
+  main.appendChild(sec);
+}
+
+function ean(p12) { return p12 + digitoEAN(p12); }
+function seed() {
+  var h = C.hoy(), d = function (n) { return C.addDias(h, -n); };
+  var P = function (id, n, nombre, sku, b, cat, precio, costo, s1, s2, s3, min, desc, img) { return { id: id, codigo: 'PRD-' + String(n).padStart(4, '0'), nombre: nombre, sku: sku, barras: ean(b), categoria: cat, precio: precio, costo: costo, stockTienda: s1, stockLocal: s2, stockMkt: s3, minimo: min, descripcion: desc, activo: true, foto: img ? { id: 'pf' + n, nombre: sku + '.png', fecha: h, img: img } : null }; };
+  var pe = function (id, n, cl, canal, f, est, items, env, desc) { return { id: id, codigo: 'PED-' + String(n).padStart(4, '0'), cliente: cl, canal: canal, fecha: f, estado: est, costoEnvio: env, descuento: desc, items: items.map(function (x, i) { return { id: id + 'i' + i, producto: x[0], cantidad: x[1], precio: x[2] }; }) }; };
+  return { bizName: 'Tienda Demo', config: {},
+    productos: [
+      P('p1', 1, 'Termo acero 750 ml (ejemplo)', 'TER-750', '750100000001', 'Hogar', 389, 190, 12, 4, 2, 5, 'Mantiene el frío 24 h.', IMG.a),
+      P('p2', 2, 'Mochila urbana (ejemplo)', 'MOC-URB', '750100000002', 'Accesorios', 649, 330, 6, 3, 0, 4, '', IMG.b),
+      P('p3', 3, 'Audífonos inalámbricos (ejemplo)', 'AUD-BT1', '750100000003', 'Electrónica', 799, 410, 3, 1, 1, 5, 'Bluetooth 5.0.', IMG.c),
+      P('p4', 4, 'Playera algodón (ejemplo)', 'PLA-ALG', '750100000004', 'Ropa', 199, 85, 25, 10, 5, 10, '', IMG.d),
+      P('p5', 5, 'Lámpara de escritorio LED (ejemplo)', 'LAM-LED', '750100000005', 'Hogar', 459, 220, 0, 0, 0, 3, '', null),
+      P('p6', 6, 'Cuaderno profesional (ejemplo)', 'CUA-PRO', '750100000006', 'Papelería', 59, 22, 40, 20, 0, 15, '', IMG.e),
+      P('p7', 7, 'Cargador USB-C 20 W (ejemplo)', 'CAR-20W', '750100000007', 'Electrónica', 229, 105, 9, 4, 3, 6, '', null)],
+    clientes: [
+      { id: 'c1', codigo: 'CLI-0001', nombre: 'Sofía Ramírez (ejemplo)', telefono: '5555030101', direccion: 'Calle Ejemplo 10, Col. Demo', ciudad: 'Ciudad de México', cp: '06700', notas: '' },
+      { id: 'c2', codigo: 'CLI-0002', nombre: 'Diego Morales (ejemplo)', telefono: '5555030102', direccion: 'Av. Demo 55', ciudad: 'Guadalajara, Jal.', cp: '44100', notas: 'Prefiere entrega en oficina' },
+      { id: 'c3', codigo: 'CLI-0003', nombre: 'Papelería La Estrella (ejemplo)', telefono: '5555030103', direccion: 'Privada Demo 3', ciudad: 'Monterrey, N.L.', cp: '64000', notas: 'Compra por mayoreo' }],
+    pedidos: [
+      pe('o1', 1, 'c1', 'Tienda en línea', d(6), 'Entregado', [['p1', 1, 389], ['p4', 2, 199]], 99, 0),
+      pe('o2', 2, 'c2', 'WhatsApp', d(3), 'Enviado', [['p3', 1, 799]], 120, 0),
+      pe('o3', 3, 'c3', 'Local físico', d(2), 'Pagado', [['p6', 10, 59]], 0, 30),
+      pe('o4', 4, 'c1', 'Marketplace', d(1), 'Nuevo', [['p7', 1, 229], ['p2', 1, 649]], 99, 0),
+      pe('o5', 5, 'c2', 'Tienda en línea', h, 'Nuevo', [['p4', 3, 199]], 99, 50)],
+    envios: [
+      { id: 'e1', codigo: 'ENV-0001', pedido: 'o1', paqueteria: 'Estafeta', guia: 'EST-884201', estado: 'Entregado', fecha: d(5), costo: 99, notas: '' },
+      { id: 'e2', codigo: 'ENV-0002', pedido: 'o2', paqueteria: 'DHL', guia: 'DHL-550911', estado: 'En camino', fecha: d(2), costo: 120, notas: '' },
+      { id: 'e3', codigo: 'ENV-0003', pedido: 'o3', paqueteria: 'Reparto propio', guia: '', estado: 'Por enviar', fecha: d(1), costo: 0, notas: 'Entrega local' }],
+    movimientos: [
+      { id: 'm1', codigo: 'MOV-0001', producto: 'p1', canal: 'Tienda en línea', tipo: 'Entrada', cantidad: 20, fecha: d(10), nota: 'Compra a proveedor [configurar]' },
+      { id: 'm2', codigo: 'MOV-0002', producto: 'p1', canal: 'Tienda en línea', tipo: 'Venta', cantidad: -1, fecha: d(6), nota: 'PED-0001' },
+      { id: 'm3', codigo: 'MOV-0003', producto: 'p3', canal: 'WhatsApp', tipo: 'Venta', cantidad: -1, fecha: d(3), nota: 'PED-0002' }]
+  };
+}
+
+C.init({
+  key: 'app_tiendatotal_v1', slug: 'tiendatotal', nombre: 'TiendaTotal', emoji: '🛍️', version: 'v1.0 RC2', negocioDemo: 'Tienda Demo',
+  tagline: 'Catálogo, pedidos, inventario por canal y envíos de tu tienda, desde el teléfono.',
+  colls: colls, mods: mods, seed: seed,
+  tabs: [
+    { id: 'catalogo', icon: '🛍️', titulo: 'Catálogo y tienda', pre: renderTienda, secciones: ['productos'] },
+    { id: 'pedidos', icon: '🧾', titulo: 'Pedidos', secciones: ['pedidos'] },
+    { id: 'inventario', icon: '📦', titulo: 'Inventario', pre: renderInventario, secciones: ['movimientos'] },
+    { id: 'clientes', icon: '👥', titulo: 'Clientes', secciones: ['clientes'] },
+    { id: 'envios', icon: '🚚', titulo: 'Envíos', secciones: ['envios'] },
+    { id: 'reportes', icon: '📊', titulo: 'Reportes', pre: renderReportes }],
+  panel: function (st) { var r = datos(st), nuevos = st.pedidos.filter(function (p) { return p.estado === 'Nuevo'; }).length, bajo = st.productos.filter(function (p) { return stockTotal(p) <= p.minimo; }).length;
+    return [{ l: 'Ventas del mes', v: C.money(r.mesTotal), s: r.mesN + ' pedido(s)' }, { l: 'Pedidos nuevos', v: nuevos, c: 'warn' }, { l: 'Por enviar', v: st.envios.filter(function (e) { return e.estado === 'Por enviar'; }).length },
+      { l: 'Productos con stock bajo', v: bajo, c: 'bad' }, { l: 'Ticket promedio', v: C.money(r.ticket) }, { l: 'Productos en catálogo', v: st.productos.length }]; },
+  privacidad: TXT.privacidad(['TiendaTotal guarda catálogo, clientes, direcciones de envío y fotos de productos dentro de este dispositivo. La cámara solo se usa cuando tomas una foto; el escáner de código de barras de esta versión es simulado. No procesa pagos: [configurar: pasarela de pago].']),
+  licencia: TXT.licencia('TiendaTotal', ['Funciones nativas visibles: cámara y escáner de códigos de barras [configurar: lector real al empaquetar], compartir producto por WhatsApp, trabajo sin conexión y notificaciones de pedidos nuevos [configurar: push].'])
+});
+
+})();
+</script></body></html>
