@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RyoNbbND92TBuwoiIl5FET+HInjW2ClqKXQm+z5B0w4=' 'sha256-edE5Iiqi9pmKmKUlH3Id8YsHGdi2spQZUzvFCOEX2kM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PM/sDGehmMkXkQLnFguessATwcVLD+Vz66/REiaakvc=' 'sha256-AnFNvBDDD3YpxNAO+2FsSCIA1+EWb0IoJ50n3UhSrLU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b5ea8"><title>CampoPro — Servicios de campo</title>
 <style>:root{--c1:#0b6e4f;--c2:#1fa37a;--ac:#f2a900;--bg:#f3f6f8;--card:#fff;--tx:#17212b;--mu:#5d6b7a;--bd:#dfe6ec;--bad:#c0392b;--ok:#1e8e5a;--warn:#c98a00;--r:16px}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -304,16 +304,23 @@ function guardarRespaldoCorrupto(raw) {
   }
   C._avisoRespaldo = 'Tus datos guardados estaban dañados y NO se pudo guardar copia de rescate (poco espacio en el navegador).';
 }
+C.bloqueoLectura = null;
+function leerBase() { try { return { estado: 'ok', raw: localStorage.getItem(KEY) }; } catch (e) { return { estado: 'error', msg: String(e && e.message || e) }; } }
+function fallbackVacio() { var s = sanear(cfg.seed()) || cfg.seed(); s.demoTel = telsDe(s); return s; }
+// R49: «no hay base» (clave ausente) ≠ «la base no se puede leer / está corrupta». Solo lo primero siembra datos de ejemplo.
 function load() {
-  var raw = readRaw(), obj = null;
-  if (raw == null) { esperar(20); raw = readRaw(); }   // evita sembrar encima de datos que otra pestaña acaba de escribir (lectura vieja entre procesos)
-  if (raw != null) { try { obj = JSON.parse(raw); } catch (e) { obj = null; } }
-  var s = sanear(obj); C._sembrado = false;
-  if (!s) {
-    C._sembrado = true;
-    if (raw != null) guardarRespaldoCorrupto(raw);
-    s = cfg.seed(); s = sanear(s) || s; s.demoTel = telsDe(s);
+  C._sembrado = false; C.bloqueoLectura = null;
+  var lb = leerBase(), raw = lb.raw, obj = null;
+  if (lb.estado === 'error') { C.bloqueoLectura = { tipo: 'lectura', msg: lb.msg }; return state || fallbackVacio(); }
+  if (raw == null) {                       // posible lectura vieja entre procesos: se relee antes de decidir que no hay base
+    esperar(20); lb = leerBase();
+    if (lb.estado === 'error') { C.bloqueoLectura = { tipo: 'lectura', msg: lb.msg }; return state || fallbackVacio(); }
+    raw = lb.raw;
   }
+  if (raw == null) { C._sembrado = true; return fallbackVacio(); }
+  try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+  var s = sanear(obj);
+  if (!s) { C.bloqueoLectura = { tipo: 'corrupto', raw: raw }; return state || fallbackVacio(); }
   return s;
 }
 function escribirVerificado(txt) { try { localStorage.setItem(KEY, txt); return localStorage.getItem(KEY) === txt; } catch (e) { return false; } }
@@ -351,6 +358,7 @@ function ejecutar(fn, opId, esReplay) {
   var res, fresh, intento;
   for (intento = 0; intento < 5; intento++) {
     fresh = load();
+    if (C.bloqueoLectura) { if (!esReplay) C.toast('No se pudo leer tu base de datos: no se guardó nada. Usa «Reintentar» en la pantalla.', true); render(); return { fallo: true }; }
     if (intento > 0 && (fresh._ops || []).indexOf(opId) >= 0) return { ok: true, res: res, fresh: fresh };   // el intento anterior sí se había guardado: no se repite (evita duplicados)
     if (!esReplay && state && state._rev != null && fresh._rev !== state._rev && intento === 0) C.toast('Otra pestaña había cambiado los datos: se combinó tu cambio con la versión más reciente.');
     if (esReplay && (fresh._ops || []).indexOf(opId) >= 0) return { ya: true };
@@ -369,6 +377,7 @@ function ejecutar(fn, opId, esReplay) {
   return { perdido: true, fresh: fresh };
 }
 C.mutate = function (fn) {
+  if (C.bloqueoLectura) { C.toast('Tus datos no se pueden leer: no se permiten cambios. Usa «Reintentar» en la pantalla.', true); return false; }
   if (!desbloquearSiPosible()) { C.toast('El almacenamiento no está confirmado: no se permiten cambios hasta que se pueda verificar el estado de tus datos. Recarga la página.', true); return false; }
   var tomado = tomarLock(), r, opId = ME + '-' + (++opSeq) + '-' + Date.now().toString(36);
   try { r = ejecutar(fn, opId, false); } finally { if (tomado) soltarLock(); }
@@ -653,7 +662,7 @@ function renderReporte(parent) {
 function renderPriv(parent) {
   var s = state;
   parent.appendChild(el('div', { cls: 'sec', id: 'privacidad' }, [el('h2', { text: 'Privacidad' })].concat(cfg.privacidad.map(function (p) { return el('p', { text: p }); })).concat([
-    el('p', { text: 'Contacto del autor: Miguel Ángel González — miguelg75@hotmail.com. Perfil: 30 años de experiencia como programador analista.' })])));
+    el('p', { text: 'Contacto del autor: Miguel Ángel González — miguelg75@hotmail.com. Perfil: 30 years of experience as a programmer analyst working on independent projects (programming since age 15).' })])));
   var cnt = el('div', { cls: 'sec' }, [el('h2', { text: 'Tus datos en este dispositivo' })]);
   Object.keys(cfg.colls).forEach(function (n) { cnt.appendChild(el('div', { cls: 'sub', text: (cfg.colls[n].plural || n) + ': ' + s[n].length })); });
   var bytes = 0; try { misClaves().forEach(function (k) { bytes += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { }
@@ -707,7 +716,7 @@ C.borrarMisDatos = function () {
   claves.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
   claves.forEach(function (k) { try { if (localStorage.getItem(k) !== null) fallos.push(k); } catch (e) { fallos.push(k); } });
   if (fallos.length) { C.toast('No se pudieron borrar tus datos: el almacenamiento del navegador está bloqueado o falló. No se borró nada con certeza y no se cargaron datos de ejemplo.', true); try { state = load(); } catch (e) { } render(); return false; }
-  ui.edit = {}; ui.abierto = {}; ui.filtro = {}; C.bloqueado = false; ultimoBueno = null; recientes = [];
+  ui.edit = {}; ui.abierto = {}; ui.filtro = {}; C.bloqueado = false; C.bloqueoLectura = null; ultimoBueno = null; recientes = [];
   var seed = sanear(cfg.seed()) || cfg.seed(); seed.demoTel = telsDe(seed);
   if (!persist(seed)) { C.toast('Tus datos se borraron, pero no se pudieron cargar los datos de ejemplo (almacenamiento bloqueado). Recarga la página.', true); render(); return false; }
   state = seed; render(); C.toast('Tus datos se borraron y se cargaron los datos de ejemplo.'); return true;
@@ -728,6 +737,7 @@ function doRender() {
   var active = document.activeElement, keepSearch = ui.foco, selStart = null;
   try { if (active && active !== document.body && root.contains(active) && active.blur) active.blur(); } catch (e) { }
   clear(root);
+  if (C.bloqueoLectura) { renderBloqueo(); return; }
   try {
     var hdr = el('header', { cls: 'top' }, [el('div', { cls: 'brand' }, [el('span', { cls: 'logo', text: cfg.emoji }), el('div', {}, [el('b', { text: cfg.nombre }), el('small', { text: (state.bizName || cfg.negocioDemo) })])]), el('span', { id: 'conn', cls: 'conn ' + (navigator.onLine === false ? 'off' : 'on'), text: navigator.onLine === false ? '● Sin conexión (funciona igual)' : '● Funciona sin internet' })]);
     root.appendChild(hdr);
@@ -755,13 +765,50 @@ function doRender() {
   if (keepSearch) { var s = root.querySelector('[data-mod="' + keepSearch + '"] .search'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (e) { } } ui.foco = null; }
   if (cfg.alRenderizar) { try { cfg.alRenderizar(); } catch (e) { C.errores.push(String(e.message || e)); } }
 }
+
+function renderBloqueo() {
+  var b = C.bloqueoLectura, cor = b.tipo === 'corrupto';
+  root.appendChild(el('div', { cls: 'sec peligro', id: 'bloqueo', role: 'alert' }, [
+    el('h2', { text: cor ? 'Tus datos guardados están dañados' : 'No se pueden leer tus datos' }),
+    el('p', { text: cor ? 'La app encontró información guardada que no se puede interpretar. Por seguridad NO se borró ni se reemplazó nada: tus datos siguen intactos en este navegador.' : 'El navegador no permite leer los datos guardados de esta app (puede estar bloqueado o en modo privado). Por seguridad NO se borró ni se reemplazó nada.' }),
+    el('p', { cls: 'hint', text: 'Puedes reintentar (por ejemplo después de cerrar otras pestañas o revisar los permisos del navegador). «Restablecer» es opcional y borra lo guardado para empezar con datos de ejemplo' + (cor ? '; antes se guarda una copia de rescate de lo dañado.' : '.') }),
+    el('div', { cls: 'row' }, [btn('🔄 Reintentar', function () { C.reintentarLectura(); }, '', { id: 'btnReintentar' }), btn('♻ Restablecer (borra lo guardado)', function () { C.restablecerBase(); }, 'bad', { id: 'btnRestablecer' })])
+  ]));
+}
+C.reintentarLectura = function () {
+  state = null; var s = load();
+  if (C.bloqueoLectura) { render(); C.toast('Todavía no se pueden leer tus datos. No se cambió nada.', true); return false; }
+  state = s; if (C._sembrado) persist(state); render(); C.toast('Datos leídos correctamente.'); return true;
+};
+C.restablecerBase = function () {
+  var b = C.bloqueoLectura; if (!b) return false;
+  if (!window.confirm('¿Restablecer la app? Se reemplazará lo guardado por los datos de ejemplo.' + (b.tipo === 'corrupto' ? ' Antes se guardará una copia de rescate de lo dañado.' : ' Los datos que no se pueden leer se perderán.'))) return false;
+  if (b.tipo === 'corrupto') {
+    C._avisoRespaldo = null; guardarRespaldoCorrupto(b.raw);
+    if (/NO se pudo guardar copia/.test(C._avisoRespaldo || '') && !window.confirm('No se pudo guardar copia de rescate. ¿Restablecer de todos modos? Se perderán los datos dañados.')) return false;
+  }
+  var seed = fallbackVacio();
+  if (!persist(seed)) { C.toast('No se pudo restablecer: el almacenamiento no responde. No se cambió nada.', true); return false; }
+  C.bloqueoLectura = null; recientes = []; state = seed; render();
+  C.toast(C._avisoRespaldo || 'App restablecida con datos de ejemplo.'); return true;
+};
 C.render = render;
 
 C.init = function (config) {
   cfg = config; KEY = cfg.key;
   Object.keys(cfg.colls).forEach(function (n) { var c = cfg.colls[n]; if (c.prefijo && !c.campos.some(function (f) { return f.k === 'codigo'; })) c.campos.push({ k: 'codigo', t: 't', l: 'Código', oculto: true }); });
   C.cfg = cfg; root = document.getElementById('app');
-  state = load(); if (C._sembrado) persist(state);
+  state = load();
+  // R49: «clave ausente» puede ser una lectura vieja entre procesos. Se muestra la app con datos de ejemplo EN MEMORIA y solo se guarda
+  // la siembra si, tras un instante (para que el navegador entregue lo último que se escribió), la base sigue sin existir.
+  if (C._sembrado && !C.bloqueoLectura) {
+    C._sembradoPendiente = true;
+    setTimeout(function () {
+      var lb = leerBase();
+      if (lb.estado === 'ok' && lb.raw == null) { if (persist(state)) C._sembradoPendiente = false; }
+      else { C._sembradoPendiente = false; state = load(); if (C._sembrado && !C.bloqueoLectura) persist(state); render(); }
+    }, 150);
+  }
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { state = load(); try { curar(); } catch (x) { } render(); } });
   window.addEventListener('error', function (e) { if (e && e.message) C.registrarError(e.message, (e.filename || '') + ':' + (e.lineno || 0)); });
   window.addEventListener('unhandledrejection', function (e) { C.registrarError((e && e.reason && e.reason.message) || e.reason || 'promesa rechazada', 'promesa'); });
@@ -784,8 +831,10 @@ var TXT = {
         'No usa cookies, anuncios ni analítica. Los datos de ejemplo son ficticios. «Reportar un problema» no incluye tus datos de clientes ni de tu negocio y nada se envía solo: tú eliges copiar, enviar por correo o descargar el reporte.']);
   },
   licencia: function (nombre, extra) {
-    return ['Licencia de uso de ' + nombre + ': pago único, sin mensualidad. Licencias en dólares: Básico $499 USD · Estándar $999 USD · Premium $1,999 USD. Prueba de 30 días: $1,990 MXN (pesos mexicanos). Las operaciones de tu negocio dentro de la app se manejan en MXN. [configurar: qué incluye cada nivel — usuarios, sucursales, soporte]',
-      'Vendedor: Miguel Ángel González · RFC GOGM750802BP7 · miguelg75@hotmail.com · 30 años de experiencia como programador analista.',
+    return ['Licencia de uso de ' + nombre + ': licencias en dólares, pago único: Básico $499 USD · Estándar $999 USD · Premium $1,999 USD. Prueba de 30 días: $1,990 MXN (pesos mexicanos). Las operaciones de tu negocio dentro de la app se manejan en MXN. [configurar: qué incluye cada nivel — usuarios, sucursales, soporte]',
+      'Configuración: pago único. Operación y soporte: $199 MXN/mes (incluye IA, WhatsApp y ajustes). Incluye hasta [X] mensajes al mes; arriba de eso se cotiza aparte.',
+      'Precio de lanzamiento. Si cambia, te avisamos con 30 días de anticipación y puedes cancelar.',
+      'Vendedor: Miguel Ángel González · RFC GOGM750802BP7 · miguelg75@hotmail.com · 30 years of experience as a programmer analyst working on independent projects (programming since age 15).',
       'App Store: la app se descarga gratis y se activa con un código de licencia comprado fuera de la app. En esta versión todavía NO hay activación por código dentro de la app: ese flujo queda pendiente de la fase de servidor. [configurar: entrega del código]']
       .concat(extra || []);
   }
