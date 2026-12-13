@@ -1,0 +1,26 @@
+name: Descomprimir legal (temporal)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  descomprimir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer legal-apps.zip en legal/
+        run: |
+          rm -rf /tmp/legal-extract && mkdir -p /tmp/legal-extract
+          unzip -o legal/legal-apps.zip -d /tmp/legal-extract
+          src=/tmp/legal-extract
+          count=$(find "$src" -mindepth 1 -maxdepth 1 | wc -l)
+          top=$(find "$src" -mindepth 1 -maxdepth 1 | head -n 1)
+          base=$(basename "$top")
+          if [ "$count" -eq 1 ] && [ -d "$top" ] && { [ "$base" = "legal" ] || [ "$base" = "legal-apps" ]; }; then src="$top"; fi
+          cp -a "$src"/. legal/
+          rm legal/legal-apps.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A legal
+          git commit -m "Publicar apps/legal aprobadas" || exit 0
+          git push
